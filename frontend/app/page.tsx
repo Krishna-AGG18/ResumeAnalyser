@@ -1,8 +1,13 @@
+"use client";
+
+import dynamic from 'next/dynamic';
+
+const Scene = dynamic(() => import('../components/Scene'), { ssr: false });
 
 export default function Home() {
   return (
-  <div>
-    <h1>hello</h1>
-  </div>)
-  ;
+    <main className="w-full h-screen bg-[#030406]">
+      <Scene />
+    </main>
+  );
 }
