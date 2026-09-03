@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Text, Line, useScroll } from "@react-three/drei";
 import * as THREE from "three";
@@ -12,12 +12,10 @@ export function RadialScore() {
 
   // We map the score (0-82) based on the scroll position around section 08
   useFrame(() => {
-    // Let's say score is visible deeply in the scroll (e.g. z = -80)
-    // We animate it manually or based on scroll.
-    if (scroll.offset > 0.6 && scroll.offset < 0.8) {
+    if (scroll.offset > 0.64) {
        // local progress within this band
-       const localProgress = (scroll.offset - 0.6) / 0.2; 
-       setScore(Math.min(82, Math.floor(localProgress * 100)));
+      const localProgress = THREE.MathUtils.clamp((scroll.offset - 0.64) / 0.16, 0, 1);
+      setScore(Math.min(82, Math.floor(localProgress * 82)));
     }
     
     if (groupRef.current) {
@@ -27,6 +25,7 @@ export function RadialScore() {
 
   const lines = 60;
   const radius = 3;
+  const lineEnds = useMemo(() => Array.from({ length: lines }, (_, i) => 0.5 + ((i * 29) % 100) / 100 * 1.5), []);
 
   return (
     <group position={[0, 0, 0]}>
@@ -43,8 +42,8 @@ export function RadialScore() {
           const x1 = Math.cos(angle) * radius;
           const y1 = Math.sin(angle) * radius;
           
-          const x2 = Math.cos(angle) * (radius + 0.5 + Math.random() * 1.5);
-          const y2 = Math.sin(angle) * (radius + 0.5 + Math.random() * 1.5);
+          const x2 = Math.cos(angle) * (radius + lineEnds[i]);
+          const y2 = Math.sin(angle) * (radius + lineEnds[i]);
           
           // Make it look like a score visualization (some lines are bright red/blue if score is high)
           const color = i < (score / 100) * lines ? "#4a569d" : "#1a1f35";

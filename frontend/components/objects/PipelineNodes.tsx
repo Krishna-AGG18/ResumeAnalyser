@@ -2,11 +2,12 @@
 
 import { useRef, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Text, Line } from "@react-three/drei";
+import { Text, Line, useScroll } from "@react-three/drei";
 import * as THREE from "three";
 
 export function PipelineNodes() {
   const groupRef = useRef<THREE.Group>(null);
+  const scroll = useScroll();
 
   const nodes = [
     "PARSING",
@@ -24,6 +25,9 @@ export function PipelineNodes() {
   useFrame((state) => {
     if (groupRef.current) {
       groupRef.current.position.y = Math.sin(state.clock.elapsedTime * 0.2) * 2;
+      const reveal = THREE.MathUtils.clamp((scroll.offset - 0.78) * 5, 0, 1);
+      groupRef.current.scale.setScalar(THREE.MathUtils.lerp(0.55, 0.82, reveal));
+      groupRef.current.position.z = THREE.MathUtils.lerp(8, 0, reveal);
     }
   });
 
@@ -68,8 +72,6 @@ export function PipelineNodes() {
                   transparent
                 />
                 <DataPacket pathPoints={pathPoints} delay={i * 0.5} />
-                <DataPacket pathPoints={pathPoints} delay={i * 0.5 + 1} />
-                <DataPacket pathPoints={pathPoints} delay={i * 0.5 + 2} />
               </>
             )}
           </group>
@@ -99,12 +101,12 @@ function DataPacket({ pathPoints, delay }: { pathPoints: THREE.Vector3[], delay:
   return (
     <mesh ref={meshRef}>
       {/* Larger glowing cube */}
-      <boxGeometry args={[0.8, 0.8, 0.8]} />
+      <boxGeometry args={[0.62, 0.62, 0.62]} />
       <meshBasicMaterial color="#ffffff" toneMapped={false} />
       
       {/* Add a subtle glow/halo around the packet */}
       <mesh>
-        <boxGeometry args={[1.2, 1.2, 1.2]} />
+        <boxGeometry args={[0.95, 0.95, 0.95]} />
         <meshBasicMaterial color="#4a569d" transparent opacity={0.5} depthWrite={false} />
       </mesh>
     </mesh>

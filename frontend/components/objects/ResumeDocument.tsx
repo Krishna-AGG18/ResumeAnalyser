@@ -1,154 +1,136 @@
 "use client";
 
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Text, Line } from "@react-three/drei";
+import { Edges, RoundedBox, Text, useScroll } from "@react-three/drei";
 import * as THREE from "three";
-import { useScroll } from "@react-three/drei";
+
+const sections = [
+  { label: "EXPERIENCE", y: 0.95, width: 1.9 },
+  { label: "PROJECTS", y: 0.08, width: 1.65 },
+  { label: "EDUCATION", y: -0.8, width: 1.55 },
+  { label: "SKILLS", y: -1.65, width: 1.25 },
+];
 
 export function ResumeDocument() {
   const groupRef = useRef<THREE.Group>(null);
-  const typographyRef = useRef<THREE.Group>(null);
+  const contentRef = useRef<THREE.Group>(null);
   const scroll = useScroll();
 
   useFrame((state) => {
-    if (groupRef.current && typographyRef.current) {
-      // Abstract floating motion
-      const time = state.clock.elapsedTime;
-      groupRef.current.rotation.y = Math.sin(time * 0.1) * 0.1;
-      groupRef.current.position.y = Math.sin(time * 0.5) * 0.1;
-
-      // Shatter Effect based on scroll!
-      // The hero section is 0 to ~0.15 of the scroll offset.
-      // As scroll goes from 0.05 to 0.2, the document shatters outwards.
-      const shatterProgress = Math.max(0, (scroll.offset - 0.02) * 8); 
-      // Multiplier (8) makes the shatter happen quickly as they scroll past it.
-
-      // Shatter the typography layer
-      typographyRef.current.children.forEach((child, i) => {
-        // Pseudo-random vector based on index
-        const randX = Math.sin(i * 12.5) * 15;
-        const randY = Math.cos(i * 8.1) * 15;
-        const randZ = Math.sin(i * 3.3) * 20 + 5; // move forward/backward
-
-        // Original positions are essentially 0 on X and Z (relative to their group)
-        // We lerp from their initial local transform to the shattered position
-        child.position.x = THREE.MathUtils.lerp(child.userData.origX || 0, randX, shatterProgress);
-        child.position.y = THREE.MathUtils.lerp(child.userData.origY || 0, (child.userData.origY || 0) + randY, shatterProgress);
-        child.position.z = THREE.MathUtils.lerp(0, randZ, shatterProgress);
-        
-        // Random spin
-        child.rotation.x = shatterProgress * randY * 0.1;
-        child.rotation.y = shatterProgress * randX * 0.1;
-        child.rotation.z = shatterProgress * randZ * 0.1;
-        
-        // Fade out as it shatters
-        if ((child as any).material) {
-           (child as any).material.opacity = Math.max(0, 1 - shatterProgress * 0.8);
-           (child as any).material.transparent = true;
-        }
-      });
-    }
-  });
-
-  return (
-    <group ref={groupRef} position={[0, 0, 0]}>
-      {/* The geometric boundaries of the document */}
-      <mesh position={[0, 0, -0.05]}>
-        <planeGeometry args={[3.5, 5]} />
-        <meshBasicMaterial color="#030406" opacity={0.6} transparent depthWrite={false} />
-      </mesh>
-      
-      {/* Grid structure (the "lines" of the sheet) */}
-      <gridHelper args={[4, 20, '#1a1f35', '#0f1322']} rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.01]} />
-      
-      {/* Typography layer (we will shatter these individual children) */}
-      <group ref={typographyRef} position={[-1.3, 0, 0]}>
-        <Text userData={{ origY: 1.8, origX: 0 }} position={[0, 1.8, 0]} fontSize={0.25} color="#ffffff" anchorX="left">
-          MACHINE LEARNING ENGINEER
-        </Text>
-        <Text userData={{ origY: 1.5, origX: 0 }} position={[0, 1.5, 0]} fontSize={0.08} color="#a8b2d1" anchorX="left">
-          NATURAL LANGUAGE PROCESSING • EMBEDDINGS • GRAPH NETWORKS
-        </Text>
-        
-        <Text userData={{ origY: 1.0, origX: 0 }} position={[0, 1.0, 0]} fontSize={0.12} color="#8892b0" anchorX="left">
-          EXPERIENCE
-        </Text>
-        
-        <Text userData={{ origY: 0.7, origX: 0 }} position={[0, 0.7, 0]} fontSize={0.09} color="#ffffff" anchorX="left">
-          Senior Backend Developer
-        </Text>
-        <Text userData={{ origY: 0.5, origX: 0 }} position={[0, 0.5, 0]} fontSize={0.07} color="#5e667e" anchorX="left">
-          Designed and built distributed microservices.
-        </Text>
-
-        <Text userData={{ origY: 0.0, origX: 0 }} position={[0, 0.0, 0]} fontSize={0.09} color="#ffffff" anchorX="left">
-          Data Scientist
-        </Text>
-        <Text userData={{ origY: -0.2, origX: 0 }} position={[0, -0.2, 0]} fontSize={0.07} color="#5e667e" anchorX="left">
-          Trained sentence-transformers for semantic search.
-        </Text>
-
-        <Text userData={{ origY: -0.9, origX: 0 }} position={[0, -0.9, 0]} fontSize={0.12} color="#8892b0" anchorX="left">
-          SKILLS
-        </Text>
-
-        <Text userData={{ origY: -1.2, origX: 0 }} position={[0, -1.2, 0]} fontSize={0.08} color="#ffffff" anchorX="left">
-          Python • Node.js • TypeScript • PyTorch • MongoDB
-        </Text>
-      </group>
-
-      {/* Floating particles/labels surrounding the document */}
-      <FloatingLabels />
-    </group>
-  );
-}
-
-function FloatingLabels() {
-  const groupRef = useRef<THREE.Group>(null);
-  const scroll = useScroll();
-  const labels = ["Python", "Node.js", "React", "MongoDB", "Experience", "Projects", "Education", "AWS", "Docker", "SBERT", "TF-IDF", "NER"];
-  
-  useFrame((state) => {
-      if (groupRef.current) {
-          // As user scrolls, these fly rapidly past the camera (Z increases)
-          // Creating a "data tunnel" effect
-          const tunnelProgress = scroll.offset * 150;
-          groupRef.current.position.z = tunnelProgress;
-      }
+    if (!groupRef.current || !contentRef.current) return;
+    const time = state.clock.elapsedTime;
+    const shatter = THREE.MathUtils.clamp((scroll.offset - 0.08) * 5, 0, 1);
+    groupRef.current.rotation.y = Math.sin(time * 0.18) * 0.08;
+    groupRef.current.rotation.x = Math.cos(time * 0.14) * 0.025;
+    groupRef.current.position.y = Math.sin(time * 0.55) * 0.08;
+    contentRef.current.children.forEach((child, index) => {
+      const direction = index % 2 === 0 ? 1 : -1;
+      child.position.x = THREE.MathUtils.lerp(0, direction * (1.4 + index * 0.18), shatter);
+      child.position.z = THREE.MathUtils.lerp(0, Math.sin(index * 2.3) * 2.4, shatter);
+      child.rotation.z = shatter * direction * 0.35;
+    });
   });
 
   return (
     <group ref={groupRef}>
-      {labels.map((label, i) => {
-        const radius = 3 + Math.random() * 4;
-        const angle = (i / labels.length) * Math.PI * 2;
-        const x = Math.cos(angle) * radius;
-        const y = (Math.random() - 0.5) * 8;
-        // Distribute them far back along the Z axis so they fly past continuously
-        const z = -Math.random() * 20; 
-        
-        return (
-          <Text key={label} position={[x, y, z]} fontSize={0.12} color="#454c61" opacity={0.8} transparent>
-            {label}
-          </Text>
-        );
-      })}
-      
-      {/* Add duplicate layer further back for continuity */}
-      {labels.map((label, i) => {
-        const radius = 3 + Math.random() * 4;
-        const angle = (i / labels.length) * Math.PI * 2 + Math.PI; // offset angle
-        const x = Math.cos(angle) * radius;
-        const y = (Math.random() - 0.5) * 8;
-        const z = -20 - Math.random() * 30; // Further back
-        
-        return (
-          <Text key={label + "_2"} position={[x, y, z]} fontSize={0.15} color="#30364d" opacity={0.6} transparent>
-            {label}
-          </Text>
-        );
-      })}
+      <RoundedBox args={[3.7, 5.2, 0.16]} radius={0.12} smoothness={2} position={[0, 0, -0.12]}>
+        <meshBasicMaterial color="#0a0d16" transparent opacity={0.92} />
+        <Edges color="#8ea5ff" threshold={15} opacity={0.42} transparent />
+      </RoundedBox>
+      <DocumentGlow />
+      <ScanBeam />
+      <SectionRails />
+      <group ref={contentRef} position={[-1.35, 0, 0.08]}>
+        <Text position={[0, 1.85, 0]} fontSize={0.24} color="#f4f6ff" anchorX="left">MACHINE LEARNING ENGINEER</Text>
+        <Text position={[0, 1.54, 0]} fontSize={0.065} color="#91a5f4" anchorX="left">NLP / EMBEDDINGS / GRAPH NETWORKS</Text>
+        <Text position={[0, 1.12, 0]} fontSize={0.1} color="#6ee7d8" anchorX="left">01  EXPERIENCE</Text>
+        <Text position={[0, 0.8, 0]} fontSize={0.085} color="#e4e8f7" anchorX="left">SENIOR BACKEND DEVELOPER</Text>
+        <Text position={[0, 0.6, 0]} fontSize={0.058} color="#65708c" anchorX="left">DISTRIBUTED SYSTEMS / SEMANTIC SEARCH</Text>
+        <Text position={[0, 0.2, 0]} fontSize={0.1} color="#6ee7d8" anchorX="left">02  PROJECTS</Text>
+        <Text position={[0, -0.12, 0]} fontSize={0.085} color="#e4e8f7" anchorX="left">RESUME INTELLIGENCE ENGINE</Text>
+        <Text position={[0, -0.32, 0]} fontSize={0.058} color="#65708c" anchorX="left">PYTHON / NODE / SENTENCE TRANSFORMERS</Text>
+        <Text position={[0, -0.75, 0]} fontSize={0.1} color="#6ee7d8" anchorX="left">03  EDUCATION</Text>
+        <Text position={[0, -1.08, 0]} fontSize={0.085} color="#e4e8f7" anchorX="left">COMPUTER SCIENCE / NLP RESEARCH</Text>
+        <Text position={[0, -1.58, 0]} fontSize={0.1} color="#6ee7d8" anchorX="left">04  SKILLS</Text>
+        <Text position={[0, -1.9, 0]} fontSize={0.07} color="#e4e8f7" anchorX="left">PYTHON  NODE.JS  REACT  MONGODB</Text>
+      </group>
+      <DataGlyphs />
+    </group>
+  );
+}
+
+function DocumentGlow() {
+  return (
+    <mesh position={[0, 0, -0.24]} scale={[1.08, 1.06, 1]}>
+      <planeGeometry args={[3.7, 5.2]} />
+      <meshBasicMaterial color="#263b83" transparent opacity={0.12} blending={THREE.AdditiveBlending} depthWrite={false} />
+    </mesh>
+  );
+}
+
+function ScanBeam() {
+  const beamRef = useRef<THREE.Mesh>(null);
+  const scroll = useScroll();
+
+  useFrame((state) => {
+    if (!beamRef.current) return;
+    const progress = THREE.MathUtils.clamp((scroll.offset - 0.015) * 4.2, 0, 1);
+    beamRef.current.position.y = THREE.MathUtils.lerp(2.3, -2.3, progress);
+    const material = beamRef.current.material as THREE.MeshBasicMaterial;
+    material.opacity = scroll.offset < 0.3 ? 0.52 + Math.sin(state.clock.elapsedTime * 7) * 0.12 : 0;
+  });
+
+  return (
+    <mesh ref={beamRef} position={[0, 2.3, 0.17]}>
+      <planeGeometry args={[3.45, 0.035]} />
+      <meshBasicMaterial color="#6ee7d8" transparent opacity={0.6} toneMapped={false} />
+    </mesh>
+  );
+}
+
+function SectionRails() {
+  return (
+    <group position={[0, 0, 0.02]}>
+      {sections.map((section, index) => (
+        <group key={section.label} position={[0, section.y, 0]}>
+          <mesh position={[-0.68, 0, 0]}>
+            <boxGeometry args={[section.width, 0.012, 0.012]} />
+            <meshBasicMaterial color={index === 0 ? "#6ee7d8" : "#425078"} transparent opacity={0.75} />
+          </mesh>
+          <Text position={[1.3, 0, 0]} fontSize={0.055} color="#596784" anchorX="right">{section.label}</Text>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+function DataGlyphs() {
+  const groupRef = useRef<THREE.Group>(null);
+  const glyphs = useMemo(() => [
+    { text: "PY", position: [-2.65, 1.6, 0.2] as [number, number, number], color: "#91a5f4" },
+    { text: "NER", position: [2.55, 0.72, -0.2] as [number, number, number], color: "#6ee7d8" },
+    { text: "SBERT", position: [-2.7, -0.75, -0.5] as [number, number, number], color: "#91a5f4" },
+    { text: "→", position: [2.45, -1.5, 0.3] as [number, number, number], color: "#e4e8f7" },
+  ], []);
+
+  useFrame((state) => {
+    if (!groupRef.current) return;
+    groupRef.current.position.y = Math.sin(state.clock.elapsedTime * 0.7) * 0.05;
+    groupRef.current.rotation.z = Math.sin(state.clock.elapsedTime * 0.25) * 0.015;
+  });
+
+  return (
+    <group ref={groupRef}>
+      {glyphs.map((glyph) => (
+        <group key={glyph.text} position={glyph.position}>
+          <mesh>
+            <icosahedronGeometry args={[0.11, 0]} />
+            <meshBasicMaterial color={glyph.color} wireframe transparent opacity={0.8} />
+          </mesh>
+          <Text position={[0.17, 0, 0]} fontSize={0.075} color={glyph.color} anchorX="left">{glyph.text}</Text>
+        </group>
+      ))}
     </group>
   );
 }

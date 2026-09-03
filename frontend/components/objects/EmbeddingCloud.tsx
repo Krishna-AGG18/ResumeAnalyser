@@ -10,7 +10,7 @@ export function EmbeddingCloud() {
   const scroll = useScroll();
   
   // Generate 5000 random points for the embedding space
-  const particlesCount = 5000;
+  const particlesCount = 2600;
   
   const [positions, colors] = useMemo(() => {
     const positions = new Float32Array(particlesCount * 3);
@@ -32,13 +32,14 @@ export function EmbeddingCloud() {
     ];
 
     for (let i = 0; i < particlesCount; i++) {
-      const clusterIdx = Math.floor(Math.random() * centers.length);
+      const seed = (i * 9301 + 49297) % 233280 / 233280;
+      const clusterIdx = Math.floor(seed * centers.length);
       const center = centers[clusterIdx];
       
       // Random position around cluster center
-      const r = 4 * Math.random();
-      const theta = 2 * Math.PI * Math.random();
-      const phi = Math.acos(2 * Math.random() - 1);
+      const r = 4 * ((i * 17) % 101) / 100;
+      const theta = 2 * Math.PI * (((i * 47) % 997) / 997);
+      const phi = Math.acos(2 * (((i * 71) % 991) / 991) - 1);
       
       const x = center.x + r * Math.sin(phi) * Math.cos(theta);
       const y = center.y + r * Math.sin(phi) * Math.sin(theta);
@@ -73,8 +74,8 @@ export function EmbeddingCloud() {
     <group>
       <points ref={pointsRef}>
         <bufferGeometry>
-          <bufferAttribute attach="attributes-position" count={particlesCount} array={positions} itemSize={3} />
-          <bufferAttribute attach="attributes-color" count={particlesCount} array={colors} itemSize={3} />
+          <bufferAttribute attach="attributes-position" args={[positions, 3]} count={particlesCount} array={positions} itemSize={3} />
+          <bufferAttribute attach="attributes-color" args={[colors, 3]} count={particlesCount} array={colors} itemSize={3} />
         </bufferGeometry>
         <pointsMaterial 
           size={0.1} 

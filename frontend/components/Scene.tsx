@@ -12,12 +12,43 @@ import { EmbeddingCloud } from "./objects/EmbeddingCloud";
 import { MatchingNetwork } from "./objects/MatchingNetwork";
 import { RadialScore } from "./objects/RadialScore";
 import { PipelineNodes } from "./objects/PipelineNodes";
+import { useFrame } from "@react-three/fiber";
+import { useRef } from "react";
+import * as THREE from "three";
+
+function SignalOrbit() {
+  const orbitRef = useRef<THREE.Group>(null);
+
+  useFrame((state) => {
+    if (!orbitRef.current) return;
+    orbitRef.current.rotation.z = state.clock.elapsedTime * 0.12;
+    orbitRef.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.3) * 0.12;
+  });
+
+  return (
+    <group ref={orbitRef} position={[4.2, 0.5, -1.5]} rotation={[0.4, 0.2, 0]}>
+      <mesh>
+        <torusGeometry args={[1.45, 0.012, 8, 64]} />
+        <meshBasicMaterial color="#b8c7ff" transparent opacity={0.55} />
+      </mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[1.05, 0.008, 8, 64]} />
+        <meshBasicMaterial color="#6ee7d8" transparent opacity={0.42} />
+      </mesh>
+      <mesh position={[0, 0, 0.15]}>
+        <icosahedronGeometry args={[0.12, 1]} />
+        <meshBasicMaterial color="#ffffff" />
+      </mesh>
+    </group>
+  );
+}
 
 export default function Scene() {
   return (
     <Canvas
       camera={{ position: [0, 0, 10], fov: 45 }}
-      dpr={[1, 2]}
+      dpr={[1, 1.5]}
+      performance={{ min: 0.5 }}
       gl={{ antialias: true, alpha: false }}
     >
       <color attach="background" args={["#030406"]} />
@@ -31,7 +62,7 @@ export default function Scene() {
       <fog attach="fog" args={["#030406", 10, 80]} />
       
       <Suspense fallback={null}>
-        <ScrollControls pages={17} damping={0.2} distance={1.2}>
+        <ScrollControls pages={18} damping={0.16} distance={1.2}>
           
           <CameraController />
           
@@ -42,21 +73,22 @@ export default function Scene() {
           
           <group position={[0, 0, 0]}>
             <ResumeDocument />
+            <SignalOrbit />
           </group>
           
-          <group position={[0, 0, -45]}>
+          <group position={[0, 0, -48]}>
             <EmbeddingCloud />
           </group>
           
-          <group position={[0, 0, -80]}>
+          <group position={[0, 0, -92]}>
             <MatchingNetwork />
           </group>
           
-          <group position={[0, 0, -110]}>
+          <group position={[0, 0, -132]}>
             <RadialScore />
           </group>
           
-          <group position={[0, 0, -145]}>
+          <group position={[0, 0, -168]}>
             <PipelineNodes />
           </group>
           
