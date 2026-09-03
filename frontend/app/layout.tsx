@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   description: "NLP-powered resume intelligence for clearer job matching and better evidence.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
