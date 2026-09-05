@@ -18,6 +18,15 @@ const config: Config = {
         'text-gray': '#888888',
         'border-subtle': '#E5E5E5',
       },
+      keyframes: {
+        marquee: {
+          '0%': { transform: 'translateX(0%)' },
+          '100%': { transform: 'translateX(-100%)' },
+        }
+      },
+      animation: {
+        marquee: 'marquee 20s linear infinite',
+      },
     },
   },
   plugins: [],
