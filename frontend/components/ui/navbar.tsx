@@ -7,6 +7,15 @@ import ScrambledText from "@/components/ui/ScrambledText";
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+  const handleScroll = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    e.preventDefault();
+    setIsMobileMenuOpen(false);
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   return (
     <nav className="flex items-center border mx-4 max-md:w-full max-md:justify-between border-slate-700 px-6 py-4 rounded-full text-white text-sm relative z-50">
       <Link href="#" className="font-bold text-lg tracking-tight">
@@ -14,35 +23,32 @@ export default function Navbar() {
       </Link>
       
       <div className="hidden md:flex items-center gap-6 ml-7">
-        <Link href="#" className="hover:text-indigo-400 transition-colors">
+        <a href="#product" onClick={(e) => handleScroll(e, "product")} className="hover:text-indigo-400 transition-colors">
           <ScrambledText duration={0.5} speed={0.8} scrambleChars=".:">
-            Products
+            Product
           </ScrambledText>
-        </Link>
-        <Link href="#" className="hover:text-indigo-400 transition-colors">
+        </a>
+        <a href="#how-it-works" onClick={(e) => handleScroll(e, "how-it-works")} className="hover:text-indigo-400 transition-colors">
           <ScrambledText duration={0.5} speed={0.8} scrambleChars=".:">
-            Stories
+            How It Works
           </ScrambledText>
-        </Link>
-        <Link href="#" className="hover:text-indigo-400 transition-colors">
+        </a>
+        <a href="#features" onClick={(e) => handleScroll(e, "features")} className="hover:text-indigo-400 transition-colors">
           <ScrambledText duration={0.5} speed={0.8} scrambleChars=".:">
-            Pricing
+            Features
           </ScrambledText>
-        </Link>
-        <Link href="#" className="hover:text-indigo-400 transition-colors">
+        </a>
+        <a href="#research" onClick={(e) => handleScroll(e, "research")} className="hover:text-indigo-400 transition-colors">
           <ScrambledText duration={0.5} speed={0.8} scrambleChars=".:">
-            Docs
+            Research
           </ScrambledText>
-        </Link>
+        </a>
       </div>
 
       <div className="hidden ml-auto md:flex items-center gap-4">
-        <button className="border border-slate-600 hover:bg-slate-800 px-4 py-2 rounded-full text-sm font-medium transition">
-          Contact
-        </button>
-        <button className="bg-white hover:shadow-[0px_0px_30px_14px] shadow-[0px_0px_30px_7px] hover:shadow-white/50 shadow-white/50 text-black px-4 py-2 rounded-full text-sm font-medium hover:bg-slate-100 transition duration-300">
-          Get Started
-        </button>
+        <Link href="/analyze" className="bg-white hover:shadow-[0px_0px_30px_14px] shadow-[0px_0px_30px_7px] hover:shadow-white/50 shadow-white/50 text-black px-4 py-2 rounded-full text-sm font-medium hover:bg-slate-100 transition duration-300 flex items-center gap-1">
+          Analyze Resume <span className="font-sans">→</span>
+        </Link>
       </div>
 
       <button 
@@ -60,24 +66,21 @@ export default function Navbar() {
           isMobileMenuOpen ? "flex" : "hidden"
         }`}
       >
-        <Link className="hover:text-indigo-400 transition" href="#">
-          Products
+        <a className="hover:text-indigo-400 transition" href="#product" onClick={(e) => handleScroll(e, "product")}>
+          Product
+        </a>
+        <a className="hover:text-indigo-400 transition" href="#how-it-works" onClick={(e) => handleScroll(e, "how-it-works")}>
+          How It Works
+        </a>
+        <a className="hover:text-indigo-400 transition" href="#features" onClick={(e) => handleScroll(e, "features")}>
+          Features
+        </a>
+        <a className="hover:text-indigo-400 transition" href="#research" onClick={(e) => handleScroll(e, "research")}>
+          Research
+        </a>
+        <Link href="/analyze" className="bg-white text-black px-6 py-2 rounded-full text-sm font-medium hover:bg-slate-100 transition duration-300 w-4/5 text-center mt-2 flex items-center justify-center gap-1">
+          Analyze Resume <span className="font-sans">→</span>
         </Link>
-        <Link className="hover:text-indigo-400 transition" href="#">
-          Customer Stories
-        </Link>
-        <Link className="hover:text-indigo-400 transition" href="#">
-          Pricing
-        </Link>
-        <Link className="hover:text-indigo-400 transition" href="#">
-          Docs
-        </Link>
-        <button className="border border-slate-600 hover:bg-slate-800 px-6 py-2 rounded-full text-sm font-medium transition w-4/5 mt-2">
-          Contact
-        </button>
-        <button className="bg-white hover:shadow-[0px_0px_30px_14px] shadow-[0px_0px_30px_7px] hover:shadow-white/50 shadow-white/50 text-black px-6 py-2 rounded-full text-sm font-medium hover:bg-slate-100 transition duration-300 w-4/5">
-          Get Started
-        </button>
       </div>
     </nav>
   );

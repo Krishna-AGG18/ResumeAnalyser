@@ -48,7 +48,7 @@ export default function PipelineSection() {
   const finalScale = useTransform(scrollYProgress, [0.86, 0.96, 1], [0.8, 1, 1], { clamp: true });
   const conceptScale = useTransform(scrollYProgress, [0.32, 0.7], [0.95, 1]);
 
-  return <section ref={ref} className="relative h-[400vh] w-full bg-black text-white">
+  return <section ref={ref} id="how-it-works" className="relative h-[400vh] w-full bg-black text-white">
     <div className="sticky top-0 flex h-screen w-full flex-col overflow-hidden lg:flex-row">
       <div className="relative z-20 flex w-full flex-col justify-center border-b border-white/10 bg-black px-7 py-10 sm:px-12 lg:w-[38%] lg:border-b-0 lg:border-r lg:px-16 xl:px-24">
         <p className="mb-6 border-l border-cyan-500 pl-4 font-mono text-[10px] uppercase tracking-[.22em] text-cyan-400">How it works</p>

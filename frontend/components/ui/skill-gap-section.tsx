@@ -23,7 +23,7 @@ export default function SkillGapSection() {
   ];
 
   return (
-    <section className="relative w-full border-t border-white/[.08] bg-[#030305] text-white min-h-screen py-20 flex flex-col items-center justify-between overflow-hidden">
+    <section id="skill-gap" className="relative w-full border-t border-white/[.08] bg-[#030305] text-white min-h-screen py-20 flex flex-col items-center justify-between overflow-hidden">
       
       {/* Full Section Emerald Silk Background */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-0 w-full h-full opacity-70">

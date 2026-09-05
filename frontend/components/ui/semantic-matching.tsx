@@ -5,7 +5,7 @@ import MoltenMetal from "@/components/ui/MoltenMetal";
 
 export default function SemanticMatching() {
   return (
-    <section className="relative w-full border-t border-white/[.08] bg-[#030305] text-white min-h-screen py-16 flex items-center justify-center overflow-hidden">
+    <section id="features" className="relative w-full border-t border-white/[.08] bg-[#030305] text-white min-h-screen py-16 flex items-center justify-center overflow-hidden">
       
       {/* Full Section MoltenMetal Background */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-0 w-full h-full opacity-80">

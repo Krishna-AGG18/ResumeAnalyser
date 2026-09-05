@@ -10,7 +10,7 @@ export default function BuilderSection() {
   ];
 
   return (
-    <section className="relative w-full border-t border-white/[.08] bg-[#030305] text-white min-h-screen py-20 flex flex-col items-center justify-between overflow-hidden">
+    <section id="builder" className="relative w-full border-t border-white/[.08] bg-[#030305] text-white min-h-screen py-20 flex flex-col items-center justify-between overflow-hidden">
       
       {/* Full Section PixelBlast Background */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-0 w-full h-full opacity-60">

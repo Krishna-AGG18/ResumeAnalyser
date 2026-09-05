@@ -33,7 +33,7 @@ export default function ProblemSection() {
   ];
 
   return (
-    <section className="relative w-full min-h-screen bg-black text-white py-24 md:py-32 flex items-center overflow-hidden">
+    <section id="research" className="relative w-full min-h-screen bg-black text-white py-24 md:py-32 flex items-center overflow-hidden">
       
       {/* Silk WebGL Background to match the section above */}
       <div className="absolute inset-0 z-0">
