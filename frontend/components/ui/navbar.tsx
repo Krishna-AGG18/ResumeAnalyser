@@ -2,6 +2,8 @@
 import { useState } from "react";
 import Link from "next/link";
 
+import ScrambledText from "@/components/ui/ScrambledText";
+
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -12,21 +14,25 @@ export default function Navbar() {
       </Link>
       
       <div className="hidden md:flex items-center gap-6 ml-7">
-        <Link href="#" className="relative overflow-hidden h-6 group">
-          <span className="block group-hover:-translate-y-full transition-transform duration-300">Products</span>
-          <span className="block absolute top-full left-0 group-hover:translate-y-[-100%] transition-transform duration-300">Products</span>
+        <Link href="#" className="hover:text-indigo-400 transition-colors">
+          <ScrambledText duration={0.5} speed={0.8} scrambleChars=".:">
+            Products
+          </ScrambledText>
         </Link>
-        <Link href="#" className="relative overflow-hidden h-6 group">
-          <span className="block group-hover:-translate-y-full transition-transform duration-300">Stories</span>
-          <span className="block absolute top-full left-0 group-hover:translate-y-[-100%] transition-transform duration-300">Stories</span>
+        <Link href="#" className="hover:text-indigo-400 transition-colors">
+          <ScrambledText duration={0.5} speed={0.8} scrambleChars=".:">
+            Stories
+          </ScrambledText>
         </Link>
-        <Link href="#" className="relative overflow-hidden h-6 group">
-          <span className="block group-hover:-translate-y-full transition-transform duration-300">Pricing</span>
-          <span className="block absolute top-full left-0 group-hover:translate-y-[-100%] transition-transform duration-300">Pricing</span>
+        <Link href="#" className="hover:text-indigo-400 transition-colors">
+          <ScrambledText duration={0.5} speed={0.8} scrambleChars=".:">
+            Pricing
+          </ScrambledText>
         </Link>
-        <Link href="#" className="relative overflow-hidden h-6 group">
-          <span className="block group-hover:-translate-y-full transition-transform duration-300">Docs</span>
-          <span className="block absolute top-full left-0 group-hover:translate-y-[-100%] transition-transform duration-300">Docs</span>
+        <Link href="#" className="hover:text-indigo-400 transition-colors">
+          <ScrambledText duration={0.5} speed={0.8} scrambleChars=".:">
+            Docs
+          </ScrambledText>
         </Link>
       </div>
 
