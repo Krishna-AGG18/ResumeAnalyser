@@ -211,6 +211,8 @@ The NLP pipeline is the core of the project.
 
 # 🏗️ System Architecture
 
+> 📖 **Full Visual Architecture Document**: For detailed interactive Mermaid flowcharts, tech stack breakdown, project structure, sequence diagrams, and mathematical scoring formulas, view [`docs/ARCHITECTURE.md`](file:///d:/github/ResumeAnalyser/docs/ARCHITECTURE.md).
+
 ```text
                          ┌───────────────────────┐
                          │       Next.js         │

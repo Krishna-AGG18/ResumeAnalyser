@@ -4,6 +4,7 @@ Welcome to the documentation for the **Intelligent Resume Analysis & Semantic Jo
 
 ## 📖 Primary Documentation
 
+- **[ARCHITECTURE.md](file:///d:/github/ResumeAnalyser/docs/ARCHITECTURE.md)**: Visual system architecture diagrams, tech stack breakdown, project structure, sequence flows, and architectural principles.
 - **[COMPLETE-BUILD-GUIDE.md](file:///d:/github/ResumeAnalyser/docs/COMPLETE-BUILD-GUIDE.md)**: The comprehensive single source of truth for the system architecture, NLP engine design, data schemas, REST API contracts, frontend/backend integration, evaluation protocol, and step-by-step implementation guide.
 - **[Root README.md](file:///d:/github/ResumeAnalyser/README.md)**: High-level overview, key features, technology stack, and installation guide.
 
@@ -16,9 +17,9 @@ Welcome to the documentation for the **Intelligent Resume Analysis & Semantic Jo
 | Layer | Technology | Primary Responsibility |
 |---|---|---|
 | **Frontend** | Next.js, TypeScript, Tailwind CSS | Builder UI, file upload, results visualization, interactive analysis reports |
-| **Backend API** | Node.js, Express, TypeScript | REST endpoints, request validation, MongoDB persistence, orchestration |
+| **Backend API** | Node.js, Express, TypeScript | REST endpoints, request validation, Neon DB persistence, orchestration |
 | **NLP Service** | Python, FastAPI | Document parsing, text preprocessing, entity/skill extraction, SBERT embeddings, similarity scoring |
-| **Database** | MongoDB | Stores resumes, job descriptions, analysis snapshots, skills taxonomy, resume versions |
+| **Database** | Neon DB (PostgreSQL) | Stores resumes, job descriptions, analysis snapshots, skills taxonomy, resume versions |
 
 ### Compatibility Score Formula
 

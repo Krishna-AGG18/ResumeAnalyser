@@ -1,0 +1,125 @@
+{
+  "version": "1.0.0",
+  "skills": [
+    {
+      "canonical": "Python",
+      "category": "Languages",
+      "aliases": ["python3", "py"]
+    },
+    {
+      "canonical": "JavaScript",
+      "category": "Languages",
+      "aliases": ["js", "es6", "ecmascript"]
+    },
+    {
+      "canonical": "TypeScript",
+      "category": "Languages",
+      "aliases": ["ts"]
+    },
+    {
+      "canonical": "Java",
+      "category": "Languages",
+      "aliases": ["java8", "java11", "java17"]
+    },
+    {
+      "canonical": "C++",
+      "category": "Languages",
+      "aliases": ["cpp", "c/c++"]
+    },
+    {
+      "canonical": "SQL",
+      "category": "Languages",
+      "aliases": ["structured query language"]
+    },
+    {
+      "canonical": "React",
+      "category": "Frameworks & Libraries",
+      "aliases": ["reactjs", "react.js"]
+    },
+    {
+      "canonical": "Next.js",
+      "category": "Frameworks & Libraries",
+      "aliases": ["nextjs", "next.js", "next"]
+    },
+    {
+      "canonical": "Node.js",
+      "category": "Frameworks & Libraries",
+      "aliases": ["nodejs", "node", "node.js"]
+    },
+    {
+      "canonical": "Express.js",
+      "category": "Frameworks & Libraries",
+      "aliases": ["express", "expressjs", "express.js"]
+    },
+    {
+      "canonical": "FastAPI",
+      "category": "Frameworks & Libraries",
+      "aliases": ["fast-api", "fastapi"]
+    },
+    {
+      "canonical": "Tailwind CSS",
+      "category": "Frameworks & Libraries",
+      "aliases": ["tailwind", "tailwindcss"]
+    },
+    {
+      "canonical": "Django",
+      "category": "Frameworks & Libraries",
+      "aliases": ["django framework"]
+    },
+    {
+      "canonical": "Neon DB",
+      "category": "Databases",
+      "aliases": ["neon", "neondb", "neon postgres", "neon postgresql"]
+    },
+    {
+      "canonical": "PostgreSQL",
+      "category": "Databases",
+      "aliases": ["postgres", "postgresql", "pgsql"]
+    },
+    {
+      "canonical": "MongoDB",
+      "category": "Databases",
+      "aliases": ["mongo", "mongodb"]
+    },
+    {
+      "canonical": "MySQL",
+      "category": "Databases",
+      "aliases": ["mysql"]
+    },
+    {
+      "canonical": "Redis",
+      "category": "Databases",
+      "aliases": ["redis cache"]
+    },
+    {
+      "canonical": "AWS",
+      "category": "Cloud & DevOps",
+      "aliases": ["amazon web services", "ec2", "s3", "lambda"]
+    },
+    {
+      "canonical": "Docker",
+      "category": "Cloud & DevOps",
+      "aliases": ["docker containers", "containerization"]
+    },
+    {
+      "canonical": "Kubernetes",
+      "category": "Cloud & DevOps",
+      "aliases": ["k8s", "kube"]
+    },
+    {
+      "canonical": "Git",
+      "category": "Tools & Platforms",
+      "aliases": ["github", "gitlab", "version control"]
+    },
+    {
+      "canonical": "REST API",
+      "category": "Concepts & Architecture",
+      "aliases": ["restful api", "rest", "restful apis", "rest apis"]
+    },
+    {
+      "canonical": "GraphQL",
+      "category": "Concepts & Architecture",
+      "aliases": ["graphql api"]
+    }
+  ]
+}
