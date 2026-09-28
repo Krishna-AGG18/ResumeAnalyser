@@ -40,6 +40,7 @@ out/
 /coverage
 docs/reports/
 *.local.md
+*.local.txt
 
 # Environment & Local Secrets
 .env
