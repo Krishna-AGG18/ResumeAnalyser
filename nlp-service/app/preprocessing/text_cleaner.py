@@ -9,7 +9,8 @@ CANONICAL_SECTIONS = {
     "SKILLS": [r"skills", r"technical skills", r"technologies", r"core competencies", r"expertise", r"skills & tools"],
     "PROJECTS": [r"projects", r"personal projects", r"key projects", r"portfolio"],
     "CERTIFICATIONS": [r"certifications", r"licenses", r"certificates", r"courses"],
-    "ACHIEVEMENTS": [r"achievements", r"honors", r"awards", r"accomplishments"]
+    "ACHIEVEMENTS": [r"achievements", r"honors", r"awards", r"accomplishments"],
+    "LANGUAGES": [r"languages", r"spoken languages", r"languages known"]
 }
 
 class TextCleaner:
@@ -45,12 +46,12 @@ class TextCleaner:
 
     @classmethod
     def detect_sections(cls, text: str) -> Dict[str, str]:
-        """Split text into canonical resume sections using pattern rules."""
+        """Split text into canonical resume sections using strict pattern rules."""
         cleaned = cls.clean_text(text)
         lines = cleaned.split("\n")
         
         sections: Dict[str, List[str]] = {}
-        current_section = "SUMMARY"
+        current_section = "CONTACT"
         sections[current_section] = []
         
         for line in lines:
@@ -58,17 +59,24 @@ class TextCleaner:
             if not clean_line:
                 continue
                 
-            # Check if line matches a section heading rule
+            # Check if line is a valid standalone section heading
             matched_heading = None
-            if len(clean_line) < 50:  # Headings are usually concise lines
-                lower_line = clean_line.lower().strip(":-_# ")
-                for section_name, patterns in CANONICAL_SECTIONS.items():
-                    for pattern in patterns:
-                        if re.fullmatch(pattern, lower_line) or lower_line.startswith(pattern):
-                            matched_heading = section_name
+            if len(clean_line) < 40 and "," not in clean_line and "|" not in clean_line:
+                # If there's a colon, check if there's content after it (e.g. "Languages: C, Java" vs "SKILLS:")
+                colon_split = clean_line.split(":")
+                heading_part = colon_split[0].strip()
+                content_after_colon = colon_split[1].strip() if len(colon_split) > 1 else ""
+                
+                # Heading is valid only if no content after colon or content is empty
+                if not content_after_colon:
+                    lower_heading = heading_part.lower().strip(":-_# ")
+                    for section_name, patterns in CANONICAL_SECTIONS.items():
+                        for pattern in patterns:
+                            if re.fullmatch(pattern, lower_heading) or lower_heading == pattern:
+                                matched_heading = section_name
+                                break
+                        if matched_heading:
                             break
-                    if matched_heading:
-                        break
                         
             if matched_heading:
                 current_section = matched_heading
@@ -87,7 +95,8 @@ class TextCleaner:
         stopwords = {
             "and", "the", "for", "with", "that", "this", "from", "have", "been", "will",
             "were", "was", "using", "used", "work", "team", "project", "system", "data",
-            "working", "experience", "skills", "ability", "strong", "knowledge"
+            "working", "experience", "skills", "ability", "strong", "knowledge", "link",
+            "com", "http", "https", "full", "end", "built", "across", "including"
         }
         filtered = [w for w in words if w not in stopwords]
         

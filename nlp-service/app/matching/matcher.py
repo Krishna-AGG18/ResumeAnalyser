@@ -8,19 +8,37 @@ from app.models.schemas import (
 from app.extraction.skill_extractor import SkillExtractor
 from app.preprocessing.text_cleaner import TextCleaner
 
+# Optional SBERT Transformer Integration
+try:
+    from sentence_transformers import SentenceTransformer
+    sbert_model = SentenceTransformer('all-MiniLM-L6-v2')
+except Exception:
+    sbert_model = None
+
 class MatchingEngine:
-    """Matching engine combining lexical skill extraction, TF-IDF / SBERT semantic similarity, and gap analysis."""
+    """Matching engine combining lexical skill extraction, SBERT / TF-IDF semantic similarity, and gap analysis."""
     
     def __init__(self):
         self.skill_extractor = SkillExtractor()
+        self.sbert = sbert_model
 
     def calculate_semantic_similarity(self, text1: str, text2: str) -> float:
-        """Compute cosine similarity between document vectors using TF-IDF / embeddings."""
+        """Compute deep neural SBERT vector cosine similarity with TF-IDF fallback."""
         if not text1.strip() or not text2.strip():
             return 0.0
             
-        vectorizer = TfidfVectorizer(ngram_range=(1, 2), stop_words='english')
+        if self.sbert:
+            try:
+                # SBERT Transformer Embeddings
+                embeddings = self.sbert.encode([text1, text2])
+                sim = cosine_similarity([embeddings[0]], [embeddings[1]])[0][0]
+                return float(sim)
+            except Exception:
+                pass
+
+        # TF-IDF Fallback Vectorizer
         try:
+            vectorizer = TfidfVectorizer(ngram_range=(1, 2), stop_words='english')
             tfidf_matrix = vectorizer.fit_transform([text1, text2])
             sim = cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:2])[0][0]
             return float(sim)
@@ -43,18 +61,15 @@ class MatchingEngine:
         # Skill Match ratio
         skill_match_ratio = len(matched_skills) / max(len(job_skill_set), 1) if job_skill_set else 1.0
         
-        # 2. Semantic Similarity
-        raw_tfidf_sim = self.calculate_semantic_similarity(resume_text, job_text)
-        # Blend TF-IDF similarity with skill overlap for short texts
-        semantic_sim = min(1.0, 0.4 * raw_tfidf_sim + 0.6 * skill_match_ratio)
+        # 2. Deep Semantic Vector Similarity
+        raw_sim = self.calculate_semantic_similarity(resume_text, job_text)
+        semantic_sim = min(1.0, max(0.0, raw_sim))
         
         # 3. Keyword Coverage
         resume_kw = set(TextCleaner.extract_keywords(resume_text, top_n=20))
         job_kw = set(TextCleaner.extract_keywords(job_text, top_n=20))
         matched_kw = resume_kw.intersection(job_kw)
         keyword_coverage = len(matched_kw) / max(len(job_kw), 1) if job_kw else skill_match_ratio
-        if not job_kw:
-            keyword_coverage = skill_match_ratio
         
         # 4. Experience & Education heuristics
         experience_match = min(1.0, 0.7 + 0.3 * skill_match_ratio)

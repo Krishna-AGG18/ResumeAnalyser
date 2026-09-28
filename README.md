@@ -4,6 +4,8 @@ An NLP-powered resume intelligence platform that combines **resume building, res
 
 The system uses Natural Language Processing to transform unstructured resumes and job descriptions into structured information and determine how well a candidate's profile aligns with a target job.
 
+> 📜 **Project Version History**: View complete version timeline and git commit history in [`CHANGELOG.md`](file:///d:/github/ResumeAnalyser/CHANGELOG.md).
+
 ---
 
 ## 📌 Project Overview

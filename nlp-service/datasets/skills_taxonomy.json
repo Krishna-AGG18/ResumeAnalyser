@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "skills": [
     {
       "canonical": "Python",
@@ -22,9 +22,24 @@
       "aliases": ["java8", "java11", "java17"]
     },
     {
+      "canonical": "C",
+      "category": "Languages",
+      "aliases": ["c lang", "c language"]
+    },
+    {
       "canonical": "C++",
       "category": "Languages",
       "aliases": ["cpp", "c/c++"]
+    },
+    {
+      "canonical": "HTML",
+      "category": "Languages",
+      "aliases": ["html5"]
+    },
+    {
+      "canonical": "CSS",
+      "category": "Languages",
+      "aliases": ["css3"]
     },
     {
       "canonical": "SQL",
@@ -62,9 +77,24 @@
       "aliases": ["tailwind", "tailwindcss"]
     },
     {
+      "canonical": "Bootstrap",
+      "category": "Frameworks & Libraries",
+      "aliases": ["getbootstrap"]
+    },
+    {
+      "canonical": "Framer Motion",
+      "category": "Frameworks & Libraries",
+      "aliases": ["framer-motion"]
+    },
+    {
       "canonical": "Django",
       "category": "Frameworks & Libraries",
       "aliases": ["django framework"]
+    },
+    {
+      "canonical": "Mongoose",
+      "category": "Databases",
+      "aliases": ["mongoose odm"]
     },
     {
       "canonical": "Neon DB",
@@ -90,6 +120,26 @@
       "canonical": "Redis",
       "category": "Databases",
       "aliases": ["redis cache"]
+    },
+    {
+      "canonical": "Firebase",
+      "category": "Tools & Platforms",
+      "aliases": ["google firebase"]
+    },
+    {
+      "canonical": "Appwrite",
+      "category": "Tools & Platforms",
+      "aliases": ["appwrite baas"]
+    },
+    {
+      "canonical": "Postman",
+      "category": "Tools & Platforms",
+      "aliases": ["postman api"]
+    },
+    {
+      "canonical": "Vite",
+      "category": "Tools & Platforms",
+      "aliases": ["vitejs"]
     },
     {
       "canonical": "AWS",
@@ -120,6 +170,26 @@
       "canonical": "GraphQL",
       "category": "Concepts & Architecture",
       "aliases": ["graphql api"]
+    },
+    {
+      "canonical": "NumPy",
+      "category": "Data & ML",
+      "aliases": ["numpy"]
+    },
+    {
+      "canonical": "Pandas",
+      "category": "Data & ML",
+      "aliases": ["pandas"]
+    },
+    {
+      "canonical": "Matplotlib",
+      "category": "Data & ML",
+      "aliases": ["matplotlib"]
+    },
+    {
+      "canonical": "Scikit-learn",
+      "category": "Data & ML",
+      "aliases": ["scikit learn", "sklearn"]
     }
   ]
 }

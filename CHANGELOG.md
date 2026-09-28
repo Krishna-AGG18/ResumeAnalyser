@@ -1,0 +1,84 @@
+# 📜 Changelog & Version History
+
+All notable changes, commits, architectural updates, and feature implementations for the **Intelligent Resume Analysis & Semantic Job Matching System** are documented in this file in chronological order.
+
+Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+
+---
+
+## 🚀 [Unreleased] — 2026-09-29
+
+### 🌐 Frontend & API Client (`frontend/`)
+- **API Client Service**: Created `services/api.ts` connecting UI components to Express backend REST endpoints (`/api/resumes/upload` and `/api/analyze/match`).
+- **Codebase Mapping**: Added [`docs/FRONTEND-MAP.md`](file:///d:/github/ResumeAnalyser/docs/FRONTEND-MAP.md) detailing UI components, App Router pages, and shaders.
+
+### ⚡ Express Backend API (`backend/`)
+- **Neon DB Cloud Integration**: Connected Express backend to live **Neon DB (PostgreSQL)** cloud project (`flat-wave-32425568`).
+- **Schema Initialization**: Auto-created DDL tables (`resumes`, `job_descriptions`, `analyses`) in `src/db/neon.ts`.
+- **FastAPI Bridge**: Implemented `src/services/nlpService.ts` to bridge uploads and match requests to Python FastAPI microservice.
+- **REST Endpoints**: Implemented `POST /api/resumes/upload` and `POST /api/analyze/match` returning standardized JSON responses.
+- **Codebase Mapping**: Added [`docs/BACKEND-MAP.md`](file:///d:/github/ResumeAnalyser/docs/BACKEND-MAP.md).
+
+### 🐍 Python NLP Microservice (`nlp-service/`)
+- **Document Ingestion Engine**: Implemented `app/parsers/document_parser.py` supporting PyMuPDF (PDF), python-docx (DOCX), and raw TXT extraction.
+- **Enhanced Section Classification**: Fixed top contact header classification (`CONTACT` default), added strict section boundary detection for inline colons (preventing `Languages: C, Java...` from overriding major `SKILLS` section), and added `LANGUAGES` section rule in `app/preprocessing/text_cleaner.py`.
+- **Expanded Taxonomy**: Added 15+ missing web, database, dev tools, and ML skills (`C`, `HTML`, `CSS`, `Bootstrap`, `Framer Motion`, `Mongoose`, `Firebase`, `Appwrite`, `Postman`, `Vite`, `NumPy`, `Pandas`, `Matplotlib`, `Scikit-learn`) in `datasets/skills_taxonomy.json`.
+- **Refined Keyword Filtering**: Added web URL and generic formatting noise words (`com`, `http`, `link`, `full`, `end`) to `extract_keywords()` stop-words filter.
+- **Skill Taxonomy Matcher**: Created `app/extraction/skill_extractor.py` for alias resolution (`Postgres` → `PostgreSQL`, `Neon` → `Neon DB`).
+- **Matching & Scoring Engine**: Implemented `app/matching/matcher.py` with SBERT Neural Transformer (`all-MiniLM-L6-v2`) deep vector embeddings, TF-IDF fallback, 5-component weighted scoring formula ($35\%$ Skill Match, $25\%$ Semantic Sim, $15\%$ Experience, $15\%$ Keywords, $10\%$ Education), missing skills, related skills, and recommendations.
+- **Unit Test Suite**: Added `tests/test_nlp_core.py` with 100% passing test assertion coverage ($4/4$ tests passed).
+- **Codebase Mapping**: Added [`docs/NLP-MAP.md`](file:///d:/github/ResumeAnalyser/docs/NLP-MAP.md).
+
+### 🛠️ Architecture & Documentation
+- **Visual Architecture Guide**: Created [`docs/ARCHITECTURE.md`](file:///d:/github/ResumeAnalyser/docs/ARCHITECTURE.md) with interactive Mermaid flowcharts, tech stack breakdown, and sequence diagrams.
+- **Documentation Cleanup**: Consolidated 15 fragmented spec files into `COMPLETE-BUILD-GUIDE.md` and created [`docs/README.md`](file:///d:/github/ResumeAnalyser/docs/README.md).
+- **Git Security & Cleanup**: Added root `.gitignore` to prevent tracking `node_modules/`, `__pycache__/`, `venv/`, and `.env` files.
+
+---
+
+## 📌 Previous Commits Timeline (GitHub History)
+
+### [`d3c7182`](https://github.com/Krishna-Agg18/ResumeAnalyser/commit/d3c7182) — 2026-09-26 21:59:01
+- **feat**: Add initial resume analyzer application structure with NLP service and backend API setup.
+
+### [`a3ee371`](https://github.com/Krishna-Agg18/ResumeAnalyser/commit/a3ee371) — 2026-09-26 21:20:03
+- **docs**: Add documentation README detailing system architecture, project rules, and NLP core priorities.
+
+### [`5767b98`](https://github.com/Krishna-Agg18/ResumeAnalyser/commit/5767b98) & [`3ab5d09`](https://github.com/Krishna-Agg18/ResumeAnalyser/commit/3ab5d09) — 2026-09-06 00:09:19
+- **init**: Internal project repository sync and initializations.
+
+### [`752effc`](https://github.com/Krishna-Agg18/ResumeAnalyser/commit/752effc) — 2026-09-06 00:02:11
+- **feat**: Fix navbar redirects and route link handling.
+
+### [`8ee5f83`](https://github.com/Krishna-Agg18/ResumeAnalyser/commit/8ee5f83) — 2026-09-05 23:55:20
+- **feat**: Improve navigation bar component styling and mobile responsiveness.
+
+### [`20345cc`](https://github.com/Krishna-Agg18/ResumeAnalyser/commit/20345cc) — 2026-09-05 23:54:54
+- **feat**: Initialize React diagnostic tooling and component audit helpers.
+
+### [`787f0b3`](https://github.com/Krishna-Agg18/ResumeAnalyser/commit/787f0b3) — 2026-09-05 10:07:11
+- **feat**: Implement scroll-driven interactive pipeline visualization with Framer Motion and custom UI components.
+
+### [`b801196`](https://github.com/Krishna-Agg18/ResumeAnalyser/commit/b801196) — 2026-09-03 23:35:17
+- **feat**: Initialize project with Tailwind CSS configuration, custom hero scroll-expansion component, and base layout.
+
+### [`a0e79db`](https://github.com/Krishna-Agg18/ResumeAnalyser/commit/a0e79db) — 2026-09-03 04:24:03
+- **feat**: Enhance landing page visual components, badges, and section transitions.
+
+### [`79f7d97`](https://github.com/Krishna-Agg18/ResumeAnalyser/commit/79f7d97) — 2026-09-03 02:13:39
+- **feat**: Add initial LandingPage layout and section placeholders.
+
+### [`6b0edd2`](https://github.com/Krishna-Agg18/ResumeAnalyser/commit/6b0edd2) — 2026-09-02 01:29:28
+- **feat**: Initialize frontend project with Next.js, Tailwind CSS, and 3D graphic visualization dependencies.
+
+### [`3726cec`](https://github.com/Krishna-Agg18/ResumeAnalyser/commit/3726cec) — 2026-09-01 21:28:01
+- **change**: Restructure workspace folder hierarchy for monorepo layout.
+
+### [`70a8874`](https://github.com/Krishna-Agg18/ResumeAnalyser/commit/70a8874) — 2026-09-01 01:21:12
+- **docs**: Refactor README files across documentation packages.
+
+### [`b5e0f29`](https://github.com/Krishna-Agg18/ResumeAnalyser/commit/b5e0f29) — 2026-09-01 01:17:59
+- **docs**: Initialize project documentation including master spec, NLP pipeline, data schema, and coding standards.
+
+### [`322338d`](https://github.com/Krishna-Agg18/ResumeAnalyser/commit/322338d) — 2026-09-01 01:08:24
+- **init**: Initial commit.

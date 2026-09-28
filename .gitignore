@@ -38,6 +38,8 @@ wheels/
 out/
 **/out/
 /coverage
+docs/reports/
+*.local.md
 
 # Environment & Local Secrets
 .env
