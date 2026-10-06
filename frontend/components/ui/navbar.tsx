@@ -1,7 +1,4 @@
-"use client";
 import { useState } from "react";
-import Link from "next/link";
-
 import ScrambledText from "@/components/ui/ScrambledText";
 
 export default function Navbar() {
@@ -18,9 +15,9 @@ export default function Navbar() {
 
   return (
     <nav className="flex items-center border mx-4 max-md:w-full max-md:justify-between border-slate-700 px-6 py-4 rounded-full text-white text-sm relative z-50">
-      <Link href="#" className="font-bold text-lg tracking-tight">
+      <a href="#" className="font-bold text-lg tracking-tight">
         Resume Intelligence
-      </Link>
+      </a>
       
       <div className="hidden md:flex items-center gap-6 ml-7">
         <a href="#product" onClick={(e) => handleScroll(e, "product")} className="hover:text-indigo-400 transition-colors">
@@ -46,9 +43,9 @@ export default function Navbar() {
       </div>
 
       <div className="hidden ml-auto md:flex items-center gap-4">
-        <Link href="/analyze" className="bg-white hover:shadow-[0px_0px_30px_14px] shadow-[0px_0px_30px_7px] hover:shadow-white/50 shadow-white/50 text-black px-4 py-2 rounded-full text-sm font-medium hover:bg-slate-100 transition duration-300 flex items-center gap-1">
+        <a href="#pipeline" onClick={(e) => handleScroll(e, "pipeline")} className="bg-white hover:shadow-[0px_0px_30px_14px] shadow-[0px_0px_30px_7px] hover:shadow-white/50 shadow-white/50 text-black px-4 py-2 rounded-full text-sm font-medium hover:bg-slate-100 transition duration-300 flex items-center gap-1">
           Analyze Resume <span className="font-sans">→</span>
-        </Link>
+        </a>
       </div>
 
       <button 
@@ -78,9 +75,9 @@ export default function Navbar() {
         <a className="hover:text-indigo-400 transition" href="#research" onClick={(e) => handleScroll(e, "research")}>
           Research
         </a>
-        <Link href="/analyze" className="bg-white text-black px-6 py-2 rounded-full text-sm font-medium hover:bg-slate-100 transition duration-300 w-4/5 text-center mt-2 flex items-center justify-center gap-1">
+        <a href="#pipeline" onClick={(e) => handleScroll(e, "pipeline")} className="bg-white text-black px-6 py-2 rounded-full text-sm font-medium hover:bg-slate-100 transition duration-300 w-4/5 text-center mt-2 flex items-center justify-center gap-1">
           Analyze Resume <span className="font-sans">→</span>
-        </Link>
+        </a>
       </div>
     </nav>
   );
