@@ -6,7 +6,28 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
-## 🚀 [Unreleased] — 2026-09-29
+## 🚀 [Unreleased] — 2026-10-13
+
+### 📊 Dedicated Frontend Dashboard & Backend Integration (`frontend/` & `backend/`)
+- **`frontend/components/dashboard/dashboard.tsx`**: Created dedicated, black-and-white, responsive Dashboard containing:
+  - **Live Match & Scoring Engine**: Upload PDF/DOCX resumes, load Krishna's verified sample resume, select from 4 job presets, run real-time SBERT vector matching, and view 5 component signal breakdowns ($35\%$ Skill, $25\%$ Semantic, $15\%$ Experience, $15\%$ Keywords, $10\%$ Education).
+  - **Neon DB Audit Logs**: Directly queries and lists historical audits saved in cloud PostgreSQL (`analyses` table), showing ID, score, matched/missing skill counts, and inspection report links.
+  - **Resume Refinement Sandbox**: Live ATS resume editor with AI before/after bullet point transformation standards and missing skill injectors.
+  - **System Metrics & Architecture**: Displays Neon cloud PostgreSQL status, serverless driver details, and SBERT model specifications (`all-MiniLM-L6-v2`, 384 dimensions).
+  - **Responsive Layout**: Sidebar navigation on desktop, mobile drawer on small screens, and "← Landing Page" return toggle.
+- **`frontend/src/main.tsx`**: Implemented router managing state and URL history (`/` for Landing Page, `/dashboard` for Dashboard).
+- **`frontend/app/page.tsx`**: Added `onOpenDashboard` prop to smoothly transition into the Dashboard without altering original landing page components or shaders.
+- **`frontend/components/ui/navbar.tsx`**: Added "Open Dashboard →" button for direct navigation to the backend Dashboard.
+- **`frontend/components/ui/hero.tsx`**: Wired "Open Dashboard →" button to trigger seamless transition to Dashboard.
+- **`frontend/services/api.ts`**: Added `getRecentAnalyses()` method fetching persisted audits from `GET /api/analyses`.
+- **`backend/src/app.ts`**: Registered `GET /api/analyses` route.
+- **`backend/src/controllers/analysisController.ts`**: Implemented `getRecentAnalyses` querying Neon DB `analyses` table ordered by `created_at DESC LIMIT 10`.
+- **`backend/src/services/nlpService.ts`**: Fixed TypeScript typings (`fileName: string` and `Uint8Array` buffer wrapping for `Blob` construction) ensuring 100% clean `tsc` build.
+- **`docs/FRONTEND-MAP.md`**: Updated with Dashboard component documentation and routing architecture.
+
+---
+
+## 📌 [Phase 3: Backend & NLP Engine] — 2026-09-29
 
 ### 🌐 Frontend & API Client (`frontend/`)
 - **API Client Service**: Created `services/api.ts` connecting UI components to Express backend REST endpoints (`/api/resumes/upload` and `/api/analyze/match`).

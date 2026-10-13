@@ -1,4 +1,12 @@
-export default function Hero() {
+interface HeroProps {
+  onOpenDashboard?: () => void;
+}
+
+export default function Hero({ onOpenDashboard }: HeroProps) {
+  const handleScrollToPipeline = () => {
+    document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
     <section id="product" className="relative w-full min-h-screen flex items-center justify-center overflow-hidden -mt-24 pt-24">
       {/* Background Video */}
@@ -41,10 +49,16 @@ export default function Hero() {
 
         {/* CTAs */}
         <div className="flex flex-col sm:flex-row items-center gap-4 pt-4">
-          <button className="px-8 py-4 bg-white text-black rounded-full font-medium text-lg hover:scale-105 hover:shadow-[0_0_30px_10px_rgba(255,255,255,0.3)] transition-all duration-300">
-            Analyze My Resume &rarr;
+          <button 
+            onClick={onOpenDashboard}
+            className="px-8 py-4 bg-white text-black rounded-full font-medium text-lg hover:scale-105 hover:shadow-[0_0_30px_10px_rgba(255,255,255,0.3)] transition-all duration-300 cursor-pointer"
+          >
+            Open Dashboard &rarr;
           </button>
-          <button className="px-8 py-4 bg-white/10 text-white rounded-full font-medium text-lg border border-white/20 hover:bg-white/20 backdrop-blur-md transition-all duration-300">
+          <button 
+            onClick={handleScrollToPipeline}
+            className="px-8 py-4 bg-white/10 text-white rounded-full font-medium text-lg border border-white/20 hover:bg-white/20 backdrop-blur-md transition-all duration-300 cursor-pointer"
+          >
             See How It Works &darr;
           </button>
         </div>

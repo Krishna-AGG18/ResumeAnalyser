@@ -10,15 +10,19 @@ import SkillGapSection from "@/components/ui/skill-gap-section";
 import ActionSection from "@/components/ui/action-section";
 import BuilderSection from "@/components/ui/builder-section";
 
-export default function Home() {
+interface HomeProps {
+  onOpenDashboard?: () => void;
+}
+
+export default function Home({ onOpenDashboard }: HomeProps) {
   return (
     <main className="w-full min-h-screen bg-black text-white flex flex-col relative pt-6">
       <div className="w-full max-w-7xl mx-auto relative z-50">
-        <Navbar />
+        <Navbar onOpenDashboard={onOpenDashboard} />
       </div>
       
       <div className="flex flex-col w-full flex-1 relative z-10">
-        <Hero />
+        <Hero onOpenDashboard={onOpenDashboard} />
         <div className="relative z-50 bg-black">
           <Marquee />
         </div>

@@ -8,9 +8,9 @@ export class NLPService {
   /**
    * Forward file buffer to Python FastAPI NLP service for extraction.
    */
-  static async extractResume(fileBuffer: Buffer, fileName: str): Promise<any> {
+  static async extractResume(fileBuffer: Buffer, fileName: string): Promise<any> {
     const formData = new FormData();
-    const blob = new Blob([fileBuffer]);
+    const blob = new Blob([new Uint8Array(fileBuffer)]);
     formData.append('file', blob, fileName);
 
     const response = await fetch(`${NLP_SERVICE_URL}/extract/resume`, {

@@ -2,7 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import multer from 'multer';
 import { uploadAndExtractResume } from './controllers/resumeController.js';
-import { matchResumeAndJob } from './controllers/analysisController.js';
+import { matchResumeAndJob, getRecentAnalyses } from './controllers/analysisController.js';
 
 const upload = multer({ storage: multer.memoryStorage() });
 const app = express();
@@ -18,5 +18,6 @@ app.get('/api/health', (req, res) => {
 // Express REST API Endpoints
 app.post('/api/resumes/upload', upload.single('file'), uploadAndExtractResume);
 app.post('/api/analyze/match', matchResumeAndJob);
+app.get('/api/analyses', getRecentAnalyses);
 
 export default app;

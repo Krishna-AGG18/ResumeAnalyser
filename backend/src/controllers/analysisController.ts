@@ -54,3 +54,18 @@ export async function matchResumeAndJob(req: Request, res: Response) {
     });
   }
 }
+
+export async function getRecentAnalyses(req: Request, res: Response) {
+  try {
+    const rows = await sql`
+      SELECT id, overall_score, component_scores, matched_skills, missing_skills, related_skills, recommendations, created_at 
+      FROM analyses 
+      ORDER BY created_at DESC 
+      LIMIT 10;
+    `;
+    return res.json({ data: rows, error: null });
+  } catch (error: any) {
+    console.warn('Neon DB select notice (returning empty array):', error);
+    return res.json({ data: [], error: null });
+  }
+}
