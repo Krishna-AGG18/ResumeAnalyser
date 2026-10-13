@@ -33,7 +33,7 @@ export default function Home({ onOpenDashboard }: HomeProps) {
         <CompatibilitySection />
         <SkillGapSection />
         <ActionSection />
-        <BuilderSection />
+        <BuilderSection onOpenDashboard={onOpenDashboard} />
       </div>
     </main>
   );

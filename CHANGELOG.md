@@ -19,6 +19,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`frontend/app/page.tsx`**: Added `onOpenDashboard` prop to smoothly transition into the Dashboard without altering original landing page components or shaders.
 - **`frontend/components/ui/navbar.tsx`**: Added "Open Dashboard →" button for direct navigation to the backend Dashboard.
 - **`frontend/components/ui/hero.tsx`**: Wired "Open Dashboard →" button to trigger seamless transition to Dashboard.
+- **`frontend/components/ui/builder-section.tsx`**: Added bottom "Open Dashboard →", "Analyze Now →", and "Preview" CTAs so users reaching the page footer can directly transition to the Dashboard without scrolling back to top.
 - **`frontend/services/api.ts`**: Added `getRecentAnalyses()` method fetching persisted audits from `GET /api/analyses`.
 - **`backend/src/app.ts`**: Registered `GET /api/analyses` route.
 - **`backend/src/controllers/analysisController.ts`**: Implemented `getRecentAnalyses` querying Neon DB `analyses` table ordered by `created_at DESC LIMIT 10`.

@@ -3,7 +3,11 @@
 import { motion } from "framer-motion";
 import PixelBlast from "@/components/ui/PixelBlast";
 
-export default function BuilderSection() {
+interface BuilderSectionProps {
+  onOpenDashboard?: () => void;
+}
+
+export default function BuilderSection({ onOpenDashboard }: BuilderSectionProps) {
   const skillsList = [
     "JavaScript", "Node.js", "React", "Express",
     "MongoDB", "TypeScript", "Python", "Docker", "REST APIs"
@@ -190,14 +194,17 @@ export default function BuilderSection() {
             </div>
 
             <div className="flex items-center gap-3 w-full sm:w-auto">
-              <button className="flex-1 sm:flex-none px-4 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 font-mono text-xs text-white transition-colors">
-                Preview
+              <button 
+                onClick={onOpenDashboard}
+                className="flex-1 sm:flex-none px-4 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 font-mono text-xs text-white transition-colors cursor-pointer"
+              >
+                Open Dashboard
               </button>
-              <button className="flex-1 sm:flex-none px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 font-mono text-xs font-medium text-white shadow-[0_0_20px_rgba(99,102,241,0.4)] hover:opacity-90 transition-opacity">
-                Export PDF
-              </button>
-              <button className="flex-1 sm:flex-none px-4 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 font-mono text-xs text-white/70 transition-colors">
-                Versions
+              <button 
+                onClick={onOpenDashboard}
+                className="flex-1 sm:flex-none px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 font-mono text-xs font-medium text-white shadow-[0_0_20px_rgba(99,102,241,0.4)] hover:opacity-90 transition-opacity cursor-pointer"
+              >
+                Analyze Now →
               </button>
             </div>
           </motion.div>
@@ -210,11 +217,19 @@ export default function BuilderSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: false }}
           transition={{ duration: 0.8, delay: 1.6 }}
-          className="text-center mt-4 shrink-0 z-10"
+          className="text-center mt-4 shrink-0 z-10 flex flex-col items-center"
         >
           <h3 className="text-xl sm:text-2xl font-light tracking-tight text-white">
             Your resume, <span className="text-indigo-400 font-normal">built with intelligence.</span>
           </h3>
+          {onOpenDashboard && (
+            <button
+              onClick={onOpenDashboard}
+              className="mt-6 px-8 py-3.5 bg-white text-black rounded-full font-medium text-sm sm:text-base hover:scale-105 hover:shadow-[0_0_30px_10px_rgba(255,255,255,0.25)] transition-all duration-300 cursor-pointer flex items-center gap-2"
+            >
+              Open Dashboard &rarr;
+            </button>
+          )}
         </motion.div>
 
       </div>
