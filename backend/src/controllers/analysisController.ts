@@ -57,11 +57,12 @@ export async function matchResumeAndJob(req: Request, res: Response) {
 
 export async function getRecentAnalyses(req: Request, res: Response) {
   try {
+    const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 100);
     const rows = await sql`
       SELECT id, overall_score, component_scores, matched_skills, missing_skills, related_skills, recommendations, created_at 
       FROM analyses 
       ORDER BY created_at DESC 
-      LIMIT 10;
+      LIMIT ${limit};
     `;
     return res.json({ data: rows, error: null });
   } catch (error: any) {

@@ -157,8 +157,24 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
         if (remaining.length > 0) {
           setSelectedJobId(remaining[0].id);
           setJobDescription(remaining[0].raw_text);
+        } else {
+          setSelectedJobId("custom");
+          setJobDescription("");
         }
       }
+    }
+  };
+
+  const handleRestoreDefaultJobs = async () => {
+    try {
+      const restored = await ApiService.restoreDefaultJobs();
+      if (restored.length > 0) {
+        setJobList(restored);
+        setSelectedJobId(restored[0].id);
+        setJobDescription(restored[0].raw_text);
+      }
+    } catch (err: any) {
+      alert(`Could not restore default jobs: ${err?.message || "Error"}`);
     }
   };
 
@@ -444,6 +460,15 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                           <Database className="w-2.5 h-2.5 text-white" />
                           Neon DB ({jobList.length})
                         </span>
+                        {jobList.length < 4 && (
+                          <button
+                            onClick={handleRestoreDefaultJobs}
+                            className="px-2 py-0.5 rounded text-[10px] font-mono border border-zinc-800 bg-black text-zinc-400 hover:text-white hover:border-zinc-700 transition-colors cursor-pointer"
+                            title="Restore default benchmark roles"
+                          >
+                            Restore Defaults
+                          </button>
+                        )}
                         <button
                           onClick={() => setShowSaveModal(true)}
                           className="px-2 py-0.5 rounded text-[10px] font-mono border border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-white hover:text-black hover:border-white transition-colors flex items-center gap-1 cursor-pointer"
@@ -456,35 +481,47 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 max-h-[140px] overflow-y-auto pr-1">
-                      {jobList.map((job) => (
-                        <div
-                          key={job.id}
-                          onClick={() => handleJobPresetChange(job.id)}
-                          className={`text-left p-2 rounded-lg border text-xs transition-colors flex flex-col justify-between cursor-pointer relative group ${
-                            selectedJobId === job.id
-                              ? "border-white bg-white text-black font-semibold"
-                              : "border-zinc-800 bg-black text-zinc-400 hover:border-zinc-600"
-                          }`}
-                        >
-                          <div className="flex items-start justify-between gap-1">
-                            <span className="truncate flex-1">{job.title}</span>
-                            {job.id.startsWith("job_") && (
+                      {jobList.length > 0 ? (
+                        jobList.map((job) => (
+                          <div
+                            key={job.id}
+                            onClick={() => handleJobPresetChange(job.id)}
+                            className={`text-left p-2 rounded-lg border text-xs transition-colors flex flex-col justify-between cursor-pointer relative group ${
+                              selectedJobId === job.id
+                                ? "border-white bg-white text-black font-semibold"
+                                : "border-zinc-800 bg-black text-zinc-400 hover:border-zinc-600"
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-1">
+                              <span className="truncate flex-1 font-medium">{job.title}</span>
                               <button
                                 onClick={(e) => handleDeleteCustomJob(e, job.id)}
-                                className={`opacity-0 group-hover:opacity-100 p-0.5 rounded hover:text-red-400 transition-opacity ${
-                                  selectedJobId === job.id ? "text-zinc-600" : "text-zinc-500"
+                                className={`p-1 rounded transition-colors ${
+                                  selectedJobId === job.id 
+                                    ? "text-zinc-600 hover:text-red-600 hover:bg-zinc-200" 
+                                    : "text-zinc-500 hover:text-red-400 hover:bg-zinc-900"
                                 }`}
-                                title="Delete from Neon DB"
+                                title={`Delete "${job.title}" from Neon DB`}
                               >
                                 <Trash2 className="w-3 h-3" />
                               </button>
-                            )}
+                            </div>
+                            <span className={`text-[10px] font-mono truncate mt-0.5 ${selectedJobId === job.id ? "text-zinc-700" : "text-zinc-500"}`}>
+                              {job.role}
+                            </span>
                           </div>
-                          <span className={`text-[10px] font-mono truncate mt-0.5 ${selectedJobId === job.id ? "text-zinc-700" : "text-zinc-500"}`}>
-                            {job.role}
-                          </span>
+                        ))
+                      ) : (
+                        <div className="col-span-2 p-3 text-center text-xs font-mono text-zinc-500 border border-dashed border-zinc-800 rounded-lg">
+                          No job descriptions found in Neon DB.
+                          <button
+                            onClick={handleRestoreDefaultJobs}
+                            className="ml-2 text-white underline hover:text-zinc-300 cursor-pointer"
+                          >
+                            Restore Default Benchmarks
+                          </button>
                         </div>
-                      ))}
+                      )}
                     </div>
                   </div>
 
@@ -500,15 +537,27 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                     />
                     <div className="flex justify-between items-center mt-2 pt-2 border-t border-zinc-900 text-[11px] font-mono text-zinc-500">
                       <span>{jobDescription.split(/\s+/).filter(Boolean).length} Words · {jobDescription.length} Chars</span>
-                      {selectedJobId === "custom" && jobDescription.trim().length > 20 && (
-                        <button
-                          onClick={() => setShowSaveModal(true)}
-                          className="text-[10px] text-white hover:underline flex items-center gap-1 cursor-pointer"
-                        >
-                          <Save className="w-2.5 h-2.5" />
-                          Save as new JD in DB
-                        </button>
-                      )}
+                      <div className="flex items-center gap-3">
+                        {selectedJobId !== "custom" && (
+                          <button
+                            onClick={(e) => handleDeleteCustomJob(e, selectedJobId)}
+                            className="text-[10px] text-zinc-500 hover:text-red-400 flex items-center gap-1 cursor-pointer transition-colors"
+                            title="Delete currently selected JD from Neon DB"
+                          >
+                            <Trash2 className="w-2.5 h-2.5" />
+                            Delete Selected JD
+                          </button>
+                        )}
+                        {selectedJobId === "custom" && jobDescription.trim().length > 20 && (
+                          <button
+                            onClick={() => setShowSaveModal(true)}
+                            className="text-[10px] text-white hover:underline flex items-center gap-1 cursor-pointer"
+                          >
+                            <Save className="w-2.5 h-2.5" />
+                            Save as new JD in DB
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>

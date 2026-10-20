@@ -223,6 +223,24 @@ export class ApiService {
   }
 
   /**
+   * Restore the 4 default benchmark job descriptions in Neon DB
+   */
+  static async restoreDefaultJobs(): Promise<JobDescriptionItem[]> {
+    try {
+      const res = await fetch(`${API_BASE_URL}/jobs/restore-defaults`, {
+        method: 'POST',
+      });
+      const json = await res.json();
+      if (res.ok && json.data) {
+        return json.data;
+      }
+      return [];
+    } catch {
+      return [];
+    }
+  }
+
+  /**
    * Upload resume file (PDF/DOCX/TXT) to backend API for NLP extraction
    */
   static async uploadResume(file: File): Promise<ParsedResumeData> {

@@ -3,7 +3,7 @@ import cors from 'cors';
 import multer from 'multer';
 import { uploadAndExtractResume } from './controllers/resumeController.js';
 import { matchResumeAndJob, getRecentAnalyses } from './controllers/analysisController.js';
-import { getJobDescriptions, createJobDescription, deleteJobDescription } from './controllers/jobController.js';
+import { getJobDescriptions, createJobDescription, deleteJobDescription, restoreDefaultJobs } from './controllers/jobController.js';
 
 const upload = multer({ storage: multer.memoryStorage() });
 const app = express();
@@ -24,6 +24,7 @@ app.get('/api/analyses', getRecentAnalyses);
 // Job Descriptions API (Neon DB Library)
 app.get('/api/jobs', getJobDescriptions);
 app.post('/api/jobs', createJobDescription);
+app.post('/api/jobs/restore-defaults', restoreDefaultJobs);
 app.delete('/api/jobs/:id', deleteJobDescription);
 
 export default app;
