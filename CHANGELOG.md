@@ -9,10 +9,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## 🚀 [Unreleased] — 2026-10-13
 
 ### 📊 Dedicated Frontend Dashboard & Backend Integration (`frontend/` & `backend/`)
-- **`frontend/components/dashboard/dashboard.tsx`**: Created dedicated, black-and-white, responsive Dashboard containing:
-  - **Live Match & Scoring Engine**: Upload PDF/DOCX resumes, load Krishna's verified sample resume, select from 4 job presets, run real-time SBERT vector matching, and view 5 component signal breakdowns ($35\%$ Skill, $25\%$ Semantic, $15\%$ Experience, $15\%$ Keywords, $10\%$ Education).
-  - **Neon DB Audit Logs**: Directly queries and lists historical audits saved in cloud PostgreSQL (`analyses` table), showing ID, score, matched/missing skill counts, and inspection report links.
-  - **Resume Refinement Sandbox**: Live ATS resume editor with AI before/after bullet point transformation standards and missing skill injectors.
+- **`frontend/components/dashboard/dashboard.tsx`**: Created and polished dedicated, high-contrast black-and-white Dashboard with modern Lucide iconography:
+  - **Live Match & Scoring Engine**: Upload PDF/DOCX resumes, load Krishna's verified sample resume, select from job presets, run real-time SBERT vector matching, and view 5 component signal breakdowns ($35\%$ Skill, $25\%$ Semantic, $15\%$ Experience, $15\%$ Keywords, $10\%$ Education) with high-contrast metric cards and icons (`Code2`, `Sparkles`, `Briefcase`, `Search`, `GraduationCap`).
+  - **Visual & Contrast Overhaul**: High-contrast typography (`text-zinc-100`, `font-mono` textareas), glowing Neon DB status indicators, active white navigation pills, and crisp 72px score displays.
+  - **Target Job Description Management**: Clear `Trash2` delete button directly on every job card with red hover indicator, "Delete Selected JD" footer trigger, "Restore Defaults" option, and "Save JD to Neon Database" modal dialog.
+  - **Neon DB Audit Logs**: Displays up to 50 historical audits persisted in cloud PostgreSQL (`analyses` table), showing ID, score, matched/missing skill counts, and prominent "Inspect Report →" buttons to instantly populate the Live Analyzer with past reports.
+  - **Resume Refinement Sandbox**: Live ATS resume editor with AI before/after bullet point transformation standards (Google XYZ formula) and missing skill injectors.
   - **System Metrics & Architecture**: Displays Neon cloud PostgreSQL status, serverless driver details, and SBERT model specifications (`all-MiniLM-L6-v2`, 384 dimensions).
   - **Responsive Layout**: Sidebar navigation on desktop, mobile drawer on small screens, and "← Landing Page" return toggle.
 - **`frontend/src/main.tsx`**: Implemented router managing state and URL history (`/` for Landing Page, `/dashboard` for Dashboard).
@@ -20,14 +22,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`frontend/components/ui/navbar.tsx`**: Added "Open Dashboard →" button for direct navigation to the backend Dashboard.
 - **`frontend/components/ui/hero.tsx`**: Wired "Open Dashboard →" button to trigger seamless transition to Dashboard.
 - **`frontend/components/ui/builder-section.tsx`**: Added bottom "Open Dashboard →", "Analyze Now →", and "Preview" CTAs so users reaching the page footer can directly transition to the Dashboard without scrolling back to top.
-- **`frontend/services/api.ts`**: Added `getRecentAnalyses()` method fetching persisted audits from `GET /api/analyses`.
+- **`frontend/services/api.ts`**: Added `getRecentAnalyses()` method fetching persisted audits from `GET /api/analyses`, `getJobDescriptions()`, `createJobDescription()`, `deleteJobDescription()`, and `restoreDefaultJobs()`.
 - **`backend/src/app.ts`**: Registered `GET /api/analyses`, `GET /api/jobs`, `POST /api/jobs`, `POST /api/jobs/restore-defaults`, `DELETE /api/jobs/:id` routes.
 - **`backend/src/controllers/analysisController.ts`**: Upgraded `getRecentAnalyses` query limit from 10 to 50 with query parameter support (`?limit=50`).
 - **`backend/src/controllers/jobController.ts`**: Implemented CRUD controller for Neon DB `job_descriptions` table (`getJobDescriptions`, `createJobDescription`, `deleteJobDescription`, `restoreDefaultJobs`).
 - **`backend/src/db/neon.ts`**: Updated schema with `role` column and automated seed initialization for 4 benchmark job descriptions (`fullstack-mern`, `frontend-react`, `ai-data-engineer`, `cloud-devops`).
 - **`backend/src/services/nlpService.ts`**: Fixed TypeScript typings (`fileName: string` and `Uint8Array` buffer wrapping for `Blob` construction) ensuring 100% clean `tsc` build.
-- **`frontend/services/api.ts`**: Added `JobDescriptionItem` interface, `getJobDescriptions()`, `createJobDescription()`, `deleteJobDescription()`, and `restoreDefaultJobs()` methods.
-- **`frontend/components/dashboard/dashboard.tsx`**: Enhanced Target Job Description panel: visible delete buttons (`Trash2`) on all job cards, footer "Delete Selected JD" button, "Restore Defaults" option, and "Save JD to Neon Database" modal dialog.
 - **`docs/FRONTEND-MAP.md`**: Updated with Dashboard component documentation and routing architecture.
 
 ---
