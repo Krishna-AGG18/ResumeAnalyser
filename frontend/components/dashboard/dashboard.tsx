@@ -24,14 +24,18 @@ import {
   FileCode,
   ShieldCheck,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  Trash2,
+  Save,
+  FolderPlus
 } from "lucide-react";
 import { 
   ApiService, 
   SAMPLE_RESUME_TEXT, 
   SAMPLE_JOBS, 
   AnalysisResponse, 
-  ParsedResumeData 
+  ParsedResumeData,
+  JobDescriptionItem
 } from "@/services/api";
 
 interface DashboardProps {
@@ -46,6 +50,13 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
   const [resumeText, setResumeText] = useState(SAMPLE_RESUME_TEXT);
   const [selectedJobId, setSelectedJobId] = useState(SAMPLE_JOBS[0].id);
   const [jobDescription, setJobDescription] = useState(SAMPLE_JOBS[0].text);
+  const [jobList, setJobList] = useState<JobDescriptionItem[]>([]);
+  const [isLoadingJobs, setIsLoadingJobs] = useState(false);
+  const [isSavingCustomJob, setIsSavingCustomJob] = useState(false);
+  const [showSaveModal, setShowSaveModal] = useState(false);
+  const [customJobTitle, setCustomJobTitle] = useState("");
+  const [customJobRole, setCustomJobRole] = useState("");
+
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<AnalysisResponse | null>(null);
@@ -60,17 +71,34 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
-  // Check health and load past Neon DB audits on mount
+  // Check health, load audits & jobs from Neon DB on mount
   useEffect(() => {
     let isMounted = true;
     ApiService.checkHealth().then((status) => {
       if (isMounted) setBackendOnline(status);
     });
     loadRecentAudits();
+    loadJobDescriptions();
     return () => {
       isMounted = false;
     };
   }, []);
+
+  const loadJobDescriptions = async () => {
+    setIsLoadingJobs(true);
+    try {
+      const jobs = await ApiService.getJobDescriptions();
+      setJobList(jobs);
+      if (jobs.length > 0) {
+        setSelectedJobId(jobs[0].id);
+        setJobDescription(jobs[0].raw_text);
+      }
+    } catch {
+      // fallback
+    } finally {
+      setIsLoadingJobs(false);
+    }
+  };
 
   const loadRecentAudits = async () => {
     setIsLoadingHistory(true);
@@ -86,9 +114,51 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
 
   const handleJobPresetChange = (presetId: string) => {
     setSelectedJobId(presetId);
-    const job = SAMPLE_JOBS.find((j) => j.id === presetId);
+    const job = jobList.find((j) => j.id === presetId);
     if (job) {
-      setJobDescription(job.text);
+      setJobDescription(job.raw_text);
+    }
+  };
+
+  const handleSaveCustomJob = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!customJobTitle.trim() || !jobDescription.trim()) {
+      alert("Please enter a job title and provide job description text.");
+      return;
+    }
+
+    setIsSavingCustomJob(true);
+    try {
+      const created = await ApiService.createJobDescription({
+        title: customJobTitle.trim(),
+        role: customJobRole.trim() || "Custom Role · Neon DB",
+        raw_text: jobDescription.trim(),
+      });
+      setJobList((prev) => [...prev, created]);
+      setSelectedJobId(created.id);
+      setShowSaveModal(false);
+      setCustomJobTitle("");
+      setCustomJobRole("");
+    } catch (err: any) {
+      alert(`Could not save job to Neon DB: ${err?.message || "Error"}`);
+    } finally {
+      setIsSavingCustomJob(false);
+    }
+  };
+
+  const handleDeleteCustomJob = async (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    if (!confirm("Are you sure you want to remove this job description from Neon DB?")) return;
+    const success = await ApiService.deleteJobDescription(id);
+    if (success) {
+      setJobList((prev) => prev.filter((j) => j.id !== id));
+      if (selectedJobId === id) {
+        const remaining = jobList.filter((j) => j.id !== id);
+        if (remaining.length > 0) {
+          setSelectedJobId(remaining[0].id);
+          setJobDescription(remaining[0].raw_text);
+        }
+      }
     }
   };
 
@@ -298,10 +368,15 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                 <button
                   onClick={() => {
                     setResumeText(SAMPLE_RESUME_TEXT);
-                    setSelectedJobId(SAMPLE_JOBS[0].id);
-                    setJobDescription(SAMPLE_JOBS[0].text);
+                    if (jobList.length > 0) {
+                      setSelectedJobId(jobList[0].id);
+                      setJobDescription(jobList[0].raw_text);
+                    } else {
+                      setSelectedJobId(SAMPLE_JOBS[0].id);
+                      setJobDescription(SAMPLE_JOBS[0].text);
+                    }
                   }}
-                  className="px-3.5 py-2 text-xs font-mono uppercase tracking-wider rounded-lg border border-zinc-700 bg-zinc-900 text-white hover:bg-zinc-800 transition-colors flex items-center gap-2 shrink-0"
+                  className="px-3.5 py-2 text-xs font-mono uppercase tracking-wider rounded-lg border border-zinc-700 bg-zinc-900 text-white hover:bg-zinc-800 transition-colors flex items-center gap-2 shrink-0 cursor-pointer"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   Reset to Sample
@@ -364,25 +439,51 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                         <Sliders className="w-3.5 h-3.5" />
                         Target Job Description
                       </span>
-                      <span className="text-[10px] font-mono text-zinc-400">Presets Available</span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-mono text-zinc-400 flex items-center gap-1">
+                          <Database className="w-2.5 h-2.5 text-white" />
+                          Neon DB ({jobList.length})
+                        </span>
+                        <button
+                          onClick={() => setShowSaveModal(true)}
+                          className="px-2 py-0.5 rounded text-[10px] font-mono border border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-white hover:text-black hover:border-white transition-colors flex items-center gap-1 cursor-pointer"
+                          title="Save current text as new JD in Neon DB"
+                        >
+                          <Plus className="w-2.5 h-2.5" />
+                          Save JD
+                        </button>
+                      </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2">
-                      {SAMPLE_JOBS.map((job) => (
-                        <button
+                    <div className="grid grid-cols-2 gap-2 max-h-[140px] overflow-y-auto pr-1">
+                      {jobList.map((job) => (
+                        <div
                           key={job.id}
                           onClick={() => handleJobPresetChange(job.id)}
-                          className={`text-left p-2 rounded-lg border text-xs transition-colors flex flex-col justify-between ${
+                          className={`text-left p-2 rounded-lg border text-xs transition-colors flex flex-col justify-between cursor-pointer relative group ${
                             selectedJobId === job.id
                               ? "border-white bg-white text-black font-semibold"
                               : "border-zinc-800 bg-black text-zinc-400 hover:border-zinc-600"
                           }`}
                         >
-                          <span className="truncate">{job.title}</span>
+                          <div className="flex items-start justify-between gap-1">
+                            <span className="truncate flex-1">{job.title}</span>
+                            {job.id.startsWith("job_") && (
+                              <button
+                                onClick={(e) => handleDeleteCustomJob(e, job.id)}
+                                className={`opacity-0 group-hover:opacity-100 p-0.5 rounded hover:text-red-400 transition-opacity ${
+                                  selectedJobId === job.id ? "text-zinc-600" : "text-zinc-500"
+                                }`}
+                                title="Delete from Neon DB"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            )}
+                          </div>
                           <span className={`text-[10px] font-mono truncate mt-0.5 ${selectedJobId === job.id ? "text-zinc-700" : "text-zinc-500"}`}>
                             {job.role}
                           </span>
-                        </button>
+                        </div>
                       ))}
                     </div>
                   </div>
@@ -397,9 +498,17 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                       placeholder="Paste job description requirements..."
                       className="w-full flex-1 min-h-[260px] bg-black border border-zinc-800 rounded-lg p-3 text-xs sm:text-sm font-mono text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-white resize-y leading-relaxed"
                     />
-                    <div className="flex justify-between mt-2 pt-2 border-t border-zinc-900 text-[11px] font-mono text-zinc-500">
-                      <span>{jobDescription.split(/\s+/).filter(Boolean).length} Words</span>
-                      <span>{jobDescription.length} Chars</span>
+                    <div className="flex justify-between items-center mt-2 pt-2 border-t border-zinc-900 text-[11px] font-mono text-zinc-500">
+                      <span>{jobDescription.split(/\s+/).filter(Boolean).length} Words · {jobDescription.length} Chars</span>
+                      {selectedJobId === "custom" && jobDescription.trim().length > 20 && (
+                        <button
+                          onClick={() => setShowSaveModal(true)}
+                          className="text-[10px] text-white hover:underline flex items-center gap-1 cursor-pointer"
+                        >
+                          <Save className="w-2.5 h-2.5" />
+                          Save as new JD in DB
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -832,6 +941,93 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
 
         </main>
       </div>
+
+      {/* Save Custom JD Modal */}
+      {showSaveModal && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-lg bg-zinc-950 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className="p-5 border-b border-zinc-800 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Database className="w-4 h-4 text-white" />
+                <h3 className="text-sm font-mono uppercase tracking-wider font-semibold text-white">
+                  Save JD to Neon Database
+                </h3>
+              </div>
+              <button
+                onClick={() => setShowSaveModal(false)}
+                className="text-zinc-400 hover:text-white p-1"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveCustomJob} className="p-5 space-y-4">
+              <div>
+                <label className="block text-xs font-mono uppercase tracking-wider text-zinc-400 mb-1.5">
+                  Job Title *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={customJobTitle}
+                  onChange={(e) => setCustomJobTitle(e.target.value)}
+                  placeholder="e.g. Senior Backend Engineer (Node / Go)"
+                  className="w-full bg-black border border-zinc-800 rounded-lg px-3 py-2 text-xs sm:text-sm font-mono text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-white"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-mono uppercase tracking-wider text-zinc-400 mb-1.5">
+                  Role Subtitle / Focus (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={customJobRole}
+                  onChange={(e) => setCustomJobRole(e.target.value)}
+                  placeholder="e.g. Distributed Systems · Cloud Alignment"
+                  className="w-full bg-black border border-zinc-800 rounded-lg px-3 py-2 text-xs sm:text-sm font-mono text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-white"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-mono uppercase tracking-wider text-zinc-400 mb-1.5">
+                  Job Description Text Preview
+                </label>
+                <div className="max-h-32 overflow-y-auto p-3 bg-black border border-zinc-900 rounded-lg text-xs font-mono text-zinc-400 whitespace-pre-wrap leading-relaxed">
+                  {jobDescription.trim() || "[No text currently in editor]"}
+                </div>
+              </div>
+
+              <div className="pt-2 flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowSaveModal(false)}
+                  className="px-4 py-2 rounded-lg border border-zinc-800 text-xs font-mono text-zinc-400 hover:text-white hover:bg-zinc-900 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSavingCustomJob || !customJobTitle.trim() || !jobDescription.trim()}
+                  className="px-5 py-2 rounded-lg bg-white text-black text-xs font-mono font-semibold hover:bg-zinc-200 transition-colors flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+                >
+                  {isSavingCustomJob ? (
+                    <>
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin text-black" />
+                      Saving to Neon DB...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-3.5 h-3.5 text-black" />
+                      Save to Neon DB
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
     </div>
   );

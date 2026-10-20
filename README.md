@@ -15,7 +15,6 @@ Traditional resume builders primarily focus on document creation, while conventi
 This project combines both approaches into an **NLP-first Resume Intelligence System**.
 
 The platform allows users to:
-
 - Build professional resumes
 - Upload existing PDF/DOCX resumes
 - Automatically extract resume information

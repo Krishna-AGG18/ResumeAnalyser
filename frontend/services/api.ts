@@ -19,6 +19,15 @@ export interface ParsedResumeData {
   keywords: string[];
 }
 
+export interface JobDescriptionItem {
+  id: string;
+  title: string;
+  role: string;
+  raw_text: string;
+  required_skills?: string[];
+  created_at?: string;
+}
+
 export interface AnalysisResponse {
   analysisId: string;
   overall_score: number;
@@ -154,6 +163,62 @@ export class ApiService {
       return [];
     } catch {
       return [];
+    }
+  }
+
+  /**
+   * Fetch all job descriptions persisted in Neon DB
+   */
+  static async getJobDescriptions(): Promise<JobDescriptionItem[]> {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 2500);
+      const res = await fetch(`${API_BASE_URL}/jobs`, { signal: controller.signal });
+      clearTimeout(timeoutId);
+      const json = await res.json();
+      if (res.ok && json.data && Array.isArray(json.data) && json.data.length > 0) {
+        return json.data.map((j: any) => ({
+          id: j.id,
+          title: j.title || 'Untitled Role',
+          role: j.role || 'Custom Role',
+          raw_text: j.raw_text,
+          required_skills: typeof j.required_skills === 'string' ? JSON.parse(j.required_skills) : j.required_skills || [],
+          created_at: j.created_at,
+        }));
+      }
+      return SAMPLE_JOBS.map((j) => ({ id: j.id, title: j.title, role: j.role, raw_text: j.text }));
+    } catch {
+      return SAMPLE_JOBS.map((j) => ({ id: j.id, title: j.title, role: j.role, raw_text: j.text }));
+    }
+  }
+
+  /**
+   * Create & persist a new custom job description in Neon DB
+   */
+  static async createJobDescription(job: { title: string; role?: string; raw_text: string; required_skills?: string[] }): Promise<JobDescriptionItem> {
+    const res = await fetch(`${API_BASE_URL}/jobs`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(job),
+    });
+    const json = await res.json();
+    if (!res.ok || json.error) {
+      throw new Error(json.error?.message || 'Failed to create job description');
+    }
+    return json.data;
+  }
+
+  /**
+   * Delete a custom job description from Neon DB
+   */
+  static async deleteJobDescription(id: string): Promise<boolean> {
+    try {
+      const res = await fetch(`${API_BASE_URL}/jobs/${id}`, {
+        method: 'DELETE',
+      });
+      return res.ok;
+    } catch {
+      return false;
     }
   }
 

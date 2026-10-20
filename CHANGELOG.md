@@ -21,9 +21,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`frontend/components/ui/hero.tsx`**: Wired "Open Dashboard →" button to trigger seamless transition to Dashboard.
 - **`frontend/components/ui/builder-section.tsx`**: Added bottom "Open Dashboard →", "Analyze Now →", and "Preview" CTAs so users reaching the page footer can directly transition to the Dashboard without scrolling back to top.
 - **`frontend/services/api.ts`**: Added `getRecentAnalyses()` method fetching persisted audits from `GET /api/analyses`.
-- **`backend/src/app.ts`**: Registered `GET /api/analyses` route.
+- **`backend/src/app.ts`**: Registered `GET /api/analyses`, `GET /api/jobs`, `POST /api/jobs`, `DELETE /api/jobs/:id` routes.
 - **`backend/src/controllers/analysisController.ts`**: Implemented `getRecentAnalyses` querying Neon DB `analyses` table ordered by `created_at DESC LIMIT 10`.
+- **`backend/src/controllers/jobController.ts`**: Implemented CRUD controller for Neon DB `job_descriptions` table (`getJobDescriptions`, `createJobDescription`, `deleteJobDescription`).
+- **`backend/src/db/neon.ts`**: Updated schema with `role` column and automated seed initialization for 4 benchmark job descriptions (`fullstack-mern`, `frontend-react`, `ai-data-engineer`, `cloud-devops`).
 - **`backend/src/services/nlpService.ts`**: Fixed TypeScript typings (`fileName: string` and `Uint8Array` buffer wrapping for `Blob` construction) ensuring 100% clean `tsc` build.
+- **`frontend/services/api.ts`**: Added `JobDescriptionItem` interface, `getJobDescriptions()`, `createJobDescription()`, and `deleteJobDescription()` methods.
+- **`frontend/components/dashboard/dashboard.tsx`**: Wired dynamic Neon DB Job Descriptions Library into the Target Job Description panel, displaying real-time Neon DB count badge, interactive preset selector, custom job deletion, and "Save JD to Neon Database" modal dialog.
 - **`docs/FRONTEND-MAP.md`**: Updated with Dashboard component documentation and routing architecture.
 
 ---
