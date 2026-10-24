@@ -60,6 +60,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [customJobTitle, setCustomJobTitle] = useState("");
   const [customJobRole, setCustomJobRole] = useState("");
+  const [showSampleJdMenu, setShowSampleJdMenu] = useState(false);
 
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -149,33 +150,13 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
 
   const handleDeleteCustomJob = async (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    if (!confirm("Are you sure you want to remove this job description from Neon DB?")) return;
     const success = await ApiService.deleteJobDescription(id);
     if (success) {
       setJobList((prev) => prev.filter((j) => j.id !== id));
       if (selectedJobId === id) {
-        const remaining = jobList.filter((j) => j.id !== id);
-        if (remaining.length > 0) {
-          setSelectedJobId(remaining[0].id);
-          setJobDescription(remaining[0].raw_text);
-        } else {
-          setSelectedJobId("custom");
-          setJobDescription("");
-        }
+        setSelectedJobId("");
+        setJobDescription("");
       }
-    }
-  };
-
-  const handleRestoreDefaultJobs = async () => {
-    try {
-      const restored = await ApiService.restoreDefaultJobs();
-      if (restored.length > 0) {
-        setJobList(restored);
-        setSelectedJobId(restored[0].id);
-        setJobDescription(restored[0].raw_text);
-      }
-    } catch (err: any) {
-      alert(`Could not restore default jobs: ${err?.message || "Error"}`);
     }
   };
 
@@ -262,7 +243,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-60"></span>
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
             </span>
-            <div className="flex items-baseline gap-2">
+            <div className="flex items-baseline gap-2 items-center ">
               <span className="text-base sm:text-lg font-bold tracking-tight text-white">
                 Resume Intelligence
               </span>
@@ -514,16 +495,11 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                   <button
                     onClick={() => {
                       setResumeText(SAMPLE_RESUME_TEXT);
-                      if (jobList.length > 0) {
-                        setSelectedJobId(jobList[0].id);
-                        setJobDescription(jobList[0].raw_text);
-                      } else {
-                        setSelectedJobId(SAMPLE_JOBS[0].id);
-                        setJobDescription(SAMPLE_JOBS[0].text);
-                      }
+                      setSelectedJobId(`sample_${SAMPLE_JOBS[0].id}`);
+                      setJobDescription(SAMPLE_JOBS[0].text);
                     }}
                     className="px-3.5 py-2 text-xs font-mono uppercase tracking-wider rounded-xl border border-zinc-700 bg-zinc-900 text-white hover:bg-zinc-800 hover:border-zinc-500 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
-                    title="Load generic candidate resume template & benchmark job preset"
+                    title="Load generic candidate resume template & benchmark sample role"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
                     Load Sample
@@ -596,8 +572,18 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                       className="w-full flex-1 min-h-[300px] bg-black border border-zinc-800/90 rounded-xl p-3.5 text-xs sm:text-sm font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-white focus:ring-1 focus:ring-white resize-y leading-relaxed"
                     />
                     <div className="flex justify-between items-center mt-2.5 pt-2 border-t border-zinc-900 text-xs font-mono text-zinc-400">
-                      <span>{resumeText.split(/\s+/).filter(Boolean).length} Words</span>
-                      <span>{resumeText.length} Characters</span>
+                      <span>{resumeText.split(/\s+/).filter(Boolean).length} Words · {resumeText.length} Chars</span>
+                      {resumeText && (
+                        <button
+                          type="button"
+                          onClick={() => setResumeText("")}
+                          className="text-xs text-zinc-400 hover:text-white flex items-center gap-1 cursor-pointer transition-colors"
+                          title="Clear candidate resume text"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                          Clear Text
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -605,28 +591,66 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                 {/* Target Job Panel */}
                 <div className="border border-zinc-800 rounded-2xl bg-zinc-950 flex flex-col overflow-hidden shadow-sm">
                   <div className="p-3.5 bg-zinc-900/80 border-b border-zinc-800">
-                    <div className="flex items-center justify-between mb-2.5">
+                    <div className="flex items-center justify-between">
                       <span className="text-xs font-mono uppercase tracking-wider text-white font-semibold flex items-center gap-2">
                         <Sliders className="w-4 h-4 text-white" />
                         Target Job Description
                       </span>
+                      
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-mono text-zinc-300 flex items-center gap-1.5 border border-zinc-800 bg-black px-2.5 py-1 rounded-md">
-                          <Database className="w-3.5 h-3.5 text-white" />
-                          Neon DB ({jobList.length})
-                        </span>
-                        {jobList.length < 4 && (
-                          <button
-                            onClick={handleRestoreDefaultJobs}
-                            className="px-2.5 py-1 rounded-md text-xs font-mono border border-zinc-700 bg-zinc-900 text-zinc-300 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
-                            title="Restore default benchmark roles"
-                          >
-                            Restore Defaults
-                          </button>
+                        {jobList.length > 0 && (
+                          <span className="text-xs font-mono text-zinc-300 flex items-center gap-1.5 border border-zinc-800 bg-black px-2.5 py-1 rounded-md">
+                            <Database className="w-3.5 h-3.5 text-white" />
+                            Saved in DB ({jobList.length})
+                          </span>
                         )}
+
+                        {/* Sample Benchmark Roles Menu */}
+                        <div className="relative">
+                          <button
+                            type="button"
+                            onClick={() => setShowSampleJdMenu(!showSampleJdMenu)}
+                            className="px-2.5 py-1 text-xs font-mono rounded-md border border-zinc-700 bg-zinc-900 text-zinc-200 hover:text-white hover:bg-zinc-800 transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
+                            title="Load a benchmark sample role into the editor"
+                          >
+                            <Sparkles className="w-3.5 h-3.5 text-zinc-400" />
+                            <span>Sample Roles ▾</span>
+                          </button>
+
+                          {showSampleJdMenu && (
+                            <div className="absolute right-0 mt-1.5 w-72 bg-zinc-950 border border-zinc-800 rounded-xl shadow-2xl z-30 p-1.5 space-y-1">
+                              <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-zinc-500 font-semibold border-b border-zinc-900 pb-1">
+                                Test Benchmark Roles (Sample Presets)
+                              </div>
+                              {SAMPLE_JOBS.map((sample) => (
+                                <button
+                                  key={sample.id}
+                                  type="button"
+                                  onClick={() => {
+                                    setJobDescription(sample.text);
+                                    setSelectedJobId(`sample_${sample.id}`);
+                                    setShowSampleJdMenu(false);
+                                  }}
+                                  className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-zinc-900 transition-colors flex flex-col cursor-pointer"
+                                >
+                                  <span className="text-xs font-medium text-white truncate">{sample.title}</span>
+                                  <span className="text-[10px] text-zinc-400 truncate font-mono">{sample.role}</span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Save JD to DB */}
                         <button
-                          onClick={() => setShowSaveModal(true)}
-                          className="px-2.5 py-1 rounded-md text-xs font-mono border border-zinc-700 bg-zinc-900 text-white hover:bg-white hover:text-black hover:border-white transition-all flex items-center gap-1.5 cursor-pointer font-medium"
+                          onClick={() => {
+                            if (!jobDescription.trim()) {
+                              alert("Please enter a job description in the textarea first.");
+                              return;
+                            }
+                            setShowSaveModal(true);
+                          }}
+                          className="px-2.5 py-1 rounded-md text-xs font-mono border border-zinc-700 bg-zinc-900 text-white hover:bg-white hover:text-black hover:border-white transition-all flex items-center gap-1.5 cursor-pointer font-medium shadow-sm"
                           title="Save current text as new JD in Neon DB"
                         >
                           <Plus className="w-3.5 h-3.5" />
@@ -635,9 +659,10 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[140px] overflow-y-auto pr-1">
-                      {jobList.length > 0 ? (
-                        jobList.map((job) => (
+                    {/* Saved Roles Grid (Only rendered if user has saved custom JDs in Neon DB) */}
+                    {jobList.length > 0 && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[140px] overflow-y-auto pr-1 mt-3 pt-3 border-t border-zinc-800/80">
+                        {jobList.map((job) => (
                           <div
                             key={job.id}
                             onClick={() => handleJobPresetChange(job.id)}
@@ -665,19 +690,9 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                               {job.role}
                             </span>
                           </div>
-                        ))
-                      ) : (
-                        <div className="col-span-2 p-4 text-center text-xs font-mono text-zinc-400 border border-dashed border-zinc-800 rounded-xl">
-                          No job descriptions found in database.
-                          <button
-                            onClick={handleRestoreDefaultJobs}
-                            className="ml-2 text-white font-semibold underline hover:text-zinc-200 cursor-pointer"
-                          >
-                            Restore Default Benchmarks
-                          </button>
-                        </div>
-                      )}
-                    </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   <div className="p-3.5 flex-1 flex flex-col">
@@ -687,23 +702,40 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                         setJobDescription(e.target.value);
                         setSelectedJobId("custom");
                       }}
-                      placeholder="Select a target role preset card above or paste custom job description requirements here..."
+                      placeholder="Enter or paste target job description requirements here...
+
+• Enter any custom role requirements and click '+ Save JD' above to save it to your database.
+• Or click 'Sample Roles ▾' above to test against verified benchmark presets."
                       className="w-full flex-1 min-h-[260px] bg-black border border-zinc-800/90 rounded-xl p-3.5 text-xs sm:text-sm font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-white focus:ring-1 focus:ring-white resize-y leading-relaxed"
                     />
                     <div className="flex justify-between items-center mt-2.5 pt-2 border-t border-zinc-900 text-xs font-mono text-zinc-400">
                       <span>{jobDescription.split(/\s+/).filter(Boolean).length} Words · {jobDescription.length} Chars</span>
                       <div className="flex items-center gap-3">
-                        {selectedJobId !== "custom" && (
+                        {jobDescription && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setJobDescription("");
+                              setSelectedJobId("");
+                            }}
+                            className="text-xs text-zinc-400 hover:text-white flex items-center gap-1 cursor-pointer transition-colors"
+                            title="Clear target job text"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                            Clear Text
+                          </button>
+                        )}
+                        {selectedJobId && selectedJobId !== "custom" && jobList.some((j) => j.id === selectedJobId) && (
                           <button
                             onClick={(e) => handleDeleteCustomJob(e, selectedJobId)}
                             className="text-xs text-zinc-400 hover:text-red-400 flex items-center gap-1 cursor-pointer transition-colors"
                             title="Delete currently selected JD from Neon DB"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
-                            Delete Selected
+                            Delete from DB
                           </button>
                         )}
-                        {selectedJobId === "custom" && jobDescription.trim().length > 20 && (
+                        {jobDescription.trim().length > 10 && !jobList.some((j) => j.id === selectedJobId) && (
                           <button
                             onClick={() => setShowSaveModal(true)}
                             className="text-xs text-white hover:underline flex items-center gap-1 cursor-pointer font-medium"

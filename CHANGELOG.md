@@ -10,6 +10,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### 📊 Dedicated Frontend Dashboard & Backend Integration (`frontend/` & `backend/`)
 - **`frontend/components/dashboard/dashboard.tsx`**:
+  - **Decoupled Sample Benchmark Roles & Clean Startup**: Benchmark jobs are now client-side presets accessed via `Sample Roles ▾` dropdown without polluting Neon DB. The Target Job Description workbench starts 100% clean with an empty editor and zero pre-populated cards.
+  - **Custom JD Save & Instant Delete Lifecycle**: Users can enter custom JD requirements, click `+ Save JD` to persist to Neon DB with custom title and focus subtitle, view them under `Saved in DB (X)`, and delete them instantly via the `Trash2` icon or `Delete from DB` button.
+  - **Independent Clear Text Actions**: Added dedicated `Clear Text` triggers to both Candidate Resume and Target Job footers for quick reset of individual inputs.
   - **Fixed Non-Scrolling Left Sidebar**: Locked dashboard app-shell to viewport height (`h-screen overflow-hidden`) with independently scrolling main content area (`overflow-y-auto dark-scrollbar`); the sidebar (`aside`) remains permanently pinned and fixed on the left at all times.
   - **Full-Width Screen Alignment**: Removed restricted `max-w-7xl` container, making the dashboard span 100% of the screen width with the sidebar flush to the left edge, eliminating awkward rightward shift.
   - **Clean Default Empty State**: Initialized textareas cleanly with helpful placeholder guides; added dual `Load Sample` and `Clear` action buttons.

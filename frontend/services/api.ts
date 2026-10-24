@@ -174,7 +174,7 @@ export class ApiService {
       const res = await fetch(`${API_BASE_URL}/jobs`, { signal: controller.signal });
       clearTimeout(timeoutId);
       const json = await res.json();
-      if (res.ok && json.data && Array.isArray(json.data) && json.data.length > 0) {
+      if (res.ok && json.data && Array.isArray(json.data)) {
         return json.data.map((j: any) => ({
           id: j.id,
           title: j.title || 'Untitled Role',
@@ -184,9 +184,9 @@ export class ApiService {
           created_at: j.created_at,
         }));
       }
-      return SAMPLE_JOBS.map((j) => ({ id: j.id, title: j.title, role: j.role, raw_text: j.text }));
+      return [];
     } catch {
-      return SAMPLE_JOBS.map((j) => ({ id: j.id, title: j.title, role: j.role, raw_text: j.text }));
+      return [];
     }
   }
 
