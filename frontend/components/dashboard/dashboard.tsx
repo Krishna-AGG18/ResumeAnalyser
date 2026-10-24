@@ -50,10 +50,10 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
   const [activeTab, setActiveTab] = useState<"analyzer" | "history" | "builder" | "system">("analyzer");
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
-  // Resume & Job state
-  const [resumeText, setResumeText] = useState(SAMPLE_RESUME_TEXT);
-  const [selectedJobId, setSelectedJobId] = useState(SAMPLE_JOBS[0].id);
-  const [jobDescription, setJobDescription] = useState(SAMPLE_JOBS[0].text);
+  // Resume & Job state - clean empty defaults (no hardcoded personal resume prefilled)
+  const [resumeText, setResumeText] = useState("");
+  const [selectedJobId, setSelectedJobId] = useState("");
+  const [jobDescription, setJobDescription] = useState("");
   const [jobList, setJobList] = useState<JobDescriptionItem[]>([]);
   const [isLoadingJobs, setIsLoadingJobs] = useState(false);
   const [isSavingCustomJob, setIsSavingCustomJob] = useState(false);
@@ -93,10 +93,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
     try {
       const jobs = await ApiService.getJobDescriptions();
       setJobList(jobs);
-      if (jobs.length > 0) {
-        setSelectedJobId(jobs[0].id);
-        setJobDescription(jobs[0].raw_text);
-      }
+      // Keep textarea clean by default; user can select any preset or paste custom JD
     } catch {
       // fallback
     } finally {
@@ -302,12 +299,12 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
         </div>
       </header>
 
-      {/* Main Dashboard Layout */}
-      <div className="flex-1 flex flex-col md:flex-row w-full max-w-7xl mx-auto">
+      {/* Main Dashboard Layout - Full Screen Width */}
+      <div className="flex-1 flex flex-col md:flex-row w-full">
         
         {/* Sidebar Navigation */}
         <aside className={`
-          w-full md:w-64 border-b md:border-b-0 md:border-r border-zinc-800/80 bg-zinc-950 p-4 shrink-0
+          w-full md:w-64 lg:w-72 border-b md:border-b-0 md:border-r border-zinc-800/80 bg-zinc-950 p-4 shrink-0
           ${isMobileNavOpen ? "block" : "hidden md:block"}
         `}>
           <div className="space-y-1.5">
@@ -376,42 +373,119 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
             </button>
           </div>
 
-          {/* Quick Metrics Card in Sidebar */}
+          {/* Dynamic Analysis Summary / Scoring Metrics Card */}
           <div className="mt-8 p-4 rounded-xl border border-zinc-800 bg-black text-xs font-mono text-zinc-300 space-y-2.5 shadow-sm">
-            <div className="text-white font-semibold flex items-center gap-2 pb-2 border-b border-zinc-800">
-              <ShieldCheck className="w-4 h-4 text-white" />
-              <span>Scoring Weightage</span>
+            <div className="text-white font-semibold flex items-center justify-between pb-2 border-b border-zinc-800">
+              <span className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-white" />
+                <span>{analysisResult ? "Analysis Summary" : "Pipeline Weights"}</span>
+              </span>
+              {analysisResult ? (
+                <span className="flex items-center gap-1.5 text-[10px] text-zinc-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                  Live Data
+                </span>
+              ) : (
+                <span className="text-[10px] text-zinc-500 font-mono">Formula</span>
+              )}
             </div>
-            <div className="space-y-1.5 text-[11px] text-zinc-300">
-              <div className="flex justify-between">
-                <span>Skill Match (S)</span>
-                <span className="text-white font-semibold">35%</span>
+
+            {analysisResult ? (
+              <div className="space-y-2.5">
+                <div className="p-2.5 rounded-lg bg-zinc-950 border border-zinc-800 flex items-center justify-between">
+                  <div>
+                    <div className="text-[10px] text-zinc-400 uppercase tracking-wider">Overall Score</div>
+                    <div className="text-2xl font-bold font-mono text-white leading-none mt-0.5">
+                      {analysisResult.overall_score}%
+                    </div>
+                  </div>
+                  <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-white text-black uppercase">
+                    {getScoreTier(analysisResult.overall_score).label}
+                  </span>
+                </div>
+
+                <div className="space-y-1.5 text-[11px] text-zinc-300 pt-1">
+                  <div className="flex justify-between items-center">
+                    <span className="text-zinc-400">Skill Match (35%)</span>
+                    <span className="text-white font-semibold font-mono">
+                      {Math.round(analysisResult.component_scores.skill_match * 100)}%
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-zinc-400">Semantic Vector (25%)</span>
+                    <span className="text-white font-semibold font-mono">
+                      {Math.round(analysisResult.component_scores.semantic_similarity * 100)}%
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-zinc-400">Experience (15%)</span>
+                    <span className="text-white font-semibold font-mono">
+                      {Math.round(analysisResult.component_scores.experience_match * 100)}%
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-zinc-400">Keywords (15%)</span>
+                    <span className="text-white font-semibold font-mono">
+                      {Math.round(analysisResult.component_scores.keyword_coverage * 100)}%
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-zinc-400">Education (10%)</span>
+                    <span className="text-white font-semibold font-mono">
+                      {Math.round(analysisResult.component_scores.education_match * 100)}%
+                    </span>
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-between text-[10px] text-zinc-400">
+                  <span className="text-zinc-300 font-medium truncate">
+                    {analysisResult.matched_skills.length} Matched · {analysisResult.missing_skills.length} Gap
+                  </span>
+                  <button
+                    onClick={() => {
+                      setActiveTab("analyzer");
+                      setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth" }), 100);
+                    }}
+                    className="text-white hover:underline cursor-pointer shrink-0 font-medium"
+                  >
+                    View Report ↓
+                  </button>
+                </div>
               </div>
-              <div className="flex justify-between">
-                <span>Semantic Vector (M)</span>
-                <span className="text-white font-semibold">25%</span>
+            ) : (
+              <div className="space-y-2">
+                <div className="space-y-1.5 text-[11px] text-zinc-300">
+                  <div className="flex justify-between">
+                    <span>Skill Match (S)</span>
+                    <span className="text-white font-semibold font-mono">35%</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Semantic Vector (M)</span>
+                    <span className="text-white font-semibold font-mono">25%</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Experience (E)</span>
+                    <span className="text-white font-semibold font-mono">15%</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Keywords (K)</span>
+                    <span className="text-white font-semibold font-mono">15%</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Education (D)</span>
+                    <span className="text-white font-semibold font-mono">10%</span>
+                  </div>
+                </div>
+                <div className="text-[10px] text-zinc-400 pt-2 border-t border-zinc-900 leading-normal">
+                  Awaiting analysis. Real scores & skill metrics dynamically update here when you run a match or inspect an audit.
+                </div>
               </div>
-              <div className="flex justify-between">
-                <span>Experience (E)</span>
-                <span className="text-white font-semibold">15%</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Keywords (K)</span>
-                <span className="text-white font-semibold">15%</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Education (D)</span>
-                <span className="text-white font-semibold">10%</span>
-              </div>
-            </div>
-            <div className="text-[10px] text-zinc-400 pt-2 border-t border-zinc-900 font-mono">
-              384-d SBERT Neural Math
-            </div>
+            )}
           </div>
         </aside>
 
         {/* Content View Area */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+        <main className="flex-1 w-full p-4 sm:p-6 lg:p-8 overflow-y-auto">
           
           {/* TAB 1: LIVE ANALYZER WORKBENCH */}
           {activeTab === "analyzer" && (
@@ -435,23 +509,42 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                   </p>
                 </div>
 
-                <button
-                  onClick={() => {
-                    setResumeText(SAMPLE_RESUME_TEXT);
-                    if (jobList.length > 0) {
-                      setSelectedJobId(jobList[0].id);
-                      setJobDescription(jobList[0].raw_text);
-                    } else {
-                      setSelectedJobId(SAMPLE_JOBS[0].id);
-                      setJobDescription(SAMPLE_JOBS[0].text);
-                    }
-                  }}
-                  className="px-4 py-2.5 text-xs font-mono uppercase tracking-wider rounded-xl border border-zinc-700 bg-zinc-900 text-white hover:bg-zinc-800 hover:border-zinc-500 transition-all flex items-center gap-2 shrink-0 cursor-pointer shadow-sm"
-                  title="Reload verified sample resume & first job preset"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  Reset to Sample
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    onClick={() => {
+                      setResumeText(SAMPLE_RESUME_TEXT);
+                      if (jobList.length > 0) {
+                        setSelectedJobId(jobList[0].id);
+                        setJobDescription(jobList[0].raw_text);
+                      } else {
+                        setSelectedJobId(SAMPLE_JOBS[0].id);
+                        setJobDescription(SAMPLE_JOBS[0].text);
+                      }
+                    }}
+                    className="px-3.5 py-2 text-xs font-mono uppercase tracking-wider rounded-xl border border-zinc-700 bg-zinc-900 text-white hover:bg-zinc-800 hover:border-zinc-500 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
+                    title="Load generic candidate resume template & benchmark job preset"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    Load Sample
+                  </button>
+
+                  {(resumeText || jobDescription) && (
+                    <button
+                      onClick={() => {
+                        setResumeText("");
+                        setSelectedJobId("");
+                        setJobDescription("");
+                        setAnalysisResult(null);
+                        setParsedData(null);
+                      }}
+                      className="px-3.5 py-2 text-xs font-mono uppercase tracking-wider rounded-xl border border-zinc-800 bg-black text-zinc-400 hover:text-white hover:border-zinc-600 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
+                      title="Clear candidate resume and job inputs"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                      Clear
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* 2-Column Inputs Grid */}
@@ -498,7 +591,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                     <textarea
                       value={resumeText}
                       onChange={(e) => setResumeText(e.target.value)}
-                      placeholder="Paste resume text or upload document above..."
+                      placeholder="Paste candidate resume text or click 'Upload File' above (.pdf, .docx, .txt)... Or click 'Load Sample' to test with generic template."
                       className="w-full flex-1 min-h-[300px] bg-black border border-zinc-800/90 rounded-xl p-3.5 text-xs sm:text-sm font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-white focus:ring-1 focus:ring-white resize-y leading-relaxed"
                     />
                     <div className="flex justify-between items-center mt-2.5 pt-2 border-t border-zinc-900 text-xs font-mono text-zinc-400">
@@ -593,7 +686,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                         setJobDescription(e.target.value);
                         setSelectedJobId("custom");
                       }}
-                      placeholder="Paste job description requirements..."
+                      placeholder="Select a target role preset card above or paste custom job description requirements here..."
                       className="w-full flex-1 min-h-[260px] bg-black border border-zinc-800/90 rounded-xl p-3.5 text-xs sm:text-sm font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-white focus:ring-1 focus:ring-white resize-y leading-relaxed"
                     />
                     <div className="flex justify-between items-center mt-2.5 pt-2 border-t border-zinc-900 text-xs font-mono text-zinc-400">
@@ -1069,7 +1162,8 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                 <textarea
                   value={resumeText}
                   onChange={(e) => setResumeText(e.target.value)}
-                  className="w-full min-h-[350px] bg-black border border-zinc-800/90 rounded-xl p-4 text-xs font-mono text-zinc-100 focus:outline-none focus:border-white focus:ring-1 focus:ring-white leading-relaxed resize-y"
+                  placeholder="Your live working draft appears here once loaded or pasted in the Live Analyzer... Edit bullet points directly or click 'Load Sample' in the Analyzer to load the ATS template."
+                  className="w-full min-h-[350px] bg-black border border-zinc-800/90 rounded-xl p-4 text-xs font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-white focus:ring-1 focus:ring-white leading-relaxed resize-y"
                 />
               </div>
             </div>

@@ -52,48 +52,46 @@ export interface AnalysisResponse {
   created_at?: string;
 }
 
-// Verified sample resume data
-export const SAMPLE_RESUME_TEXT = `KRISHNA
-kraggr2909@gmail.com | +91 9315393723 | Delhi, India
-Portfolio: krishnaaggarwal.netlify.app | GitHub: github.com/Krishna-AGG18 | LinkedIn: linkedin.com/in/krishnawd
+// Generic sample resume template (standard structure matching ATS requirements)
+export const SAMPLE_RESUME_TEXT = `ALEX MORGAN
+alex.morgan@example.com | +1 (555) 019-2834 | San Francisco, CA
+Portfolio: alexmorgan.dev | GitHub: github.com/alexmorgan-dev | LinkedIn: linkedin.com/in/alexmorgan
 
 SUMMARY
-Full-Stack Developer with hands-on experience across React, Node.js/Express, MongoDB, and Python (FastAPI), building secure, end-to-end web applications. Skilled in authentication and REST API design, with a solid front-end foundation in React and a growing interest in backend systems and AI-driven tools.
+Full-Stack Software Engineer with 3+ years of experience across React, TypeScript, Node.js/Express, MongoDB, and Python (FastAPI). Proven track record of designing scalable REST APIs, building responsive web applications, and implementing secure JWT-based microservices.
 
 SKILLS
-Languages: C, Java, JavaScript, Python, HTML, CSS
-Databases: MongoDB, Mongoose, MySQL, Neon DB
-Frontend: React.js, Tailwind CSS, Bootstrap, Framer Motion
-Tools & Testing: Git, GitHub, Postman, Appwrite, Firebase, Netlify
-Backend: Node.js, Express.js, FastAPI, REST APIs, JWT
-Data/ML: Numpy, Pandas, Matplotlib, Scikit-learn, Linear Regression
+Languages: JavaScript, TypeScript, Python, Java, SQL, HTML5, CSS3
+Frontend: React.js, Next.js, Tailwind CSS, Redux Toolkit, Framer Motion
+Backend: Node.js, Express.js, FastAPI, RESTful APIs, GraphQL, Microservices
+Databases: PostgreSQL, Neon DB, MongoDB, Redis, Mongoose
+DevOps & Cloud: Docker, AWS (S3, EC2), Git, GitHub Actions, CI/CD, Linux
+Testing & Tools: Jest, Postman, Vitest, Webpack, Vite
 
 EXPERIENCE
-Full-Stack Developer Intern — Lumzy, Noida (Jul 2026 – Aug 2026)
-● Contributed to two internal FastAPI web applications - a survey tool and a project management tool.
-● Built and refined frontend components for the organization's official website focusing on responsiveness.
-● Performed functional testing across live sites to identify and report bugs before release.
+Full-Stack Software Engineer — Nexus Cloud Labs (Jan 2024 – Present)
+● Designed and deployed 12+ RESTful microservices in Node.js and FastAPI handling 150K+ daily API requests.
+● Reduced frontend page latency by 35% through Next.js code-splitting, lazy-loading, and Tailwind CSS optimization.
+● Built automated CI/CD deployment pipelines using GitHub Actions and Docker containerization.
+
+Software Developer Intern — DataFlow Systems (Jun 2023 – Dec 2023)
+● Engineered internal dashboard modules in React and Express with role-based access control (RBAC).
+● Integrated PostgreSQL database queries and optimized schema indexing, improving search speeds by 28%.
+● Collaborated in daily Agile standups and conducted comprehensive unit tests with 85%+ code coverage.
 
 PROJECTS
-WorkLoom – Full-Stack Project Management Tool (work-loom-liart.vercel.app)
-● Built full-stack platform using MERN stack (MongoDB, Express, React, Node.js) with JWT auth.
-● Designed MongoDB schemas with Mongoose and built validation middleware for all endpoints.
+CloudPulse — Distributed System Monitoring Platform
+● Developed a real-time metrics telemetry dashboard using React, WebSockets, Express, and Redis caching.
+● Architected high-throughput ingestion pipelines capable of logging 5,000 metrics per second.
 
-Resumind – AI Resume Analyzer (ai-resume-navy.vercel.app)
-● Built AI-powered resume analyzer using React (Vite), TypeScript, and Puter.js AI.
-
-ThoughtHaven – Full-Stack Blog Application (thoughthaven.netlify.app)
-● Developed full-stack blogging platform using React 19, Tailwind CSS, and Appwrite BaaS.
+DevSphere — Collaborative Code Workspace
+● Created collaborative code editor with real-time cursor sync using WebSocket and Monaco Editor.
+● Built secure authentication system with JWT tokens, OAuth2, and encrypted session management.
 
 EDUCATION
-Maharaja Surajmal Institute – GGSIP University, BCA (Aug 2024 – Present)
-CGPA: 9.79
-
-CERTIFICATIONS
-Data Analyst – SAP Analytics Cloud | Introduction to Generative AI
-
-LANGUAGES
-English, Hindi`;
+Bachelor of Science in Computer Science — State University (2020 – 2024)
+GPA: 3.8 / 4.0 | Dean's Honor Roll | Relevant Coursework: Data Structures, Distributed Systems, Database Management
+`;
 
 export const SAMPLE_JOBS = [
   {

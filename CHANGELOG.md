@@ -9,7 +9,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## 🚀 [Unreleased] — 2026-10-13
 
 ### 📊 Dedicated Frontend Dashboard & Backend Integration (`frontend/` & `backend/`)
-- **`frontend/components/dashboard/dashboard.tsx`**: Created and polished dedicated, high-contrast black-and-white Dashboard with modern Lucide iconography:
+- **`frontend/components/dashboard/dashboard.tsx`**:
+  - **Full-Width Screen Alignment**: Removed restricted `max-w-7xl` container, making the dashboard span 100% of the screen width with the sidebar flush to the left edge, eliminating awkward rightward shift.
+  - **Clean Default Empty State**: Initialized textareas cleanly with helpful placeholder guides; added dual `Load Sample` and `Clear` action buttons.
+  - **Dynamic Analysis Summary Widget**: Upgraded sidebar card from a static formula box into a live dynamic widget that automatically updates with the candidate's real overall score, tier, and 5-signal component breakdown upon analysis or audit inspection.
+  - **Generic Resume Template**: Replaced hardcoded personal details in [`services/api.ts`](file:///d:/github/ResumeAnalyser/frontend/services/api.ts) with a generic, professional candidate resume structure (`Alex Morgan`) for testing ATS parsing.
   - **Live Match & Scoring Engine**: Upload PDF/DOCX resumes, load Krishna's verified sample resume, select from job presets, run real-time SBERT vector matching, and view 5 component signal breakdowns ($35\%$ Skill, $25\%$ Semantic, $15\%$ Experience, $15\%$ Keywords, $10\%$ Education) with high-contrast metric cards and icons (`Code2`, `Sparkles`, `Briefcase`, `Search`, `GraduationCap`).
   - **Visual & Contrast Overhaul**: High-contrast typography (`text-zinc-100`, `font-mono` textareas), glowing Neon DB status indicators, active white navigation pills, and crisp 72px score displays.
   - **Target Job Description Management**: Clear `Trash2` delete button directly on every job card with red hover indicator, "Delete Selected JD" footer trigger, "Restore Defaults" option, and "Save JD to Neon Database" modal dialog.
