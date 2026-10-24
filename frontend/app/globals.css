@@ -47,6 +47,22 @@ body {
   background: #d1d5db;
 }
 
+/* Dark scrollbar for dashboard */
+.dark-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.dark-scrollbar::-webkit-scrollbar-track {
+  background: #09090b;
+}
+.dark-scrollbar::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 4px;
+}
+.dark-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #3f3f46;
+}
+
 /* Typography */
 .font-mono {
   font-family: var(--font-mono);

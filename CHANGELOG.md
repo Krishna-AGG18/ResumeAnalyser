@@ -10,6 +10,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### 📊 Dedicated Frontend Dashboard & Backend Integration (`frontend/` & `backend/`)
 - **`frontend/components/dashboard/dashboard.tsx`**:
+  - **Fixed Non-Scrolling Left Sidebar**: Locked dashboard app-shell to viewport height (`h-screen overflow-hidden`) with independently scrolling main content area (`overflow-y-auto dark-scrollbar`); the sidebar (`aside`) remains permanently pinned and fixed on the left at all times.
   - **Full-Width Screen Alignment**: Removed restricted `max-w-7xl` container, making the dashboard span 100% of the screen width with the sidebar flush to the left edge, eliminating awkward rightward shift.
   - **Clean Default Empty State**: Initialized textareas cleanly with helpful placeholder guides; added dual `Load Sample` and `Clear` action buttons.
   - **Dynamic Analysis Summary Widget**: Upgraded sidebar card from a static formula box into a live dynamic widget that automatically updates with the candidate's real overall score, tier, and 5-signal component breakdown upon analysis or audit inspection.

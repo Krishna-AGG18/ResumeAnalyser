@@ -244,10 +244,10 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col font-sans selection:bg-white selection:text-black antialiased">
+    <div className="h-screen bg-black text-white flex flex-col font-sans selection:bg-white selection:text-black antialiased overflow-hidden">
       
       {/* Top Header Bar */}
-      <header className="w-full border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur-md sticky top-0 z-50 px-4 sm:px-6 py-3.5 flex items-center justify-between shadow-sm">
+      <header className="w-full border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur-md sticky top-0 z-50 px-4 sm:px-6 py-3.5 flex items-center justify-between shadow-sm shrink-0">
         <div className="flex items-center gap-3">
           <button
             onClick={() => setIsMobileNavOpen(!isMobileNavOpen)}
@@ -299,13 +299,14 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
         </div>
       </header>
 
-      {/* Main Dashboard Layout - Full Screen Width */}
-      <div className="flex-1 flex flex-col md:flex-row w-full">
+      {/* Main Dashboard Layout - Full Screen Width & Fixed Height Shell */}
+      <div className="flex-1 flex flex-col md:flex-row w-full overflow-hidden min-h-0">
         
-        {/* Sidebar Navigation */}
+        {/* Sidebar Navigation - Fixed Left Column with Independent Scroll */}
         <aside className={`
           w-full md:w-64 lg:w-72 border-b md:border-b-0 md:border-r border-zinc-800/80 bg-zinc-950 p-4 shrink-0
-          ${isMobileNavOpen ? "block" : "hidden md:block"}
+          md:h-full md:overflow-y-auto dark-scrollbar flex flex-col justify-between
+          ${isMobileNavOpen ? "block" : "hidden md:flex"}
         `}>
           <div className="space-y-1.5">
             <button
@@ -484,8 +485,8 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
           </div>
         </aside>
 
-        {/* Content View Area */}
-        <main className="flex-1 w-full p-4 sm:p-6 lg:p-8 overflow-y-auto">
+        {/* Content View Area - Scrollable Independently */}
+        <main className="flex-1 w-full h-full p-4 sm:p-6 lg:p-8 overflow-y-auto dark-scrollbar">
           
           {/* TAB 1: LIVE ANALYZER WORKBENCH */}
           {activeTab === "analyzer" && (
