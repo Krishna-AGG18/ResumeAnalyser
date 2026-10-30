@@ -75,6 +75,30 @@ export interface ExecutiveCritiqueResponse {
   }[];
 }
 
+export interface JobRankItem {
+  jobId: string;
+  title: string;
+  role: string;
+  raw_text: string;
+  overall_score: number;
+  matched_skills_count: number;
+  missing_skills_count: number;
+  matched_skills: string[];
+  missing_skills: string[];
+  component_scores: {
+    skill_match: number;
+    semantic_similarity: number;
+    experience_match: number;
+    keyword_coverage: number;
+    education_match: number;
+  };
+}
+
+export interface BatchMatchResponse {
+  totalEvaluated: number;
+  rankings: JobRankItem[];
+}
+
 // Generic sample resume template (standard structure matching ATS requirements)
 export const SAMPLE_RESUME_TEXT = `ALEX MORGAN
 alex.morgan@example.com | +1 (555) 019-2834 | San Francisco, CA
@@ -373,6 +397,55 @@ export class ApiService {
     } catch (err: any) {
       // Graceful offline fallback simulation using deterministic NLP heuristic
       return ApiService.computeOfflineHeuristic(resumeText, jobDescription);
+    }
+  }
+
+  /**
+   * Batch match candidate resume across multiple jobs to generate an ordered leaderboard
+   */
+  static async batchMatchResumeAndJobs(
+    resumeText: string,
+    jobs: Array<{ id: string; title: string; role?: string; raw_text: string }>
+  ): Promise<BatchMatchResponse> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/analyze/batch-match`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          resumeText,
+          jobs,
+        }),
+      });
+
+      const json = await response.json();
+      if (!response.ok || json.error) {
+        throw new Error(json.error?.message || 'Failed to execute batch job ranking');
+      }
+      return json.data;
+    } catch (err: any) {
+      // Local fallback calculation if backend has notice
+      const rankings: JobRankItem[] = jobs.map((j) => {
+        const local = ApiService.computeOfflineHeuristic(resumeText, j.raw_text);
+        return {
+          jobId: j.id,
+          title: j.title,
+          role: j.role || 'Benchmark Role',
+          raw_text: j.raw_text,
+          overall_score: local.overall_score,
+          matched_skills_count: local.matched_skills.length,
+          missing_skills_count: local.missing_skills.length,
+          matched_skills: local.matched_skills,
+          missing_skills: local.missing_skills,
+          component_scores: local.component_scores,
+        };
+      });
+      rankings.sort((a, b) => b.overall_score - a.overall_score);
+      return {
+        totalEvaluated: rankings.length,
+        rankings,
+      };
     }
   }
 

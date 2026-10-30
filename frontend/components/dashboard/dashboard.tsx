@@ -41,7 +41,8 @@ import {
   Printer,
   TrendingUp,
   Download,
-  BarChart2
+  BarChart2,
+  Award
 } from "lucide-react";
 import { 
   ApiService, 
@@ -51,11 +52,14 @@ import {
   ParsedResumeData, 
   JobDescriptionItem,
   BulletOptimizationResponse,
-  ExecutiveCritiqueResponse
+  ExecutiveCritiqueResponse,
+  JobRankItem
 } from "@/services/api";
 import FiveSignalRadarChart from "./radarChart";
 import AuditReportModal from "./auditReportModal";
 import AbComparisonModal from "./abComparisonModal";
+import ResumeExportModal from "./resumeExportModal";
+import MultiJobRankerModal from "./multiJobRankerModal";
 
 interface DashboardProps {
   onBackToLanding?: () => void;
@@ -98,6 +102,12 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
   const [baselineAnalysis, setBaselineAnalysis] = useState<AnalysisResponse | null>(null);
   const [optimizedAnalysis, setOptimizedAnalysis] = useState<AnalysisResponse | null>(null);
   const [isBenchmarking, setIsBenchmarking] = useState(false);
+
+  // Resume Export & Multi-Job Ranker State
+  const [isExportResumeOpen, setIsExportResumeOpen] = useState(false);
+  const [isRankerOpen, setIsRankerOpen] = useState(false);
+  const [jobRankings, setJobRankings] = useState<JobRankItem[]>([]);
+  const [isRankingJobs, setIsRankingJobs] = useState(false);
 
   // Neon DB state
   const [backendOnline, setBackendOnline] = useState<boolean | null>(null);
@@ -256,6 +266,50 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
     } finally {
       setIsBenchmarking(false);
     }
+  };
+
+  const handleRunMultiJobRanking = async () => {
+    if (!resumeText.trim()) {
+      alert("Please enter, paste, or upload candidate resume text first.");
+      return;
+    }
+
+    const allJobs = [
+      ...SAMPLE_JOBS.map((s) => ({
+        id: `sample_${s.id}`,
+        title: s.title,
+        role: s.role,
+        raw_text: s.text,
+      })),
+      ...jobList.map((j) => ({
+        id: j.id,
+        title: j.title,
+        role: j.role,
+        raw_text: j.raw_text,
+      })),
+    ];
+
+    const uniqueJobs = Array.from(new Map(allJobs.map((item) => [item.id, item])).values());
+
+    setIsRankingJobs(true);
+    setIsRankerOpen(true);
+    try {
+      const res = await ApiService.batchMatchResumeAndJobs(resumeText, uniqueJobs);
+      setJobRankings(res.rankings);
+    } catch (err: any) {
+      alert(`Multi-job evaluation notice: ${err?.message || "Could not complete batch matching"}`);
+    } finally {
+      setIsRankingJobs(false);
+    }
+  };
+
+  const handleSelectRankedJob = (job: JobRankItem) => {
+    setSelectedJobId(job.jobId);
+    setJobDescription(job.raw_text);
+    setActiveTab("analyzer");
+    setTimeout(() => {
+      runAnalysis();
+    }, 150);
   };
 
   const handleInjectSkill = (skill: string) => {
@@ -622,7 +676,27 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleRunMultiJobRanking}
+                    disabled={isRankingJobs || !resumeText.trim()}
+                    className="px-3.5 py-2 text-xs font-mono uppercase tracking-wider rounded-xl border border-zinc-700 bg-zinc-900 text-white hover:bg-white hover:text-black hover:border-white transition-all flex items-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-50"
+                    title="Scan candidate resume against all benchmark & saved jobs to find best role fit"
+                  >
+                    {isRankingJobs ? (
+                      <>
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                        Ranking...
+                      </>
+                    ) : (
+                      <>
+                        <Award className="w-3.5 h-3.5" />
+                        Multi-Job Ranker
+                      </>
+                    )}
+                  </button>
+
                   <button
                     onClick={() => {
                       setResumeText(SAMPLE_RESUME_TEXT);
@@ -1753,6 +1827,17 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                     </button>
 
                     <button
+                      type="button"
+                      onClick={() => setIsExportResumeOpen(true)}
+                      disabled={!resumeText.trim()}
+                      className="px-3.5 py-1.5 rounded-lg border border-zinc-700 bg-zinc-900 text-white text-xs font-mono font-semibold hover:bg-white hover:text-black hover:border-white transition-all flex items-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-50"
+                      title="Download optimized resume in .txt, .md or print as standard ATS single-column PDF"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Export Resume</span>
+                    </button>
+
+                    <button
                       onClick={() => {
                         setActiveTab("analyzer");
                         setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth" }), 100);
@@ -2215,6 +2300,28 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
           }}
         />
       )}
+
+      {/* ATS Resume Document Export & PDF Modal */}
+      <ResumeExportModal
+        isOpen={isExportResumeOpen}
+        onClose={() => setIsExportResumeOpen(false)}
+        resumeText={resumeText}
+        candidateName={parsedData?.personal_info?.name || "Evaluated Candidate Profile"}
+        targetRole={
+          jobList.find((j) => j.id === selectedJobId)?.title || 
+          SAMPLE_JOBS.find((s) => `sample_${s.id}` === selectedJobId)?.title || 
+          "Target Role Benchmark"
+        }
+      />
+
+      {/* Multi-Job Fit Ranker Leaderboard Modal */}
+      <MultiJobRankerModal
+        isOpen={isRankerOpen}
+        onClose={() => setIsRankerOpen(false)}
+        rankings={jobRankings}
+        isLoading={isRankingJobs}
+        onSelectJob={handleSelectRankedJob}
+      />
 
     </div>
   );

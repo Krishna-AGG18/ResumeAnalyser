@@ -2,7 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import multer from 'multer';
 import { uploadAndExtractResume } from './controllers/resumeController.js';
-import { matchResumeAndJob, getRecentAnalyses } from './controllers/analysisController.js';
+import { matchResumeAndJob, getRecentAnalyses, batchMatchResumeAndJobs } from './controllers/analysisController.js';
 import { getJobDescriptions, createJobDescription, deleteJobDescription, restoreDefaultJobs } from './controllers/jobController.js';
 import { handleOptimizeBullet, handleGenerateCritique } from './controllers/aiController.js';
 
@@ -25,6 +25,7 @@ app.get('/api/health', (req, res) => {
 // Express REST API Endpoints
 app.post('/api/resumes/upload', upload.single('file'), uploadAndExtractResume);
 app.post('/api/analyze/match', matchResumeAndJob);
+app.post('/api/analyze/batch-match', batchMatchResumeAndJobs);
 app.get('/api/analyses', getRecentAnalyses);
 
 // NVIDIA Nemotron AI Endpoints
