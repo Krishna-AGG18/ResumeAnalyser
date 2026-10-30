@@ -55,7 +55,7 @@ interface DashboardProps {
 }
 
 export default function Dashboard({ onBackToLanding }: DashboardProps) {
-  const [activeTab, setActiveTab] = useState<"analyzer" | "history" | "builder" | "system">("analyzer");
+  const [activeTab, setActiveTab] = useState<"analyzer" | "history" | "builder" | "system" | "help">("analyzer");
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
   // Resume & Job state - clean empty defaults (no hardcoded personal resume prefilled)
@@ -428,6 +428,21 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                 System & Models
               </span>
               <ChevronRight className={`w-3.5 h-3.5 transition-transform ${activeTab === "system" ? "text-black rotate-90" : "text-zinc-500"}`} />
+            </button>
+
+            <button
+              onClick={() => { setActiveTab("help"); setIsMobileNavOpen(false); }}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-mono uppercase tracking-wider transition-all cursor-pointer ${
+                activeTab === "help"
+                  ? "bg-white text-black font-bold shadow-md"
+                  : "text-zinc-300 hover:text-white hover:bg-zinc-900 border border-transparent hover:border-zinc-800"
+              }`}
+            >
+              <span className="flex items-center gap-2.5">
+                <HelpCircle className="w-4 h-4" />
+                Guide & Help
+              </span>
+              <ChevronRight className={`w-3.5 h-3.5 transition-transform ${activeTab === "help" ? "text-black rotate-90" : "text-zinc-500"}`} />
             </button>
           </div>
 
@@ -1093,10 +1108,20 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
 
                   {/* Recommendations */}
                   <div className="p-5 sm:p-6 rounded-2xl border border-zinc-800 bg-zinc-950 shadow-sm">
-                    <h4 className="text-xs font-mono uppercase text-white font-semibold mb-3.5 flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-white" />
-                      Actionable Recommendations ({analysisResult.recommendations.length})
-                    </h4>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-zinc-800/80 mb-3.5">
+                      <h4 className="text-xs font-mono uppercase text-white font-semibold flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-white" />
+                        Actionable Recommendations ({analysisResult.recommendations.length})
+                      </h4>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("builder")}
+                        className="text-xs font-mono text-zinc-300 hover:text-white flex items-center gap-1.5 cursor-pointer self-start sm:self-auto transition-colors"
+                      >
+                        <Wand2 className="w-3.5 h-3.5 text-white" />
+                        Fix in Resume Optimizer →
+                      </button>
+                    </div>
                     <div className="space-y-2.5">
                       {analysisResult.recommendations.map((rec, i) => (
                         <div key={i} className="p-3.5 rounded-xl border border-zinc-800 bg-black text-xs sm:text-sm font-normal text-zinc-200 flex items-start gap-3">
@@ -1749,6 +1774,216 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                 </div>
 
               </div>
+            </div>
+          )}
+
+          {/* TAB 5: SYSTEM GUIDE & KNOWLEDGE BASE */}
+          {activeTab === "help" && (
+            <div className="space-y-6">
+              
+              {/* Header */}
+              <div className="pb-6 border-b border-zinc-800/80">
+                <div className="flex items-center gap-2 mb-1.5">
+                  <span className="text-xs font-mono uppercase tracking-widest text-zinc-400 font-semibold">
+                    Documentation & Guides
+                  </span>
+                  <span className="w-1 h-1 rounded-full bg-zinc-600" />
+                  <span className="text-xs font-mono text-zinc-300">Feature Reference</span>
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white flex items-center gap-2.5">
+                  <HelpCircle className="w-7 h-7 text-white" />
+                  System Guide & Architecture FAQ
+                </h2>
+                <p className="mt-1 text-sm text-zinc-300 font-normal">
+                  Everything you need to know about the 5-signal pipeline, real NVIDIA Nemotron LLM reasoning, and ATS resume refinement.
+                </p>
+              </div>
+
+              {/* 4 Feature Cards Grid */}
+              <div className="grid grid-cols-1 gap-6">
+
+                {/* 1. 5-Signal Pipeline & Recommendations */}
+                <div className="p-6 rounded-2xl border border-zinc-800 bg-zinc-950 space-y-4 shadow-sm">
+                  <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
+                    <h3 className="text-sm sm:text-base font-mono uppercase tracking-wider text-white font-bold flex items-center gap-2">
+                      <Sliders className="w-4 h-4 text-white" />
+                      1. Are Tab 1 Recommendations Generated by AI?
+                    </h3>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-300">
+                      Deterministic NLP
+                    </span>
+                  </div>
+
+                  <div className="space-y-3 text-xs sm:text-sm font-mono text-zinc-300 leading-relaxed">
+                    <p>
+                      The <strong className="text-white">Actionable Recommendations</strong> on Tab 1 are produced by our <strong className="text-white">5-Signal Deterministic NLP Engine</strong>. It systematically scans your resume against the job description across 5 mathematical signals:
+                    </p>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 pt-1">
+                      <div className="p-3 rounded-xl border border-zinc-800 bg-black">
+                        <span className="text-white font-bold block text-sm mb-1">35%</span>
+                        <span className="text-zinc-400 text-[11px] block font-semibold">Skill Match</span>
+                        <span className="text-zinc-500 text-[10px]">Exact & canonical tech ontology</span>
+                      </div>
+                      <div className="p-3 rounded-xl border border-zinc-800 bg-black">
+                        <span className="text-white font-bold block text-sm mb-1">25%</span>
+                        <span className="text-zinc-400 text-[11px] block font-semibold">SBERT Semantic</span>
+                        <span className="text-zinc-500 text-[10px]">384D neural sentence vectors</span>
+                      </div>
+                      <div className="p-3 rounded-xl border border-zinc-800 bg-black">
+                        <span className="text-white font-bold block text-sm mb-1">15%</span>
+                        <span className="text-zinc-400 text-[11px] block font-semibold">Experience</span>
+                        <span className="text-zinc-500 text-[10px]">Years & title seniority levels</span>
+                      </div>
+                      <div className="p-3 rounded-xl border border-zinc-800 bg-black">
+                        <span className="text-white font-bold block text-sm mb-1">15%</span>
+                        <span className="text-zinc-400 text-[11px] block font-semibold">Keywords</span>
+                        <span className="text-zinc-500 text-[10px]">Jaccard terminology density</span>
+                      </div>
+                      <div className="p-3 rounded-xl border border-zinc-800 bg-black">
+                        <span className="text-white font-bold block text-sm mb-1">10%</span>
+                        <span className="text-zinc-400 text-[11px] block font-semibold">Education</span>
+                        <span className="text-zinc-500 text-[10px]">Degree & technical prerequisites</span>
+                      </div>
+                    </div>
+
+                    <p className="text-zinc-400 pt-1 text-xs">
+                      When this engine finishes, it delivers algorithmic advice highlighting precisely which technical skills are missing and whether your terminology density satisfies ATS filters.
+                    </p>
+                  </div>
+                </div>
+
+                {/* 2. Autonomous Recruiter Verdict (Real LLM) */}
+                <div className="p-6 rounded-2xl border border-zinc-800 bg-zinc-950 space-y-4 shadow-sm">
+                  <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
+                    <h3 className="text-sm sm:text-base font-mono uppercase tracking-wider text-white font-bold flex items-center gap-2">
+                      <Zap className="w-4 h-4 fill-white text-white" />
+                      2. Does the Autonomous Verdict Analyze Both Resume & JD?
+                    </h3>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white text-black font-bold">
+                      Real LLM · NVIDIA Nemotron 3.5
+                    </span>
+                  </div>
+
+                  <div className="space-y-3 text-xs sm:text-sm font-mono text-zinc-300 leading-relaxed">
+                    <p>
+                      <strong className="text-white">YES, 100%!</strong> The <strong className="text-white">NVIDIA Nemotron Executive Verdict</strong> is an actual Generative AI LLM (<code className="text-zinc-200">nvidia/nemotron-3.5-lightning</code> via OpenRouter) that receives <strong className="text-white">BOTH</strong> the candidate&apos;s full resume text AND the target job description simultaneously.
+                    </p>
+
+                    <div className="p-4 rounded-xl border border-zinc-800 bg-black space-y-2">
+                      <span className="text-white font-bold text-xs uppercase tracking-wider block">
+                        What NVIDIA Nemotron Analyzes:
+                      </span>
+                      <ul className="list-disc pl-5 space-y-1.5 text-xs text-zinc-300">
+                        <li>
+                          <strong className="text-white">Executive Hiring Verdict:</strong> Evaluates candidate fitment like a senior engineering manager (e.g., <em>Strong Technical Alignment · Fast-Track Candidate</em> vs. <em>Significant Gap Risk</em>).
+                        </li>
+                        <li>
+                          <strong className="text-white">Top 3 Competitive Strengths:</strong> Identifies where the candidate excels specifically for this job description.
+                        </li>
+                        <li>
+                          <strong className="text-white">Critical Profile Gaps & Risks:</strong> Uncovers red flags, missing production experience, or unaddressed architectural patterns.
+                        </li>
+                        <li>
+                          <strong className="text-white">Targeted Interview Questions (Q01 – Q03):</strong> Formulates challenging technical questions tailored to test candidate vulnerabilities, along with the recruiter&apos;s rationale and benchmark answers expected from top candidates.
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 3. Resume Optimizer & Google XYZ Formula */}
+                <div className="p-6 rounded-2xl border border-zinc-800 bg-zinc-950 space-y-4 shadow-sm">
+                  <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
+                    <h3 className="text-sm sm:text-base font-mono uppercase tracking-wider text-white font-bold flex items-center gap-2">
+                      <FileCode className="w-4 h-4 text-white" />
+                      3. How Does the Resume Optimizer (Google XYZ) Work?
+                    </h3>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-300">
+                      Interactive Sandbox
+                    </span>
+                  </div>
+
+                  <div className="space-y-3 text-xs sm:text-sm font-mono text-zinc-300 leading-relaxed">
+                    <p>
+                      In <strong className="text-white">Tab 3 (Resume Optimizer)</strong>, we provide a live sandbox powered by NVIDIA Nemotron to rewrite weak resume bullet points using Google&apos;s celebrated standard:
+                    </p>
+
+                    <div className="p-4 rounded-xl border border-zinc-800 bg-black text-center font-mono text-xs sm:text-sm text-white">
+                      &quot;Accomplished <span className="underline font-bold text-white">[X]</span> as measured by <span className="underline font-bold text-white">[Y]</span>, by doing <span className="underline font-bold text-white">[Z]</span>&quot;
+                    </div>
+
+                    <div className="space-y-2 pt-1 text-xs">
+                      <div className="flex items-start gap-2">
+                        <span className="w-5 h-5 rounded-full bg-zinc-900 border border-zinc-700 text-white flex items-center justify-center shrink-0 font-bold">1</span>
+                        <span><strong>Input or pick a bullet point:</strong> Type any passive duty (e.g. <em>&quot;Developed backend APIs using Node.js and Express&quot;</em>).</span>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <span className="w-5 h-5 rounded-full bg-zinc-900 border border-zinc-700 text-white flex items-center justify-center shrink-0 font-bold">2</span>
+                        <span><strong>Inject Missing Skills:</strong> Click the gap chips (e.g. <em>FastAPI [+]</em>, <em>Docker [+]</em>) to naturally incorporate unaddressed skills.</span>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <span className="w-5 h-5 rounded-full bg-zinc-900 border border-zinc-700 text-white flex items-center justify-center shrink-0 font-bold">3</span>
+                        <span><strong>Transform:</strong> Nemotron generates 3 distinct production variations (Performance & Latency, Scale & Architecture, Full Delivery) with metrics and critique.</span>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <span className="w-5 h-5 rounded-full bg-zinc-900 border border-zinc-700 text-white flex items-center justify-center shrink-0 font-bold">4</span>
+                        <span><strong>Apply to Draft:</strong> Click <em>&quot;Apply to Draft&quot;</em> to inject or replace the achievement in your live working resume draft below.</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 4. Suggesting Points to Improve */}
+                <div className="p-6 rounded-2xl border border-zinc-800 bg-zinc-950 space-y-4 shadow-sm">
+                  <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
+                    <h3 className="text-sm sm:text-base font-mono uppercase tracking-wider text-white font-bold flex items-center gap-2">
+                      <Lightbulb className="w-4 h-4 text-white" />
+                      4. Are We Suggesting Which Points Need to Be Improved?
+                    </h3>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-zinc-300">
+                      Closed-Loop Optimization
+                    </span>
+                  </div>
+
+                  <div className="space-y-3 text-xs sm:text-sm font-mono text-zinc-300 leading-relaxed">
+                    <p>
+                      <strong className="text-white">Yes, the system highlights weak points across 3 complementary layers:</strong>
+                    </p>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+                      <div className="p-4 rounded-xl border border-zinc-800 bg-black space-y-1.5">
+                        <span className="text-white font-bold text-xs uppercase tracking-wider block">
+                          A. Missing Skills Flags
+                        </span>
+                        <p className="text-[11px] text-zinc-400 leading-relaxed">
+                          Tab 1 explicitly marks technologies found in the job description that your resume completely ignores.
+                        </p>
+                      </div>
+
+                      <div className="p-4 rounded-xl border border-zinc-800 bg-black space-y-1.5">
+                        <span className="text-white font-bold text-xs uppercase tracking-wider block">
+                          B. Profile Vulnerabilities
+                        </span>
+                        <p className="text-[11px] text-zinc-400 leading-relaxed">
+                          NVIDIA Nemotron identifies qualitative weaknesses (e.g. passive phrasing, absence of scale benchmarks, or lack of cloud deployment proof).
+                        </p>
+                      </div>
+
+                      <div className="p-4 rounded-xl border border-zinc-800 bg-black space-y-1.5">
+                        <span className="text-white font-bold text-xs uppercase tracking-wider block">
+                          C. 1-Click Fix Pathway
+                        </span>
+                        <p className="text-[11px] text-zinc-400 leading-relaxed">
+                          Clicking <em>&quot;Fix in Resume Optimizer →&quot;</em> carries your target role and missing skills directly into the sandbox for instant refinement.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
             </div>
           )}
 
