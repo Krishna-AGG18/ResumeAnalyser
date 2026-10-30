@@ -4,6 +4,7 @@ import multer from 'multer';
 import { uploadAndExtractResume } from './controllers/resumeController.js';
 import { matchResumeAndJob, getRecentAnalyses } from './controllers/analysisController.js';
 import { getJobDescriptions, createJobDescription, deleteJobDescription, restoreDefaultJobs } from './controllers/jobController.js';
+import { handleOptimizeBullet, handleGenerateCritique } from './controllers/aiController.js';
 
 const upload = multer({ storage: multer.memoryStorage() });
 const app = express();
@@ -13,13 +14,22 @@ app.use(express.json());
 
 // Health Check
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', service: 'express-backend', timestamp: new Date().toISOString() });
+  res.json({ 
+    status: 'ok', 
+    service: 'express-backend', 
+    ai_model: process.env.OPENROUTER_MODEL || 'nvidia/nemotron-3.5-lightning',
+    timestamp: new Date().toISOString() 
+  });
 });
 
 // Express REST API Endpoints
 app.post('/api/resumes/upload', upload.single('file'), uploadAndExtractResume);
 app.post('/api/analyze/match', matchResumeAndJob);
 app.get('/api/analyses', getRecentAnalyses);
+
+// NVIDIA Nemotron AI Endpoints
+app.post('/api/ai/optimize-bullet', handleOptimizeBullet);
+app.post('/api/ai/critique', handleGenerateCritique);
 
 // Job Descriptions API (Neon DB Library)
 app.get('/api/jobs', getJobDescriptions);

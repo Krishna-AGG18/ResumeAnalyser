@@ -52,6 +52,29 @@ export interface AnalysisResponse {
   created_at?: string;
 }
 
+export interface BulletOptimizationResponse {
+  original: string;
+  variations: {
+    focus: string;
+    rewritten: string;
+    metrics_highlight: string;
+    keywords_injected: string[];
+  }[];
+  critique: string;
+}
+
+export interface ExecutiveCritiqueResponse {
+  verdict: string;
+  verdict_summary: string;
+  top_strengths: string[];
+  critical_vulnerabilities: string[];
+  interview_questions: {
+    question: string;
+    rationale: string;
+    ideal_answer_points: string;
+  }[];
+}
+
 // Generic sample resume template (standard structure matching ATS requirements)
 export const SAMPLE_RESUME_TEXT = `ALEX MORGAN
 alex.morgan@example.com | +1 (555) 019-2834 | San Francisco, CA
@@ -236,6 +259,54 @@ export class ApiService {
     } catch {
       return [];
     }
+  }
+
+  /**
+   * Transform and optimize a weak resume bullet point with NVIDIA Nemotron
+   */
+  static async optimizeBulletPoint(
+    bullet: string,
+    targetRole?: string,
+    missingSkills?: string[]
+  ): Promise<BulletOptimizationResponse> {
+    const res = await fetch(`${API_BASE_URL}/ai/optimize-bullet`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bullet, targetRole, missingSkills }),
+    });
+    const json = await res.json();
+    if (!res.ok || json.error) {
+      throw new Error(json.error?.message || 'Failed to optimize bullet point with Nemotron');
+    }
+    return json.data;
+  }
+
+  /**
+   * Generate AI Executive Critique & Interview Prep with NVIDIA Nemotron
+   */
+  static async generateExecutiveCritique(
+    resumeText: string,
+    jobDescription: string,
+    overallScore?: number,
+    matchedSkills?: string[],
+    missingSkills?: string[]
+  ): Promise<ExecutiveCritiqueResponse> {
+    const res = await fetch(`${API_BASE_URL}/ai/critique`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        resumeText,
+        jobDescription,
+        overallScore,
+        matchedSkills,
+        missingSkills,
+      }),
+    });
+    const json = await res.json();
+    if (!res.ok || json.error) {
+      throw new Error(json.error?.message || 'Failed to generate AI executive critique');
+    }
+    return json.data;
   }
 
   /**

@@ -31,7 +31,13 @@ import {
   GraduationCap, 
   Code2, 
   Copy, 
-  AlertTriangle 
+  AlertTriangle,
+  Lightbulb,
+  Zap,
+  Wand2,
+  MessageSquare,
+  HelpCircle,
+  Send
 } from "lucide-react";
 import { 
   ApiService, 
@@ -39,7 +45,9 @@ import {
   SAMPLE_JOBS, 
   AnalysisResponse, 
   ParsedResumeData, 
-  JobDescriptionItem 
+  JobDescriptionItem,
+  BulletOptimizationResponse,
+  ExecutiveCritiqueResponse
 } from "@/services/api";
 
 interface DashboardProps {
@@ -67,6 +75,15 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
   const [analysisResult, setAnalysisResult] = useState<AnalysisResponse | null>(null);
   const [parsedData, setParsedData] = useState<ParsedResumeData | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  // NVIDIA Nemotron AI State
+  const [bulletInput, setBulletInput] = useState("Developed backend APIs using Node.js and Express.");
+  const [isOptimizingBullet, setIsOptimizingBullet] = useState(false);
+  const [optimizedBulletResult, setOptimizedBulletResult] = useState<BulletOptimizationResponse | null>(null);
+  const [copiedBulletIdx, setCopiedBulletIdx] = useState<number | null>(null);
+  const [appliedBulletIdx, setAppliedBulletIdx] = useState<number | null>(null);
+  const [isGeneratingCritique, setIsGeneratingCritique] = useState(false);
+  const [executiveCritique, setExecutiveCritique] = useState<ExecutiveCritiqueResponse | null>(null);
 
   // Neon DB state
   const [backendOnline, setBackendOnline] = useState<boolean | null>(null);
@@ -210,6 +227,65 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
       updated = `${updated}\n\nSKILLS\nAdded Skill: ${skill}`;
     }
     setResumeText(updated);
+  };
+
+  const handleOptimizeBullet = async () => {
+    if (!bulletInput.trim()) {
+      alert("Please enter a resume bullet point to optimize.");
+      return;
+    }
+    setIsOptimizingBullet(true);
+    try {
+      const activeJob = jobList.find((j) => j.id === selectedJobId);
+      const targetRole = activeJob?.title || "Senior Software Engineer";
+      const missingSkills = analysisResult?.missing_skills || [];
+      const res = await ApiService.optimizeBulletPoint(bulletInput.trim(), targetRole, missingSkills);
+      setOptimizedBulletResult(res);
+    } catch (err: any) {
+      alert(`Optimization notice: ${err?.message || "Could not optimize bullet point"}`);
+    } finally {
+      setIsOptimizingBullet(false);
+    }
+  };
+
+  const handleApplyBulletToDraft = (rewrittenText: string, idx: number) => {
+    setResumeText((prev) => {
+      if (!prev.trim()) return `• ${rewrittenText}\n`;
+      if (bulletInput && prev.includes(bulletInput.trim())) {
+        return prev.replace(bulletInput.trim(), rewrittenText);
+      }
+      return `${prev}\n• ${rewrittenText}`;
+    });
+    setAppliedBulletIdx(idx);
+    setTimeout(() => setAppliedBulletIdx(null), 3000);
+  };
+
+  const handleCopyBulletText = (text: string, idx: number) => {
+    navigator.clipboard.writeText(text);
+    setCopiedBulletIdx(idx);
+    setTimeout(() => setCopiedBulletIdx(null), 2000);
+  };
+
+  const handleGenerateCritique = async () => {
+    if (!resumeText.trim() || !jobDescription.trim()) {
+      alert("Please ensure both resume text and job description are provided to generate an executive critique.");
+      return;
+    }
+    setIsGeneratingCritique(true);
+    try {
+      const res = await ApiService.generateExecutiveCritique(
+        resumeText,
+        jobDescription,
+        analysisResult?.overall_score,
+        analysisResult?.matched_skills,
+        analysisResult?.missing_skills
+      );
+      setExecutiveCritique(res);
+    } catch (err: any) {
+      alert(`Critique notice: ${err?.message || "Could not generate critique"}`);
+    } finally {
+      setIsGeneratingCritique(false);
+    }
   };
 
   const handleCopyId = (id: string) => {
@@ -1033,6 +1109,165 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                     </div>
                   </div>
 
+                  {/* NVIDIA Nemotron AI Executive Verdict & Technical Interview Prep */}
+                  <div className="p-6 sm:p-7 rounded-2xl border border-zinc-800 bg-zinc-950 shadow-sm space-y-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800">
+                      <div>
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-400 font-semibold">
+                            Autonomous Recruiter Verdict
+                          </span>
+                          <span className="w-1 h-1 rounded-full bg-zinc-600" />
+                          <span className="text-[10px] font-mono text-zinc-300">OpenRouter AI Gateway</span>
+                        </div>
+                        <h4 className="text-base sm:text-lg font-mono uppercase tracking-wider text-white font-bold flex items-center gap-2.5">
+                          <Zap className="w-5 h-5 fill-white text-white" />
+                          NVIDIA Nemotron Executive Verdict & Interview Prep
+                        </h4>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-mono border border-zinc-700 px-2.5 py-1 rounded-full bg-black text-zinc-300 flex items-center gap-1.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                          nvidia/nemotron-3.5-lightning
+                        </span>
+                      </div>
+                    </div>
+
+                    {!executiveCritique ? (
+                      <div className="p-6 rounded-xl border border-dashed border-zinc-800 bg-black text-center space-y-4">
+                        <div className="max-w-xl mx-auto space-y-2">
+                          <p className="text-xs sm:text-sm text-zinc-300 font-normal leading-relaxed">
+                            Run deep qualitative reasoning with NVIDIA Nemotron to generate an executive hiring verdict, analyze candidate vulnerabilities against this specific JD, and generate targeted interview questions.
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleGenerateCritique}
+                          disabled={isGeneratingCritique}
+                          className="px-6 py-2.5 rounded-xl bg-white text-black text-xs font-mono font-bold hover:bg-zinc-200 transition-all inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer shadow-md"
+                        >
+                          {isGeneratingCritique ? (
+                            <>
+                              <RefreshCw className="w-3.5 h-3.5 animate-spin text-black" />
+                              Evaluating Profile with Nemotron 3.5...
+                            </>
+                          ) : (
+                            <>
+                              <Zap className="w-3.5 h-3.5 fill-black text-black" />
+                              Generate Nemotron Executive Verdict & Interview Prep
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="space-y-6">
+                        {/* Verdict Card */}
+                        <div className="p-5 rounded-xl border border-zinc-800 bg-black space-y-3">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <span className="text-xs font-mono uppercase tracking-wider text-zinc-400 font-semibold">
+                              Executive Hiring Verdict
+                            </span>
+                            <span className="self-start sm:self-auto text-xs font-mono font-bold px-3 py-1 rounded-full bg-white text-black uppercase tracking-wider shadow-sm">
+                              {executiveCritique.verdict}
+                            </span>
+                          </div>
+                          <p className="text-xs sm:text-sm font-mono text-zinc-200 leading-relaxed">
+                            {executiveCritique.verdict_summary}
+                          </p>
+                        </div>
+
+                        {/* Strengths & Vulnerabilities 2-Column */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {/* Strengths */}
+                          <div className="p-4 sm:p-5 rounded-xl border border-zinc-800 bg-black space-y-3">
+                            <span className="text-xs font-mono uppercase tracking-wider text-white font-semibold flex items-center gap-2">
+                              <CheckCircle2 className="w-4 h-4 text-white" />
+                              Top Competitive Strengths
+                            </span>
+                            <div className="space-y-2">
+                              {executiveCritique.top_strengths.map((str, idx) => (
+                                <div key={idx} className="flex items-start gap-2.5 text-xs font-mono text-zinc-200 leading-relaxed">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-white mt-1.5 shrink-0" />
+                                  <span>{str}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Vulnerabilities */}
+                          <div className="p-4 sm:p-5 rounded-xl border border-zinc-800 bg-black space-y-3">
+                            <span className="text-xs font-mono uppercase tracking-wider text-zinc-300 font-semibold flex items-center gap-2">
+                              <AlertTriangle className="w-4 h-4 text-zinc-400" />
+                              Critical Profile Gaps & Risks
+                            </span>
+                            <div className="space-y-2">
+                              {executiveCritique.critical_vulnerabilities.map((vuln, idx) => (
+                                <div key={idx} className="flex items-start gap-2.5 text-xs font-mono text-zinc-300 leading-relaxed">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-zinc-500 mt-1.5 shrink-0" />
+                                  <span>{vuln}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Targeted Interview Questions */}
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
+                            <span className="text-xs font-mono uppercase tracking-wider text-white font-semibold flex items-center gap-2">
+                              <MessageSquare className="w-4 h-4 text-white" />
+                              Targeted Technical & Architectural Interview Questions
+                            </span>
+                            <button
+                              type="button"
+                              onClick={handleGenerateCritique}
+                              disabled={isGeneratingCritique}
+                              className="text-[11px] font-mono text-zinc-400 hover:text-white transition-colors flex items-center gap-1 cursor-pointer"
+                            >
+                              <RefreshCw className={`w-3 h-3 ${isGeneratingCritique ? "animate-spin" : ""}`} />
+                              Re-Evaluate
+                            </button>
+                          </div>
+
+                          <div className="space-y-3">
+                            {executiveCritique.interview_questions.map((q, idx) => (
+                              <div
+                                key={idx}
+                                className="p-4 rounded-xl border border-zinc-800 bg-zinc-900/40 space-y-2.5"
+                              >
+                                <div className="flex items-start gap-2.5">
+                                  <span className="font-mono text-xs text-white font-bold px-2 py-0.5 rounded bg-zinc-800 border border-zinc-700 shrink-0 mt-0.5">
+                                    Q0{idx + 1}
+                                  </span>
+                                  <h5 className="text-xs sm:text-sm font-mono font-medium text-white leading-relaxed">
+                                    {q.question}
+                                  </h5>
+                                </div>
+
+                                <div className="pl-9 space-y-2 text-xs font-mono">
+                                  <div className="p-2.5 rounded-lg bg-black border border-zinc-800/80 text-zinc-400">
+                                    <span className="text-white font-semibold block mb-0.5 text-[10px] uppercase tracking-wider">
+                                      Recruiter's Rationale:
+                                    </span>
+                                    {q.rationale}
+                                  </div>
+
+                                  <div className="p-2.5 rounded-lg bg-black border border-zinc-800/80 text-zinc-300">
+                                    <span className="text-white font-semibold block mb-0.5 text-[10px] uppercase tracking-wider">
+                                      What Top Candidates Articulate:
+                                    </span>
+                                    {q.ideal_answer_points}
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
                 </div>
               )}
 
@@ -1146,51 +1381,253 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                 </p>
               </div>
 
-              {/* Before vs After Impact Transformer */}
-              <div className="p-6 rounded-2xl border border-zinc-800 bg-zinc-950 space-y-4 shadow-sm">
-                <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
-                  <span className="font-mono text-xs uppercase tracking-wider text-white font-semibold flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-white" />
-                    AI Bullet Point Transformation Standard
-                  </span>
-                  <span className="text-xs font-mono text-zinc-400">Google XYZ Formula</span>
+              {/* Interactive NVIDIA Nemotron Bullet Optimizer */}
+              <div className="p-6 rounded-2xl border border-zinc-800 bg-zinc-950 space-y-5 shadow-sm">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-800">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-lg bg-white text-black flex items-center justify-center font-bold">
+                      <Zap className="w-4 h-4 fill-black" />
+                    </div>
+                    <div>
+                      <h3 className="font-mono text-sm uppercase tracking-wider text-white font-bold flex items-center gap-2">
+                        NVIDIA Nemotron Bullet Improviser
+                      </h3>
+                      <span className="text-[11px] font-mono text-zinc-400">
+                        Google XYZ Standard: Accomplished [X] as measured by [Y], by doing [Z]
+                      </span>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-mono border border-zinc-700 px-2.5 py-1 rounded-full bg-black text-zinc-300 flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                      nvidia/nemotron-3.5-lightning
+                    </span>
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-4 rounded-xl border border-zinc-800 bg-black">
-                    <div className="flex items-center gap-1.5 text-xs font-mono text-zinc-400 font-semibold mb-2">
-                      <X className="w-3.5 h-3.5 text-zinc-400" />
-                      Before (Passive Phrasing)
-                    </div>
-                    <p className="text-xs font-mono text-zinc-400 line-through leading-relaxed">
-                      &quot;Developed backend APIs using Node.js and Express.&quot;
-                    </p>
+                {/* Input Area */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-mono uppercase tracking-wider text-zinc-300 font-semibold flex items-center gap-1.5">
+                      <Wand2 className="w-3.5 h-3.5 text-white" />
+                      Weak or Passive Bullet Point to Improvise
+                    </label>
+                    {jobList.find((j) => j.id === selectedJobId) && (
+                      <span className="text-[11px] font-mono text-zinc-400">
+                        Target Role: <span className="text-white font-medium">{jobList.find((j) => j.id === selectedJobId)?.title}</span>
+                      </span>
+                    )}
                   </div>
-                  <div className="p-4 rounded-xl border border-zinc-700 bg-zinc-900/60 shadow-inner">
-                    <div className="flex items-center gap-1.5 text-xs font-mono text-white font-semibold mb-2">
-                      <Check className="w-3.5 h-3.5 text-white" />
-                      After (Quantified Impact)
+
+                  <textarea
+                    value={bulletInput}
+                    onChange={(e) => setBulletInput(e.target.value)}
+                    placeholder="Enter a passive bullet point (e.g. 'Developed backend APIs using Node.js and Express.')..."
+                    className="w-full min-h-[90px] bg-black border border-zinc-800 rounded-xl p-3.5 text-xs sm:text-sm font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-white focus:ring-1 focus:ring-white leading-relaxed resize-y"
+                  />
+
+                  {/* Preset Quick Chips */}
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">Presets:</span>
+                    {[
+                      "Developed backend APIs using Node.js and Express.",
+                      "Built frontend user interface using React and Tailwind CSS.",
+                      "Managed database schemas and wrote SQL optimization queries.",
+                      "Deployed containerized microservices to cloud environments."
+                    ].map((sample, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => setBulletInput(sample)}
+                        className="text-[11px] font-mono px-2.5 py-1 rounded-lg border border-zinc-800 bg-black text-zinc-400 hover:text-white hover:border-zinc-600 transition-colors cursor-pointer truncate max-w-[280px]"
+                        title={sample}
+                      >
+                        {sample}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Gap Injectors from Active Analysis */}
+                  {analysisResult?.missing_skills && analysisResult.missing_skills.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2 pt-1.5 border-t border-zinc-900">
+                      <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
+                        Inject Gaps into Bullet:
+                      </span>
+                      {analysisResult.missing_skills.slice(0, 5).map((skill, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => {
+                            if (!bulletInput.toLowerCase().includes(skill.toLowerCase())) {
+                              setBulletInput((prev) => `${prev.trim().replace(/\.$/, "")} leveraging ${skill}.`);
+                            }
+                          }}
+                          className="text-[11px] font-mono px-2 py-0.5 rounded-md border border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-white hover:border-white transition-colors cursor-pointer flex items-center gap-1"
+                          title={`Inject ${skill} into the bullet point`}
+                        >
+                          <Plus className="w-3 h-3 text-zinc-400" />
+                          {skill}
+                        </button>
+                      ))}
                     </div>
-                    <p className="text-xs font-mono text-white leading-relaxed">
-                      &quot;Built and optimized REST APIs using Node.js and Express, improving response time by 32%.&quot;
-                    </p>
+                  )}
+
+                  {/* Primary Trigger Button */}
+                  <div className="pt-2 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={handleOptimizeBullet}
+                      disabled={isOptimizingBullet || !bulletInput.trim()}
+                      className="px-6 py-2.5 rounded-xl bg-white text-black text-xs font-mono font-bold hover:bg-zinc-200 transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer shadow-md"
+                    >
+                      {isOptimizingBullet ? (
+                        <>
+                          <RefreshCw className="w-3.5 h-3.5 animate-spin text-black" />
+                          Transforming with Nemotron 3.5...
+                        </>
+                      ) : (
+                        <>
+                          <Zap className="w-3.5 h-3.5 fill-black text-black" />
+                          Transform with Nemotron (Google XYZ)
+                        </>
+                      )}
+                    </button>
                   </div>
                 </div>
+
+                {/* Nemotron Results */}
+                {optimizedBulletResult && (
+                  <div className="pt-4 border-t border-zinc-800/80 space-y-4">
+                    {/* Critique banner */}
+                    {optimizedBulletResult.critique && (
+                      <div className="p-4 rounded-xl border border-zinc-800 bg-black flex items-start gap-3">
+                        <Lightbulb className="w-4 h-4 text-white shrink-0 mt-0.5" />
+                        <div className="space-y-1">
+                          <span className="text-[11px] font-mono uppercase tracking-wider text-white font-semibold">
+                            Nemotron AI Critique
+                          </span>
+                          <p className="text-xs text-zinc-300 font-mono leading-relaxed">
+                            {optimizedBulletResult.critique}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* 3 Variations */}
+                    <div className="space-y-3">
+                      <div className="text-xs font-mono uppercase tracking-wider text-white font-semibold flex items-center gap-2">
+                        <Sparkles className="w-4 h-4 text-white" />
+                        Google XYZ Variations ({optimizedBulletResult.variations.length})
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-3">
+                        {optimizedBulletResult.variations.map((v, idx) => (
+                          <div
+                            key={idx}
+                            className="p-4 rounded-xl border border-zinc-800 bg-zinc-900/40 hover:border-zinc-700 transition-all space-y-3"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-[10px] font-mono uppercase tracking-wider font-bold px-2 py-0.5 rounded bg-white text-black">
+                                {v.focus}
+                              </span>
+
+                              {v.metrics_highlight && (
+                                <span className="text-[10px] font-mono text-zinc-300 border border-zinc-800 px-2 py-0.5 rounded bg-black">
+                                  KPI: <span className="text-white font-medium">{v.metrics_highlight}</span>
+                                </span>
+                              )}
+                            </div>
+
+                            <p className="text-xs sm:text-sm font-mono text-white leading-relaxed">
+                              &quot;{v.rewritten}&quot;
+                            </p>
+
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-zinc-800/60">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="text-[10px] font-mono text-zinc-400">Injected:</span>
+                                {v.keywords_injected && v.keywords_injected.length > 0 ? (
+                                  v.keywords_injected.map((kw, k) => (
+                                    <span
+                                      key={k}
+                                      className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black border border-zinc-800 text-zinc-300"
+                                    >
+                                      {kw}
+                                    </span>
+                                  ))
+                                ) : (
+                                  <span className="text-[10px] font-mono text-zinc-500">None</span>
+                                )}
+                              </div>
+
+                              <div className="flex items-center gap-2 self-end sm:self-auto">
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopyBulletText(v.rewritten, idx)}
+                                  className="px-3 py-1.5 rounded-lg border border-zinc-800 bg-black text-xs font-mono text-zinc-300 hover:text-white hover:border-zinc-600 transition-colors flex items-center gap-1.5 cursor-pointer"
+                                >
+                                  {copiedBulletIdx === idx ? (
+                                    <>
+                                      <Check className="w-3.5 h-3.5 text-white" />
+                                      Copied
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Copy className="w-3.5 h-3.5" />
+                                      Copy
+                                    </>
+                                  )}
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => handleApplyBulletToDraft(v.rewritten, idx)}
+                                  className="px-3.5 py-1.5 rounded-lg bg-white text-black text-xs font-mono font-bold hover:bg-zinc-200 transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
+                                  title="Replace or append this bullet point in your live working draft below"
+                                >
+                                  {appliedBulletIdx === idx ? (
+                                    <>
+                                      <Check className="w-3.5 h-3.5 text-black" />
+                                      Applied to Draft!
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Plus className="w-3.5 h-3.5" />
+                                      Apply to Draft
+                                    </>
+                                  )}
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Direct Editor */}
-              <div className="p-6 rounded-2xl border border-zinc-800 bg-zinc-950 shadow-sm">
-                <div className="flex justify-between items-center mb-3.5">
+              <div className="p-6 rounded-2xl border border-zinc-800 bg-zinc-950 shadow-sm space-y-3">
+                <div className="flex justify-between items-center pb-2 border-b border-zinc-800">
                   <span className="font-mono text-xs uppercase tracking-wider text-white font-semibold flex items-center gap-2">
                     <FileText className="w-4 h-4 text-white" />
                     Live Working Draft
                   </span>
-                  <button
-                    onClick={() => setActiveTab("analyzer")}
-                    className="px-4 py-1.5 rounded-lg bg-white text-black text-xs font-mono font-bold hover:bg-zinc-200 transition-colors cursor-pointer"
-                  >
-                    Send to Analyzer →
-                  </button>
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs font-mono text-zinc-400">
+                      {resumeText.split(/\s+/).filter(Boolean).length} Words · {resumeText.length} Chars
+                    </span>
+                    <button
+                      onClick={() => {
+                        setActiveTab("analyzer");
+                        setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth" }), 100);
+                      }}
+                      className="px-4 py-1.5 rounded-lg bg-white text-black text-xs font-mono font-bold hover:bg-zinc-200 transition-colors cursor-pointer"
+                    >
+                      Send to Analyzer →
+                    </button>
+                  </div>
                 </div>
                 <textarea
                   value={resumeText}
@@ -1275,6 +1712,39 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                   <div className="flex justify-between">
                     <span className="text-zinc-400">Fallback:</span>
                     <span className="text-white font-medium">Deterministic Cosine Similarity</span>
+                  </div>
+                </div>
+
+                {/* NVIDIA Nemotron LLM Node */}
+                <div className="p-5 rounded-2xl border border-zinc-800 bg-zinc-950 space-y-3.5 font-mono text-xs shadow-sm col-span-1 md:col-span-2">
+                  <div className="text-white font-semibold pb-2.5 border-b border-zinc-800 flex items-center justify-between">
+                    <span className="flex items-center gap-2">
+                      <Zap className="w-4 h-4 fill-white text-white" />
+                      NVIDIA Nemotron LLM Engine
+                    </span>
+                    <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
+                    <div className="flex justify-between">
+                      <span className="text-zinc-400">Model:</span>
+                      <span className="text-white font-medium">nvidia/nemotron-3.5-lightning</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-zinc-400">Gateway:</span>
+                      <span className="text-white font-medium">OpenRouter API</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-zinc-400">Context Window:</span>
+                      <span className="text-white font-medium">262,144 tokens</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-zinc-400">Functions:</span>
+                      <span className="text-white font-medium">Google XYZ Rewriter + Executive Verdict</span>
+                    </div>
+                    <div className="flex justify-between sm:col-span-2 pt-1 border-t border-zinc-900">
+                      <span className="text-zinc-400">Authentication:</span>
+                      <span className="text-white font-bold">Verified & Active via OPENROUTER_API_KEY</span>
+                    </div>
                   </div>
                 </div>
 

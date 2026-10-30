@@ -6,9 +6,27 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
-## 🚀 [Unreleased] — 2026-10-13
+## 🚀 [Phase 4: NVIDIA Nemotron LLM Integration via OpenRouter] — 2026-10-30
 
-### 📊 Dedicated Frontend Dashboard & Backend Integration (`frontend/` & `backend/`)
+### 🧠 Autonomous Recruiter Intelligence & Resume Optimization (`backend/` & `frontend/`)
+- **`backend/src/services/aiService.ts`**:
+  - Implemented OpenRouter client targeting `nvidia/nemotron-3.5-lightning`.
+  - Added `optimizeBulletPoint`: rewrites passive bullet points into 3 quantified Google XYZ variations (`Accomplished [X] as measured by [Y], by doing [Z]`) across Performance, Scale, and Delivery dimensions with actionable critique.
+  - Added `generateExecutiveCritique`: delivers autonomous hiring verdicts, candidate strengths, critical profile vulnerabilities, and 3 targeted technical interview questions with recruiter rationale and benchmark answers.
+- **`backend/src/controllers/aiController.ts`**:
+  - Registered `POST /api/ai/optimize-bullet` and `POST /api/ai/critique` handlers with input validation and error handling.
+- **`backend/src/app.ts`**:
+  - Mounted `/api/ai/optimize-bullet` and `/api/ai/critique` endpoints; exposed active AI model in `/api/health`.
+- **`frontend/services/api.ts`**:
+  - Added `BulletOptimizationResponse` and `ExecutiveCritiqueResponse` interfaces and `ApiService.optimizeBulletPoint()` and `ApiService.generateExecutiveCritique()` methods.
+- **`frontend/components/dashboard/dashboard.tsx`**:
+  - **Tab 3 (Resume Optimizer)**: Transformed into an interactive AI sandbox powered by NVIDIA Nemotron 3.5. Includes preset quick chips, live gap keyword injection, real-time Google XYZ transformation, copy-to-clipboard, and 1-click **"Apply to Draft"** injection into the live resume editor.
+  - **Tab 1 (Live Analyzer)**: Added a dedicated **"NVIDIA Nemotron Executive Verdict & Interview Prep"** evaluation suite rendering hiring verdicts, top strengths, gap vulnerabilities, and 3 technical interview prep cards.
+  - **Tab 4 (System & Models)**: Added **NVIDIA Nemotron LLM Engine** topology node (`nvidia/nemotron-3.5-lightning`, 262k context window, active OpenRouter gateway).
+
+---
+
+## 📊 Dedicated Frontend Dashboard & Backend Integration (`frontend/` & `backend/`) — 2026-10-13
 - **`frontend/components/dashboard/dashboard.tsx`**:
   - **Decoupled Sample Benchmark Roles & Clean Startup**: Benchmark jobs are now client-side presets accessed via `Sample Roles ▾` dropdown without polluting Neon DB. The Target Job Description workbench starts 100% clean with an empty editor and zero pre-populated cards.
   - **Custom JD Save & Instant Delete Lifecycle**: Users can enter custom JD requirements, click `+ Save JD` to persist to Neon DB with custom title and focus subtitle, view them under `Saved in DB (X)`, and delete them instantly via the `Trash2` icon or `Delete from DB` button.
