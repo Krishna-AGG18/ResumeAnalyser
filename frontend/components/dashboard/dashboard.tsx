@@ -37,7 +37,11 @@ import {
   Wand2,
   MessageSquare,
   HelpCircle,
-  Send
+  Send,
+  Printer,
+  TrendingUp,
+  Download,
+  BarChart2
 } from "lucide-react";
 import { 
   ApiService, 
@@ -49,6 +53,9 @@ import {
   BulletOptimizationResponse,
   ExecutiveCritiqueResponse
 } from "@/services/api";
+import FiveSignalRadarChart from "./radarChart";
+import AuditReportModal from "./auditReportModal";
+import AbComparisonModal from "./abComparisonModal";
 
 interface DashboardProps {
   onBackToLanding?: () => void;
@@ -84,6 +91,13 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
   const [appliedBulletIdx, setAppliedBulletIdx] = useState<number | null>(null);
   const [isGeneratingCritique, setIsGeneratingCritique] = useState(false);
   const [executiveCritique, setExecutiveCritique] = useState<ExecutiveCritiqueResponse | null>(null);
+
+  // ATS PDF Report & A/B Benchmark State
+  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+  const [isAbComparisonOpen, setIsAbComparisonOpen] = useState(false);
+  const [baselineAnalysis, setBaselineAnalysis] = useState<AnalysisResponse | null>(null);
+  const [optimizedAnalysis, setOptimizedAnalysis] = useState<AnalysisResponse | null>(null);
+  const [isBenchmarking, setIsBenchmarking] = useState(false);
 
   // Neon DB state
   const [backendOnline, setBackendOnline] = useState<boolean | null>(null);
@@ -206,6 +220,9 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
     try {
       const result = await ApiService.matchResumeAndJob(resumeText, jobDescription);
       setAnalysisResult(result);
+      if (!baselineAnalysis) {
+        setBaselineAnalysis(result);
+      }
       // Reload recent audits to reflect the new Neon DB record
       loadRecentAudits();
       setTimeout(() => {
@@ -215,6 +232,29 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
       alert(`Analysis failed: ${err?.message || "An unexpected error occurred"}`);
     } finally {
       setIsAnalyzing(false);
+    }
+  };
+
+  const handleRunBenchmark = async () => {
+    if (!resumeText.trim() || !jobDescription.trim()) {
+      alert("Please ensure both working resume draft and target job description are provided.");
+      return;
+    }
+
+    setIsBenchmarking(true);
+    try {
+      const result = await ApiService.matchResumeAndJob(resumeText, jobDescription);
+      setOptimizedAnalysis(result);
+      setAnalysisResult(result);
+      if (!baselineAnalysis) {
+        setBaselineAnalysis(result);
+      }
+      setIsAbComparisonOpen(true);
+      loadRecentAudits();
+    } catch (err: any) {
+      alert(`Benchmarking failed: ${err?.message || "Could not re-score draft"}`);
+    } finally {
+      setIsBenchmarking(false);
     }
   };
 
@@ -881,9 +921,25 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                   {/* Score Card */}
                   <div className="p-6 sm:p-8 rounded-2xl border border-zinc-800 bg-zinc-950 flex flex-col md:flex-row items-center justify-between gap-6 shadow-md">
                     <div>
-                      <span className="font-mono text-xs uppercase tracking-widest text-zinc-400 block mb-1">
-                        Compatibility Score
-                      </span>
+                      <div className="flex flex-wrap items-center gap-2 mb-1">
+                        <span className="font-mono text-xs uppercase tracking-widest text-zinc-400 block">
+                          Compatibility Score
+                        </span>
+                        {baselineAnalysis && optimizedAnalysis && (
+                          <button
+                            type="button"
+                            onClick={() => setIsAbComparisonOpen(true)}
+                            className="text-[10px] font-mono px-2.5 py-0.5 rounded-full border border-zinc-700 bg-black text-white hover:border-white transition-colors flex items-center gap-1 cursor-pointer font-bold shadow-sm"
+                            title="Inspect differential A/B benchmark gain"
+                          >
+                            <TrendingUp className="w-3 h-3 text-white" />
+                            A/B Delta: {optimizedAnalysis.overall_score - baselineAnalysis.overall_score > 0 
+                              ? `+${optimizedAnalysis.overall_score - baselineAnalysis.overall_score}%` 
+                              : `${optimizedAnalysis.overall_score - baselineAnalysis.overall_score}%`}
+                          </button>
+                        )}
+                      </div>
+
                       <div className="flex items-baseline gap-3">
                         <span className="text-6xl sm:text-7xl font-bold font-mono tracking-tight text-white">
                           {analysisResult.overall_score}%
@@ -897,135 +953,167 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                       </p>
                     </div>
 
-                    <div className="p-4 rounded-xl border border-zinc-800 bg-black text-xs font-mono text-zinc-300 min-w-[260px] space-y-2">
-                      <div className="flex justify-between items-center border-b border-zinc-800 pb-1.5">
-                        <span className="text-zinc-400">Record ID:</span>
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-white font-semibold truncate max-w-[120px]">{analysisResult.analysisId}</span>
-                          <button
-                            onClick={() => handleCopyId(analysisResult.analysisId)}
-                            className="text-zinc-500 hover:text-white p-0.5"
-                            title="Copy ID"
-                          >
-                            {copiedId === analysisResult.analysisId ? <Check className="w-3 h-3 text-white" /> : <Copy className="w-3 h-3" />}
-                          </button>
+                    <div className="flex flex-col gap-2.5 min-w-[260px] w-full md:w-auto">
+                      {/* One-Click ATS PDF Report Button */}
+                      <button
+                        type="button"
+                        onClick={() => setIsReportModalOpen(true)}
+                        className="w-full px-4 py-2.5 rounded-xl bg-white text-black text-xs font-mono font-bold hover:bg-zinc-200 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md"
+                        title="Open print-ready ATS Executive Audit Report for 1-click vector PDF saving"
+                      >
+                        <Printer className="w-3.5 h-3.5" />
+                        <span>Print / Export PDF Report</span>
+                      </button>
+
+                      <div className="p-3.5 rounded-xl border border-zinc-800 bg-black text-xs font-mono text-zinc-300 space-y-2">
+                        <div className="flex justify-between items-center border-b border-zinc-800 pb-1.5">
+                          <span className="text-zinc-400">Record ID:</span>
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-white font-semibold truncate max-w-[120px]">{analysisResult.analysisId}</span>
+                            <button
+                              onClick={() => handleCopyId(analysisResult.analysisId)}
+                              className="text-zinc-500 hover:text-white p-0.5"
+                              title="Copy ID"
+                            >
+                              {copiedId === analysisResult.analysisId ? <Check className="w-3 h-3 text-white" /> : <Copy className="w-3 h-3" />}
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                      <div className="flex justify-between border-b border-zinc-800 pb-1.5">
-                        <span className="text-zinc-400">Database:</span>
-                        <span className="text-white font-medium flex items-center gap-1">
-                          <Database className="w-3 h-3 text-white" />
-                          Neon Cloud
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-zinc-400">Vector Model:</span>
-                        <span className="text-white font-medium">384-dim SBERT</span>
+                        <div className="flex justify-between border-b border-zinc-800 pb-1.5">
+                          <span className="text-zinc-400">Database:</span>
+                          <span className="text-white font-medium flex items-center gap-1">
+                            <Database className="w-3 h-3 text-white" />
+                            Neon Cloud
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-zinc-400">Vector Model:</span>
+                          <span className="text-white font-medium">384-dim SBERT</span>
+                        </div>
                       </div>
                     </div>
                   </div>
 
-                  {/* 5 Component Signal Cards */}
-                  <div>
-                    <h3 className="text-xs font-mono uppercase tracking-wider text-zinc-400 font-semibold mb-3 flex items-center gap-2">
-                      <Sliders className="w-3.5 h-3.5 text-white" />
-                      5-Signal Explainable Breakdown
-                    </h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+                  {/* 5 Component Signal Breakdown & Interactive Radar Mesh */}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-xs font-mono uppercase tracking-wider text-zinc-400 font-semibold flex items-center gap-2">
+                        <Sliders className="w-3.5 h-3.5 text-white" />
+                        5-Signal Explainable Breakdown & Vector Topology
+                      </h3>
+                      <span className="text-[10px] font-mono text-zinc-500 hidden sm:inline-block">
+                        Radar Topology + Component Gauges
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
                       
-                      {/* Skill Match */}
-                      <div className="p-4 rounded-xl border border-zinc-800 bg-zinc-950 flex flex-col justify-between">
-                        <div>
-                          <div className="flex justify-between items-center text-xs font-mono text-zinc-400 mb-2">
-                            <span className="flex items-center gap-1.5 text-white font-medium">
-                              <Code2 className="w-3.5 h-3.5" />
-                              Skill Match
-                            </span>
-                            <span className="border border-zinc-800 px-1.5 py-0.5 rounded bg-black text-[10px]">35%</span>
-                          </div>
-                          <div className="text-2xl font-bold text-white font-mono">
-                            {Math.round(analysisResult.component_scores.skill_match * 100)}%
-                          </div>
-                        </div>
-                        <div className="w-full h-1.5 bg-zinc-800 rounded-full mt-3 overflow-hidden">
-                          <div className="h-full bg-white rounded-full transition-all" style={{ width: `${analysisResult.component_scores.skill_match * 100}%` }} />
-                        </div>
+                      {/* Left: Interactive 5-Signal SVG Radar Chart */}
+                      <div className="lg:col-span-5 flex flex-col">
+                        <FiveSignalRadarChart 
+                          scores={analysisResult.component_scores} 
+                          overallScore={analysisResult.overall_score} 
+                        />
                       </div>
 
-                      {/* Semantic Similarity */}
-                      <div className="p-4 rounded-xl border border-zinc-800 bg-zinc-950 flex flex-col justify-between">
-                        <div>
-                          <div className="flex justify-between items-center text-xs font-mono text-zinc-400 mb-2">
-                            <span className="flex items-center gap-1.5 text-white font-medium">
-                              <Sparkles className="w-3.5 h-3.5" />
-                              Semantic Sim
-                            </span>
-                            <span className="border border-zinc-800 px-1.5 py-0.5 rounded bg-black text-[10px]">25%</span>
+                      {/* Right: 5 Component Cards */}
+                      <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        
+                        {/* Skill Match */}
+                        <div className="p-4 rounded-xl border border-zinc-800 bg-zinc-950 flex flex-col justify-between shadow-sm">
+                          <div>
+                            <div className="flex justify-between items-center text-xs font-mono text-zinc-400 mb-2">
+                              <span className="flex items-center gap-1.5 text-white font-medium">
+                                <Code2 className="w-3.5 h-3.5" />
+                                Skill Match
+                              </span>
+                              <span className="border border-zinc-800 px-1.5 py-0.5 rounded bg-black text-[10px] text-zinc-300">Weight: 35%</span>
+                            </div>
+                            <div className="text-2xl font-bold text-white font-mono">
+                              {Math.round(analysisResult.component_scores.skill_match * 100)}%
+                            </div>
                           </div>
-                          <div className="text-2xl font-bold text-white font-mono">
-                            {Math.round(analysisResult.component_scores.semantic_similarity * 100)}%
+                          <div className="w-full h-1.5 bg-zinc-800 rounded-full mt-3 overflow-hidden">
+                            <div className="h-full bg-white rounded-full transition-all" style={{ width: `${analysisResult.component_scores.skill_match * 100}%` }} />
                           </div>
                         </div>
-                        <div className="w-full h-1.5 bg-zinc-800 rounded-full mt-3 overflow-hidden">
-                          <div className="h-full bg-white rounded-full transition-all" style={{ width: `${analysisResult.component_scores.semantic_similarity * 100}%` }} />
-                        </div>
-                      </div>
 
-                      {/* Experience Match */}
-                      <div className="p-4 rounded-xl border border-zinc-800 bg-zinc-950 flex flex-col justify-between">
-                        <div>
-                          <div className="flex justify-between items-center text-xs font-mono text-zinc-400 mb-2">
-                            <span className="flex items-center gap-1.5 text-white font-medium">
-                              <Briefcase className="w-3.5 h-3.5" />
-                              Experience
-                            </span>
-                            <span className="border border-zinc-800 px-1.5 py-0.5 rounded bg-black text-[10px]">15%</span>
+                        {/* Semantic Similarity */}
+                        <div className="p-4 rounded-xl border border-zinc-800 bg-zinc-950 flex flex-col justify-between shadow-sm">
+                          <div>
+                            <div className="flex justify-between items-center text-xs font-mono text-zinc-400 mb-2">
+                              <span className="flex items-center gap-1.5 text-white font-medium">
+                                <Sparkles className="w-3.5 h-3.5" />
+                                Semantic Vector
+                              </span>
+                              <span className="border border-zinc-800 px-1.5 py-0.5 rounded bg-black text-[10px] text-zinc-300">Weight: 25%</span>
+                            </div>
+                            <div className="text-2xl font-bold text-white font-mono">
+                              {Math.round(analysisResult.component_scores.semantic_similarity * 100)}%
+                            </div>
                           </div>
-                          <div className="text-2xl font-bold text-white font-mono">
-                            {Math.round(analysisResult.component_scores.experience_match * 100)}%
+                          <div className="w-full h-1.5 bg-zinc-800 rounded-full mt-3 overflow-hidden">
+                            <div className="h-full bg-white rounded-full transition-all" style={{ width: `${analysisResult.component_scores.semantic_similarity * 100}%` }} />
                           </div>
                         </div>
-                        <div className="w-full h-1.5 bg-zinc-800 rounded-full mt-3 overflow-hidden">
-                          <div className="h-full bg-zinc-300 rounded-full transition-all" style={{ width: `${analysisResult.component_scores.experience_match * 100}%` }} />
-                        </div>
-                      </div>
 
-                      {/* Keywords */}
-                      <div className="p-4 rounded-xl border border-zinc-800 bg-zinc-950 flex flex-col justify-between">
-                        <div>
-                          <div className="flex justify-between items-center text-xs font-mono text-zinc-400 mb-2">
-                            <span className="flex items-center gap-1.5 text-white font-medium">
-                              <Search className="w-3.5 h-3.5" />
-                              Keywords
-                            </span>
-                            <span className="border border-zinc-800 px-1.5 py-0.5 rounded bg-black text-[10px]">15%</span>
+                        {/* Experience Match */}
+                        <div className="p-4 rounded-xl border border-zinc-800 bg-zinc-950 flex flex-col justify-between shadow-sm">
+                          <div>
+                            <div className="flex justify-between items-center text-xs font-mono text-zinc-400 mb-2">
+                              <span className="flex items-center gap-1.5 text-white font-medium">
+                                <Briefcase className="w-3.5 h-3.5" />
+                                Experience
+                              </span>
+                              <span className="border border-zinc-800 px-1.5 py-0.5 rounded bg-black text-[10px] text-zinc-300">Weight: 15%</span>
+                            </div>
+                            <div className="text-2xl font-bold text-white font-mono">
+                              {Math.round(analysisResult.component_scores.experience_match * 100)}%
+                            </div>
                           </div>
-                          <div className="text-2xl font-bold text-white font-mono">
-                            {Math.round(analysisResult.component_scores.keyword_coverage * 100)}%
+                          <div className="w-full h-1.5 bg-zinc-800 rounded-full mt-3 overflow-hidden">
+                            <div className="h-full bg-zinc-300 rounded-full transition-all" style={{ width: `${analysisResult.component_scores.experience_match * 100}%` }} />
                           </div>
                         </div>
-                        <div className="w-full h-1.5 bg-zinc-800 rounded-full mt-3 overflow-hidden">
-                          <div className="h-full bg-zinc-300 rounded-full transition-all" style={{ width: `${analysisResult.component_scores.keyword_coverage * 100}%` }} />
-                        </div>
-                      </div>
 
-                      {/* Education */}
-                      <div className="p-4 rounded-xl border border-zinc-800 bg-zinc-950 flex flex-col justify-between">
-                        <div>
-                          <div className="flex justify-between items-center text-xs font-mono text-zinc-400 mb-2">
-                            <span className="flex items-center gap-1.5 text-white font-medium">
-                              <GraduationCap className="w-3.5 h-3.5" />
-                              Education
-                            </span>
-                            <span className="border border-zinc-800 px-1.5 py-0.5 rounded bg-black text-[10px]">10%</span>
+                        {/* Keywords */}
+                        <div className="p-4 rounded-xl border border-zinc-800 bg-zinc-950 flex flex-col justify-between shadow-sm">
+                          <div>
+                            <div className="flex justify-between items-center text-xs font-mono text-zinc-400 mb-2">
+                              <span className="flex items-center gap-1.5 text-white font-medium">
+                                <Search className="w-3.5 h-3.5" />
+                                Keywords
+                              </span>
+                              <span className="border border-zinc-800 px-1.5 py-0.5 rounded bg-black text-[10px] text-zinc-300">Weight: 15%</span>
+                            </div>
+                            <div className="text-2xl font-bold text-white font-mono">
+                              {Math.round(analysisResult.component_scores.keyword_coverage * 100)}%
+                            </div>
                           </div>
-                          <div className="text-2xl font-bold text-white font-mono">
-                            {Math.round(analysisResult.component_scores.education_match * 100)}%
+                          <div className="w-full h-1.5 bg-zinc-800 rounded-full mt-3 overflow-hidden">
+                            <div className="h-full bg-zinc-300 rounded-full transition-all" style={{ width: `${analysisResult.component_scores.keyword_coverage * 100}%` }} />
                           </div>
                         </div>
-                        <div className="w-full h-1.5 bg-zinc-800 rounded-full mt-3 overflow-hidden">
-                          <div className="h-full bg-zinc-300 rounded-full transition-all" style={{ width: `${analysisResult.component_scores.education_match * 100}%` }} />
+
+                        {/* Education (Spans 2 columns on sm screens) */}
+                        <div className="p-4 rounded-xl border border-zinc-800 bg-zinc-950 flex flex-col justify-between shadow-sm sm:col-span-2">
+                          <div>
+                            <div className="flex justify-between items-center text-xs font-mono text-zinc-400 mb-2">
+                              <span className="flex items-center gap-1.5 text-white font-medium">
+                                <GraduationCap className="w-3.5 h-3.5" />
+                                Education Credentials
+                              </span>
+                              <span className="border border-zinc-800 px-1.5 py-0.5 rounded bg-black text-[10px] text-zinc-300">Weight: 10%</span>
+                            </div>
+                            <div className="text-2xl font-bold text-white font-mono">
+                              {Math.round(analysisResult.component_scores.education_match * 100)}%
+                            </div>
+                          </div>
+                          <div className="w-full h-1.5 bg-zinc-800 rounded-full mt-3 overflow-hidden">
+                            <div className="h-full bg-zinc-300 rounded-full transition-all" style={{ width: `${analysisResult.component_scores.education_match * 100}%` }} />
+                          </div>
                         </div>
+
                       </div>
 
                     </div>
@@ -1639,10 +1727,31 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                     <FileText className="w-4 h-4 text-white" />
                     Live Working Draft
                   </span>
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs font-mono text-zinc-400">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="text-xs font-mono text-zinc-400 hidden sm:inline-block">
                       {resumeText.split(/\s+/).filter(Boolean).length} Words · {resumeText.length} Chars
                     </span>
+
+                    <button
+                      type="button"
+                      onClick={handleRunBenchmark}
+                      disabled={isBenchmarking || !resumeText.trim() || !jobDescription.trim()}
+                      className="px-3.5 py-1.5 rounded-lg border border-zinc-700 bg-zinc-900 text-white text-xs font-mono font-semibold hover:bg-zinc-800 hover:border-zinc-500 transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-50"
+                      title="Re-analyze this draft against the target JD and compare differential ATS gain against your initial baseline"
+                    >
+                      {isBenchmarking ? (
+                        <>
+                          <RefreshCw className="w-3.5 h-3.5 animate-spin text-white" />
+                          Benchmarking...
+                        </>
+                      ) : (
+                        <>
+                          <TrendingUp className="w-3.5 h-3.5 text-white" />
+                          A/B Benchmark Draft
+                        </>
+                      )}
+                    </button>
+
                     <button
                       onClick={() => {
                         setActiveTab("analyzer");
@@ -2075,6 +2184,36 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
             </form>
           </div>
         </div>
+      )}
+
+      {/* ATS PDF Audit Report Modal */}
+      {analysisResult && (
+        <AuditReportModal
+          isOpen={isReportModalOpen}
+          onClose={() => setIsReportModalOpen(false)}
+          analysis={analysisResult}
+          critique={executiveCritique}
+          targetRole={
+            jobList.find((j) => j.id === selectedJobId)?.title || 
+            SAMPLE_JOBS.find((s) => `sample_${s.id}` === selectedJobId)?.title || 
+            "Target Role Benchmark"
+          }
+          candidateName={parsedData?.personal_info?.name || "Evaluated Candidate Profile"}
+        />
+      )}
+
+      {/* A/B Performance Benchmark Comparison Modal */}
+      {baselineAnalysis && (optimizedAnalysis || analysisResult) && (
+        <AbComparisonModal
+          isOpen={isAbComparisonOpen}
+          onClose={() => setIsAbComparisonOpen(false)}
+          baseline={baselineAnalysis}
+          optimized={optimizedAnalysis || analysisResult!}
+          onApplyOptimizedToDraft={() => {
+            setActiveTab("analyzer");
+            setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth" }), 100);
+          }}
+        />
       )}
 
     </div>
