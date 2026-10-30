@@ -212,6 +212,20 @@ export class ApiService {
   }
 
   /**
+   * Delete an analysis record from Neon DB
+   */
+  static async deleteAnalysis(id: string): Promise<boolean> {
+    try {
+      const res = await fetch(`${API_BASE_URL}/analyses/${id}`, {
+        method: 'DELETE',
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
    * Fetch all job descriptions persisted in Neon DB
    */
   static async getJobDescriptions(): Promise<JobDescriptionItem[]> {

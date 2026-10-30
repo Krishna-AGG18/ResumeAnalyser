@@ -132,3 +132,33 @@ export async function batchMatchResumeAndJobs(req: Request, res: Response) {
   }
 }
 
+export async function deleteAnalysis(req: Request, res: Response) {
+  try {
+    const { id } = req.params;
+    if (!id) {
+      return res.status(400).json({
+        data: null,
+        error: { code: 'VALIDATION_ERROR', message: 'Analysis ID parameter is required.' },
+      });
+    }
+
+    await sql`
+      DELETE FROM analyses 
+      WHERE id = ${id};
+    `;
+
+    return res.json({
+      data: { success: true, id },
+      error: null,
+      meta: { timestamp: new Date().toISOString() },
+    });
+  } catch (error: any) {
+    console.error('Error deleting analysis from Neon DB:', error);
+    return res.status(500).json({
+      data: null,
+      error: { code: 'DATABASE_ERROR', message: error.message || 'Failed to delete analysis record' },
+    });
+  }
+}
+
+

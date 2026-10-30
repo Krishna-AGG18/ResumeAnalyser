@@ -113,6 +113,9 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
   const [backendOnline, setBackendOnline] = useState<boolean | null>(null);
   const [recentAudits, setRecentAudits] = useState<AnalysisResponse[]>([]);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+  const [auditSearchQuery, setAuditSearchQuery] = useState("");
+  const [auditFilterTier, setAuditFilterTier] = useState<"all" | "top" | "moderate" | "low">("all");
+  const [deletingAuditId, setDeletingAuditId] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -152,6 +155,73 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
       // Graceful fallback
     } finally {
       setIsLoadingHistory(false);
+    }
+  };
+
+  const handleExportAuditsCsv = () => {
+    if (recentAudits.length === 0) {
+      alert("No audit records available in database to export.");
+      return;
+    }
+
+    const headers = [
+      "Analysis ID",
+      "Overall Score (%)",
+      "Tier",
+      "Created Date",
+      "Skill Match (%)",
+      "Semantic Sim (%)",
+      "Experience (%)",
+      "Keywords (%)",
+      "Education (%)",
+      "Matched Skills",
+      "Missing Skills"
+    ];
+
+    const rows = recentAudits.map((a) => [
+      `"${a.analysisId}"`,
+      a.overall_score,
+      `"${getScoreTier(a.overall_score).label}"`,
+      `"${a.created_at ? new Date(a.created_at).toLocaleString() : ''}"`,
+      Math.round((a.component_scores?.skill_match || 0) * 100),
+      Math.round((a.component_scores?.semantic_similarity || 0) * 100),
+      Math.round((a.component_scores?.experience_match || 0) * 100),
+      Math.round((a.component_scores?.keyword_coverage || 0) * 100),
+      Math.round((a.component_scores?.education_match || 0) * 100),
+      `"${(a.matched_skills || []).join(', ')}"`,
+      `"${(a.missing_skills || []).join(', ')}"`
+    ]);
+
+    const csvContent = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `neon_db_ats_audits_${Date.now()}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleDeleteAudit = async (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    if (!confirm(`Are you sure you want to delete audit record ${id} from Neon DB?`)) {
+      return;
+    }
+    setDeletingAuditId(id);
+    try {
+      const success = await ApiService.deleteAnalysis(id);
+      if (success) {
+        setRecentAudits((prev) => prev.filter((a) => a.analysisId !== id));
+        if (analysisResult?.analysisId === id) {
+          setAnalysisResult(null);
+        }
+      }
+    } catch (err: any) {
+      alert(`Could not delete audit: ${err?.message || "Unknown error"}`);
+    } finally {
+      setDeletingAuditId(null);
     }
   };
 
@@ -1462,91 +1532,250 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
           )}
 
           {/* TAB 2: NEON DB AUDIT HISTORY */}
-          {activeTab === "history" && (
-            <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-zinc-800/80">
-                <div>
-                  <div className="flex items-center gap-2 mb-1.5">
-                    <span className="text-xs font-mono uppercase tracking-widest text-zinc-400 font-semibold">
-                      Cloud Persistence
-                    </span>
-                    <span className="w-1 h-1 rounded-full bg-zinc-600" />
-                    <span className="text-xs font-mono text-zinc-300">Neon PostgreSQL</span>
+          {activeTab === "history" && (() => {
+            const topCount = recentAudits.filter((a) => a.overall_score >= 80).length;
+            const moderateCount = recentAudits.filter((a) => a.overall_score >= 60 && a.overall_score < 80).length;
+            const lowCount = recentAudits.filter((a) => a.overall_score < 60).length;
+
+            const filteredAudits = recentAudits.filter((audit) => {
+              // Tier filter
+              if (auditFilterTier === "top" && audit.overall_score < 80) return false;
+              if (auditFilterTier === "moderate" && (audit.overall_score < 60 || audit.overall_score >= 80)) return false;
+              if (auditFilterTier === "low" && audit.overall_score >= 60) return false;
+
+              // Search query filter
+              if (auditSearchQuery.trim()) {
+                const q = auditSearchQuery.toLowerCase();
+                const idMatch = audit.analysisId?.toLowerCase().includes(q);
+                const matchedSkills = (audit.matched_skills || []).some((s) => s.toLowerCase().includes(q));
+                const missingSkills = (audit.missing_skills || []).some((s) => s.toLowerCase().includes(q));
+                const dateMatch = audit.created_at && new Date(audit.created_at).toLocaleString().toLowerCase().includes(q);
+                return idMatch || matchedSkills || missingSkills || dateMatch;
+              }
+              return true;
+            });
+
+            return (
+              <div className="space-y-6">
+                {/* Header */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-zinc-800/80">
+                  <div>
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <span className="text-xs font-mono uppercase tracking-widest text-zinc-400 font-semibold">
+                        Cloud Persistence
+                      </span>
+                      <span className="w-1 h-1 rounded-full bg-zinc-600" />
+                      <span className="text-xs font-mono text-zinc-300">Neon PostgreSQL</span>
+                    </div>
+                    <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white flex items-center gap-2.5">
+                      <Database className="w-7 h-7 text-white" />
+                      Neon DB Audit Logs ({recentAudits.length})
+                    </h2>
+                    <p className="mt-1 text-sm text-zinc-300 font-normal">
+                      Complete historical candidate match logs persisted directly in cloud PostgreSQL database.
+                    </p>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white flex items-center gap-2.5">
-                    <Database className="w-7 h-7 text-white" />
-                    Neon DB Audit Logs ({recentAudits.length})
-                  </h2>
-                  <p className="mt-1 text-sm text-zinc-300 font-normal">
-                    Complete historical candidate match logs persisted directly in cloud PostgreSQL database.
-                  </p>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={handleExportAuditsCsv}
+                      disabled={recentAudits.length === 0}
+                      className="px-3.5 py-2 rounded-xl border border-zinc-700 bg-zinc-900 text-xs font-mono uppercase tracking-wider text-white hover:bg-white hover:text-black hover:border-white transition-all flex items-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-50"
+                      title="Export all database records to a structured CSV spreadsheet"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Export CSV</span>
+                    </button>
+
+                    <button
+                      onClick={loadRecentAudits}
+                      disabled={isLoadingHistory}
+                      className="px-3.5 py-2 rounded-xl border border-zinc-700 bg-zinc-900 text-xs font-mono uppercase tracking-wider text-white hover:bg-zinc-800 hover:border-zinc-500 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
+                      title="Reload audits from Neon DB"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${isLoadingHistory ? "animate-spin" : ""}`} />
+                      <span>Refresh</span>
+                    </button>
+                  </div>
                 </div>
 
-                <button
-                  onClick={loadRecentAudits}
-                  disabled={isLoadingHistory}
-                  className="px-4 py-2.5 rounded-xl border border-zinc-700 bg-zinc-900 text-xs font-mono uppercase tracking-wider text-white hover:bg-zinc-800 hover:border-zinc-500 transition-all flex items-center gap-2 cursor-pointer shrink-0 shadow-sm"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${isLoadingHistory ? "animate-spin" : ""}`} />
-                  Refresh Neon DB
-                </button>
-              </div>
+                {/* Search & Tier Filter Bar */}
+                <div className="p-4 rounded-2xl border border-zinc-800 bg-zinc-950 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 shadow-sm">
+                  {/* Search Input */}
+                  <div className="relative flex-1">
+                    <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={auditSearchQuery}
+                      onChange={(e) => setAuditSearchQuery(e.target.value)}
+                      placeholder="Search audits by ID, skills (e.g. React, Docker), or date..."
+                      className="w-full bg-black border border-zinc-800 rounded-xl pl-10 pr-9 py-2 text-xs font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-white focus:ring-1 focus:ring-white"
+                    />
+                    {auditSearchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setAuditSearchQuery("")}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
 
-              {recentAudits.length > 0 ? (
-                <div className="border border-zinc-800 rounded-2xl bg-zinc-950 overflow-hidden divide-y divide-zinc-800/80 shadow-sm">
-                  {recentAudits.map((audit) => (
-                    <div key={audit.analysisId} className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-zinc-900/40 transition-colors">
-                      <div className="space-y-1.5">
-                        <div className="flex items-center gap-3">
-                          <span className="text-2xl font-bold font-mono text-white">
-                            {audit.overall_score}%
-                          </span>
-                          <span className="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-white text-black uppercase">
-                            {getScoreTier(audit.overall_score).label}
-                          </span>
-                        </div>
-                        
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-zinc-400">
-                          <span className="flex items-center gap-1 text-zinc-300">
-                            <Clock className="w-3.5 h-3.5 text-zinc-500" />
-                            {audit.created_at ? new Date(audit.created_at).toLocaleString() : "Just now"}
-                          </span>
-                          <span>·</span>
-                          <span>ID: <span className="text-zinc-300">{audit.analysisId}</span></span>
+                  {/* Filter Pills */}
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs font-mono">
+                    <button
+                      type="button"
+                      onClick={() => setAuditFilterTier("all")}
+                      className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                        auditFilterTier === "all"
+                          ? "bg-white text-black font-bold shadow-sm"
+                          : "bg-black border border-zinc-800 text-zinc-400 hover:text-white"
+                      }`}
+                    >
+                      All ({recentAudits.length})
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setAuditFilterTier("top")}
+                      className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                        auditFilterTier === "top"
+                          ? "bg-white text-black font-bold shadow-sm"
+                          : "bg-black border border-zinc-800 text-zinc-400 hover:text-white"
+                      }`}
+                    >
+                      Top Fit ≥80% ({topCount})
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setAuditFilterTier("moderate")}
+                      className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                        auditFilterTier === "moderate"
+                          ? "bg-white text-black font-bold shadow-sm"
+                          : "bg-black border border-zinc-800 text-zinc-400 hover:text-white"
+                      }`}
+                    >
+                      60-79% ({moderateCount})
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setAuditFilterTier("low")}
+                      className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                        auditFilterTier === "low"
+                          ? "bg-white text-black font-bold shadow-sm"
+                          : "bg-black border border-zinc-800 text-zinc-400 hover:text-white"
+                      }`}
+                    >
+                      &lt;60% ({lowCount})
+                    </button>
+                  </div>
+                </div>
+
+                {/* Audit Cards List */}
+                {filteredAudits.length > 0 ? (
+                  <div className="border border-zinc-800 rounded-2xl bg-zinc-950 overflow-hidden divide-y divide-zinc-800/80 shadow-sm">
+                    {filteredAudits.map((audit) => (
+                      <div
+                        key={audit.analysisId}
+                        className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-zinc-900/40 transition-colors"
+                      >
+                        <div className="space-y-1.5 flex-1 min-w-0">
+                          <div className="flex items-center gap-3">
+                            <span className="text-2xl font-bold font-mono text-white">
+                              {audit.overall_score}%
+                            </span>
+                            <span className="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-white text-black uppercase">
+                              {getScoreTier(audit.overall_score).label}
+                            </span>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-zinc-400">
+                            <span className="flex items-center gap-1 text-zinc-300">
+                              <Clock className="w-3.5 h-3.5 text-zinc-500" />
+                              {audit.created_at ? new Date(audit.created_at).toLocaleString() : "Just now"}
+                            </span>
+                            <span>·</span>
+                            <span>
+                              ID: <span className="text-zinc-300">{audit.analysisId}</span>
+                            </span>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-3 text-xs font-mono pt-1">
+                            <span className="text-zinc-300 flex items-center gap-1 font-medium">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-white" />
+                              {audit.matched_skills?.length || 0} Matched
+                            </span>
+                            <span className="text-zinc-500">|</span>
+                            <span className="text-zinc-300 flex items-center gap-1 font-medium">
+                              <AlertTriangle className="w-3.5 h-3.5 text-zinc-400" />
+                              {audit.missing_skills?.length || 0} Missing
+                            </span>
+                            {audit.matched_skills && audit.matched_skills.length > 0 && (
+                              <span className="text-[11px] text-zinc-500 truncate max-w-sm hidden md:inline">
+                                ({audit.matched_skills.slice(0, 4).join(", ")})
+                              </span>
+                            )}
+                          </div>
                         </div>
 
-                        <div className="flex items-center gap-3 text-xs font-mono">
-                          <span className="text-zinc-300 flex items-center gap-1 font-medium">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-white" />
-                            {audit.matched_skills?.length || 0} Matched
-                          </span>
-                          <span className="text-zinc-400">|</span>
-                          <span className="text-zinc-300 flex items-center gap-1 font-medium">
-                            <AlertTriangle className="w-3.5 h-3.5 text-zinc-400" />
-                            {audit.missing_skills?.length || 0} Missing
-                          </span>
+                        <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
+                          <button
+                            onClick={() => {
+                              setAnalysisResult(audit);
+                              setActiveTab("analyzer");
+                            }}
+                            className="px-4 py-2 rounded-xl bg-white text-black text-xs font-mono font-bold hover:bg-zinc-200 transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
+                            title="Inspect full 5-signal breakdown and recommendations"
+                          >
+                            <span>Inspect</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={(e) => handleDeleteAudit(e, audit.analysisId)}
+                            disabled={deletingAuditId === audit.analysisId}
+                            className="p-2 rounded-xl border border-zinc-800 bg-black text-zinc-400 hover:text-red-400 hover:border-red-900/50 transition-colors cursor-pointer"
+                            title="Delete this audit record permanently from Neon DB"
+                          >
+                            {deletingAuditId === audit.analysisId ? (
+                              <RefreshCw className="w-3.5 h-3.5 animate-spin text-red-400" />
+                            ) : (
+                              <Trash2 className="w-3.5 h-3.5" />
+                            )}
+                          </button>
                         </div>
                       </div>
-
-                      <button
-                        onClick={() => {
-                          setAnalysisResult(audit);
-                          setActiveTab("analyzer");
-                        }}
-                        className="px-5 py-2.5 rounded-xl bg-white text-black text-xs font-mono font-bold hover:bg-zinc-200 transition-colors flex items-center gap-2 self-start sm:self-center cursor-pointer shadow-sm shrink-0"
-                      >
-                        Inspect Report <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="p-12 text-center border border-zinc-800 rounded-2xl bg-zinc-950 text-zinc-400 font-mono text-xs space-y-3">
+                    <div>
+                      {auditSearchQuery || auditFilterTier !== "all"
+                        ? `No audit logs matched your query "${auditSearchQuery}" or tier filter.`
+                        : "No audits found in database. Run a match in the Live Analyzer tab."}
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="p-12 text-center border border-zinc-800 rounded-2xl bg-zinc-950 text-zinc-400 font-mono text-xs">
-                  {isLoadingHistory ? "Querying Neon DB records..." : "No recent audits found in database. Run a match in the Live Analyzer tab."}
-                </div>
-              )}
-            </div>
-          )}
+                    {(auditSearchQuery || auditFilterTier !== "all") && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAuditSearchQuery("");
+                          setAuditFilterTier("all");
+                        }}
+                        className="px-4 py-1.5 rounded-lg border border-zinc-800 bg-black text-white hover:border-white transition-colors cursor-pointer"
+                      >
+                        Reset Search & Filters
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           {/* TAB 3: RESUME OPTIMIZER & BUILDER */}
           {activeTab === "builder" && (
