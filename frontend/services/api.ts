@@ -1,5 +1,47 @@
 const API_BASE_URL = (import.meta as any).env?.VITE_API_URL || 'http://localhost:5000/api';
 
+export interface UserProfile {
+  id: string;
+  email: string;
+  name: string;
+  role: 'candidate' | 'recruiter';
+  created_at?: string;
+}
+
+export interface AuthResponse {
+  user: UserProfile;
+  token: string;
+}
+
+let currentAuthToken: string | null = typeof window !== 'undefined' ? localStorage.getItem('neon_auth_token') : null;
+
+export function setAuthToken(token: string | null) {
+  currentAuthToken = token;
+  if (typeof window !== 'undefined') {
+    if (token) {
+      localStorage.setItem('neon_auth_token', token);
+    } else {
+      localStorage.removeItem('neon_auth_token');
+    }
+  }
+}
+
+export function getAuthToken(): string | null {
+  if (!currentAuthToken && typeof window !== 'undefined') {
+    currentAuthToken = localStorage.getItem('neon_auth_token');
+  }
+  return currentAuthToken;
+}
+
+export function getAuthHeaders(extraHeaders: Record<string, string> = {}): Record<string, string> {
+  const token = getAuthToken();
+  const headers: Record<string, string> = { ...extraHeaders };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  return headers;
+}
+
 export interface SkillEvidence {
   canonical_name: string;
   category: string;
@@ -179,6 +221,67 @@ export const SAMPLE_JOBS = [
 
 export class ApiService {
   /**
+   * Register a new user account with Neon Auth
+   */
+  static async register(name: string, email: string, password: string, role = 'candidate'): Promise<AuthResponse> {
+    const res = await fetch(`${API_BASE_URL}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password, role }),
+    });
+    const json = await res.json();
+    if (!res.ok || json.error) {
+      throw new Error(json.error?.message || 'Failed to create account.');
+    }
+    setAuthToken(json.data.token);
+    return json.data;
+  }
+
+  /**
+   * Authenticate user with email and password
+   */
+  static async login(email: string, password: string): Promise<AuthResponse> {
+    const res = await fetch(`${API_BASE_URL}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    const json = await res.json();
+    if (!res.ok || json.error) {
+      throw new Error(json.error?.message || 'Invalid email or password.');
+    }
+    setAuthToken(json.data.token);
+    return json.data;
+  }
+
+  /**
+   * Fetch current authenticated session user profile
+   */
+  static async getMe(): Promise<UserProfile | null> {
+    const token = getAuthToken();
+    if (!token) return null;
+    try {
+      const res = await fetch(`${API_BASE_URL}/auth/me`, {
+        headers: getAuthHeaders(),
+      });
+      const json = await res.json();
+      if (res.ok && json.data?.user) {
+        return json.data.user;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Sign out current user and clear token
+   */
+  static logout(): void {
+    setAuthToken(null);
+  }
+
+  /**
    * Check if backend API server is reachable
    */
   static async checkHealth(): Promise<boolean> {
@@ -200,7 +303,10 @@ export class ApiService {
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 2500);
-      const res = await fetch(`${API_BASE_URL}/analyses`, { signal: controller.signal });
+      const res = await fetch(`${API_BASE_URL}/analyses`, { 
+        headers: getAuthHeaders(),
+        signal: controller.signal 
+      });
       clearTimeout(timeoutId);
       const json = await res.json();
       if (res.ok && json.data && Array.isArray(json.data)) {
@@ -228,6 +334,7 @@ export class ApiService {
     try {
       const res = await fetch(`${API_BASE_URL}/analyses/${id}`, {
         method: 'DELETE',
+        headers: getAuthHeaders(),
       });
       return res.ok;
     } catch {
@@ -242,7 +349,10 @@ export class ApiService {
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 2500);
-      const res = await fetch(`${API_BASE_URL}/jobs`, { signal: controller.signal });
+      const res = await fetch(`${API_BASE_URL}/jobs`, { 
+        headers: getAuthHeaders(),
+        signal: controller.signal 
+      });
       clearTimeout(timeoutId);
       const json = await res.json();
       if (res.ok && json.data && Array.isArray(json.data)) {
@@ -267,7 +377,7 @@ export class ApiService {
   static async createJobDescription(job: { title: string; role?: string; raw_text: string; required_skills?: string[] }): Promise<JobDescriptionItem> {
     const res = await fetch(`${API_BASE_URL}/jobs`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(job),
     });
     const json = await res.json();
@@ -284,6 +394,7 @@ export class ApiService {
     try {
       const res = await fetch(`${API_BASE_URL}/jobs/${id}`, {
         method: 'DELETE',
+        headers: getAuthHeaders(),
       });
       return res.ok;
     } catch {
@@ -292,12 +403,13 @@ export class ApiService {
   }
 
   /**
-   * Restore the 4 default benchmark job descriptions in Neon DB
+   * Restore the default benchmark job descriptions in Neon DB
    */
   static async restoreDefaultJobs(): Promise<JobDescriptionItem[]> {
     try {
       const res = await fetch(`${API_BASE_URL}/jobs/restore-defaults`, {
         method: 'POST',
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
       });
       const json = await res.json();
       if (res.ok && json.data) {
@@ -319,7 +431,7 @@ export class ApiService {
   ): Promise<BulletOptimizationResponse> {
     const res = await fetch(`${API_BASE_URL}/ai/optimize-bullet`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ bullet, targetRole, missingSkills }),
     });
     const json = await res.json();
@@ -341,7 +453,7 @@ export class ApiService {
   ): Promise<ExecutiveCritiqueResponse> {
     const res = await fetch(`${API_BASE_URL}/ai/critique`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         resumeText,
         jobDescription,
@@ -367,6 +479,7 @@ export class ApiService {
     try {
       const response = await fetch(`${API_BASE_URL}/resumes/upload`, {
         method: 'POST',
+        headers: getAuthHeaders(),
         body: formData,
       });
 
@@ -402,9 +515,9 @@ export class ApiService {
 
       const response = await fetch(`${API_BASE_URL}/analyze/match`, {
         method: 'POST',
-        headers: {
+        headers: getAuthHeaders({
           'Content-Type': 'application/json',
-        },
+        }),
         body: JSON.stringify({
           resumeText,
           jobDescription,
@@ -434,9 +547,9 @@ export class ApiService {
     try {
       const response = await fetch(`${API_BASE_URL}/analyze/batch-match`, {
         method: 'POST',
-        headers: {
+        headers: getAuthHeaders({
           'Content-Type': 'application/json',
-        },
+        }),
         body: JSON.stringify({
           resumeText,
           jobs,

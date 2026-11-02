@@ -44,7 +44,12 @@ import {
   BarChart2,
   Award,
   Eye,
-  EyeOff
+  EyeOff,
+  LogIn,
+  LogOut,
+  ChevronDown,
+  UserCheck,
+  UserPlus
 } from "lucide-react";
 import { 
   ApiService, 
@@ -58,6 +63,7 @@ import {
   JobRankItem,
   KNOWN_SKILLS
 } from "@/services/api";
+import { useAuth } from "../../context/authContext";
 import FiveSignalRadarChart from "./radarChart";
 import AuditReportModal from "./auditReportModal";
 import AbComparisonModal from "./abComparisonModal";
@@ -166,6 +172,16 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
+  // Neon Auth Integration
+  const { 
+    user, 
+    isAuthenticated, 
+    openSignInModal, 
+    openRegisterModal, 
+    logout 
+  } = useAuth();
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+
   // Check health, load audits & jobs from Neon DB on mount
   useEffect(() => {
     let isMounted = true;
@@ -178,6 +194,12 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
       isMounted = false;
     };
   }, []);
+
+  // Re-sync audits and jobs whenever authenticated user changes
+  useEffect(() => {
+    loadRecentAudits();
+    loadJobDescriptions();
+  }, [user]);
 
   const loadJobDescriptions = async () => {
     setIsLoadingJobs(true);
@@ -540,18 +562,96 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
           </div>
         </div>
 
-        {/* Cloud Status Badges & Back Button */}
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        {/* Cloud Status Badges, Neon Auth & Back Button */}
+        <div className="flex items-center gap-2 sm:gap-2.5">
           <div className="flex items-center gap-2 text-xs font-mono">
             <span className="px-3 py-1.5 rounded-full border border-zinc-800 bg-zinc-900/90 text-zinc-200 flex items-center gap-2 shadow-inner">
               <Database className="w-3.5 h-3.5 text-white shrink-0" />
-              <span className="hidden sm:inline">Neon DB:</span>
+              <span className="hidden lg:inline">Neon DB:</span>
               <span className="inline-flex items-center gap-1 font-semibold text-white">
                 <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
                 {backendOnline === true ? "Online" : backendOnline === false ? "Local Fallback" : "Syncing"}
               </span>
             </span>
           </div>
+
+          {/* Neon Auth Profile / Sign In Pill */}
+          {isAuthenticated && user ? (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                className="px-3 py-1.5 rounded-full border border-zinc-700 bg-zinc-900/90 text-zinc-200 hover:border-zinc-400 hover:text-white transition-all text-xs font-mono flex items-center gap-2 cursor-pointer shadow-sm"
+                title={`Signed in as ${user.name} (${user.email})`}
+              >
+                <span className="w-2 h-2 rounded-full bg-white shrink-0" />
+                <span className="font-semibold text-white max-w-[120px] truncate">{user.name}</span>
+                <span className="px-1.5 py-0.2 rounded text-[10px] uppercase font-bold border border-zinc-700 bg-black text-zinc-300 hidden sm:inline">
+                  {user.role}
+                </span>
+                <ChevronDown className="w-3 h-3 text-zinc-400" />
+              </button>
+
+              {/* User Dropdown */}
+              {isUserMenuOpen && (
+                <>
+                  <div 
+                    className="fixed inset-0 z-40" 
+                    onClick={() => setIsUserMenuOpen(false)} 
+                  />
+                  <div className="absolute right-0 mt-2 w-64 bg-black border border-zinc-800 rounded-2xl shadow-2xl p-3.5 z-50 text-xs font-mono space-y-3 animate-in fade-in-50 duration-150">
+                    <div className="border-b border-zinc-800/80 pb-2.5">
+                      <div className="font-semibold text-white text-sm">{user.name}</div>
+                      <div className="text-[11px] text-zinc-400 truncate mt-0.5">{user.email}</div>
+                      <div className="mt-2 inline-flex items-center gap-1.5 text-[10px] text-zinc-300 px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-800">
+                        <ShieldCheck className="w-3 h-3 text-white" />
+                        <span className="capitalize">{user.role} Role</span>
+                        <span className="text-zinc-600">·</span>
+                        <span className="text-zinc-400">Isolated Neon DB</span>
+                      </div>
+                    </div>
+
+                    <div className="text-[10px] text-zinc-500 space-y-1">
+                      <div>User ID: <span className="text-zinc-400 font-mono">{user.id}</span></div>
+                      <div>Status: <span className="text-white font-medium">Session Authenticated</span></div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsUserMenuOpen(false);
+                        logout();
+                      }}
+                      className="w-full py-2 px-3 rounded-xl border border-zinc-800 bg-zinc-950 hover:bg-zinc-900 text-zinc-300 hover:text-white transition-colors flex items-center justify-between cursor-pointer text-xs"
+                    >
+                      <span>Sign Out</span>
+                      <LogOut className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          ) : (
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={openSignInModal}
+                className="px-3 py-1.5 rounded-full border border-zinc-700 bg-zinc-900 text-zinc-200 hover:border-zinc-400 hover:text-white transition-all text-xs font-mono font-medium flex items-center gap-1.5 cursor-pointer shadow-sm"
+              >
+                <LogIn className="w-3 h-3" />
+                <span>Sign In</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={openRegisterModal}
+                className="px-3 py-1.5 rounded-full bg-white text-black hover:bg-zinc-200 transition-all text-xs font-mono font-semibold hidden sm:inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
+              >
+                <UserPlus className="w-3 h-3 text-black" />
+                <span>Register</span>
+              </button>
+            </div>
+          )}
 
           {onBackToLanding && (
             <button
@@ -779,7 +879,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                 <div>
                   <div className="flex items-center gap-2 mb-1.5">
                     <span className="text-xs font-mono uppercase tracking-widest text-zinc-400 font-semibold">
-                      Candidate Evaluation
+                      {user ? (user.role === 'recruiter' ? `Recruiter Console · ${user.name}` : `Candidate Evaluation · ${user.name}`) : "Candidate Evaluation"}
                     </span>
                     <span className="w-1 h-1 rounded-full bg-zinc-600" />
                     <span className="text-xs font-mono text-zinc-300">5-Signal Pipeline</span>
@@ -1702,6 +1802,63 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                       <span>Refresh</span>
                     </button>
                   </div>
+                </div>
+
+                {/* Auth Session Context Card */}
+                <div className="p-4 rounded-2xl border border-zinc-800 bg-zinc-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono shadow-sm">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-white shrink-0">
+                      <ShieldCheck className="w-4 h-4 text-white" />
+                    </div>
+                    <div>
+                      {isAuthenticated && user ? (
+                        <>
+                          <div className="text-white font-semibold flex items-center gap-2">
+                            <span>Private Audits for {user.name}</span>
+                            <span className="px-1.5 py-0.2 rounded text-[10px] uppercase font-bold border border-zinc-700 bg-black text-zinc-300">
+                              {user.role}
+                            </span>
+                          </div>
+                          <div className="text-zinc-500 text-[11px] mt-0.5">
+                            Authenticated as {user.email} · Multi-tenant records securely isolated in Neon DB.
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div className="text-white font-semibold flex items-center gap-2">
+                            <span>Guest Browsing Session</span>
+                            <span className="px-1.5 py-0.2 rounded text-[10px] uppercase font-bold border border-zinc-700 bg-zinc-900 text-zinc-400">
+                              Unauthenticated
+                            </span>
+                          </div>
+                          <div className="text-zinc-400 text-[11px] mt-0.5">
+                            Evaluations in this session are temporary. Sign in with Neon Auth to isolate and save your evaluation records to your personal account.
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {!isAuthenticated && (
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={openSignInModal}
+                        className="px-3.5 py-1.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:border-white text-white transition-all text-xs cursor-pointer shadow-sm flex items-center gap-1.5"
+                      >
+                        <LogIn className="w-3.5 h-3.5" />
+                        <span>Sign In</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={openRegisterModal}
+                        className="px-3.5 py-1.5 rounded-xl bg-white text-black hover:bg-zinc-200 transition-all font-semibold text-xs cursor-pointer shadow-sm flex items-center gap-1.5"
+                      >
+                        <UserPlus className="w-3.5 h-3.5 text-black" />
+                        <span>Create Account</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {/* Search & Tier Filter Bar */}

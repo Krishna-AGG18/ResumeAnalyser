@@ -1,0 +1,110 @@
+{
+  "users": [
+    {
+      "id": "usr_demo_candidate",
+      "email": "demo@resumeanalyser.ai",
+      "password_hash": "$2b$10$6YEwHw3h3krorxYu/f0.uO6Jd5zUJrmeOEHteoLk9x7eRxSe8NEP2",
+      "name": "Alex Morgan",
+      "role": "candidate",
+      "created_at": "2026-11-02T06:20:26.656Z"
+    },
+    {
+      "id": "usr_demo_recruiter",
+      "email": "recruiter@talent.ai",
+      "password_hash": "$2b$10$NZlMTGNPHItk3utf8Quefut5I93EksAAdT8DJ6JrpYVedJebZPBo.",
+      "name": "Sarah Connor",
+      "role": "recruiter",
+      "created_at": "2026-11-02T06:20:29.498Z"
+    }
+  ],
+  "resumes": [],
+  "jobs": [
+    {
+      "id": "job_fullstack_benchmark",
+      "user_id": "system",
+      "title": "Senior Full-Stack Engineer",
+      "role": "Full-Stack Developer · Benchmark",
+      "raw_text": "We are seeking an experienced Full-Stack Developer proficient in React, TypeScript, Node.js, Express, and Neon DB/PostgreSQL. Experience building RESTful APIs, modern component architectures, and responsive microservices is required.",
+      "required_skills": [
+        "React",
+        "TypeScript",
+        "Node.js",
+        "Express.js",
+        "PostgreSQL",
+        "Neon DB",
+        "REST API"
+      ],
+      "created_at": "2026-10-28T06:20:06.579Z"
+    },
+    {
+      "id": "job_frontend_benchmark",
+      "user_id": "system",
+      "title": "Frontend UI/UX Specialist",
+      "role": "Frontend Engineer · Benchmark",
+      "raw_text": "Looking for a Frontend Specialist with deep mastery of React, Next.js, TypeScript, Tailwind CSS, and Framer Motion. Must understand component design systems, accessibility standards, and clean UI state management.",
+      "required_skills": [
+        "React",
+        "Next.js",
+        "TypeScript",
+        "Tailwind CSS",
+        "Framer Motion"
+      ],
+      "created_at": "2026-10-29T06:20:06.580Z"
+    },
+    {
+      "id": "job_backend_benchmark",
+      "user_id": "system",
+      "title": "Backend & Cloud DevOps Engineer",
+      "role": "Backend / DevOps · Benchmark",
+      "raw_text": "Hiring a Backend Engineer skilled in Python (FastAPI), Node.js, Docker, Kubernetes, AWS, and PostgreSQL. Strong expertise in microservice architectures, caching with Redis, and CI/CD automation pipelines is required.",
+      "required_skills": [
+        "Python",
+        "FastAPI",
+        "Docker",
+        "Kubernetes",
+        "AWS",
+        "PostgreSQL",
+        "Redis",
+        "CI/CD"
+      ],
+      "created_at": "2026-10-30T06:20:06.580Z"
+    }
+  ],
+  "analyses": [
+    {
+      "id": "ans_1793604236819",
+      "user_id": "usr_demo_candidate",
+      "resume_id": "manual",
+      "job_id": "manual",
+      "overall_score": 82.9,
+      "component_scores": {
+        "skill_match": 1,
+        "semantic_similarity": 0.74,
+        "experience_match": 1,
+        "keyword_coverage": 0.4,
+        "education_match": 0.85
+      },
+      "matched_skills": [
+        "CSS",
+        "Express.js",
+        "FastAPI",
+        "Git",
+        "JavaScript",
+        "MongoDB",
+        "Mongoose",
+        "Node.js",
+        "Python",
+        "REST API",
+        "React",
+        "Tailwind CSS",
+        "TypeScript"
+      ],
+      "missing_skills": [],
+      "related_skills": [],
+      "recommendations": [
+        "Align your resume bullet points with technical terminology used in the job description."
+      ],
+      "created_at": "2026-11-02T07:23:56.819Z"
+    }
+  ]
+}

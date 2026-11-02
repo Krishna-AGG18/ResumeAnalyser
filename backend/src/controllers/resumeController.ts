@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { NLPService } from '../services/nlpService.js';
-import { sql } from '../db/neon.js';
+import { DbStore } from '../db/store.js';
 
 export async function uploadAndExtractResume(req: Request, res: Response) {
   try {
@@ -12,16 +12,18 @@ export async function uploadAndExtractResume(req: Request, res: Response) {
     const extractionResult = await NLPService.extractResume(req.file.buffer, req.file.originalname);
     
     const resumeId = `res_${Date.now()}`;
+    const userId = req.user?.id || 'guest';
     
-    // Store record in Neon DB
-    try {
-      await sql`
-        INSERT INTO resumes (id, file_name, raw_text, sections, skills)
-        VALUES (${resumeId}, ${req.file.originalname}, ${extractionResult.raw_text}, ${JSON.stringify(extractionResult.sections)}, ${JSON.stringify(extractionResult.skills)});
-      `;
-    } catch (dbErr) {
-      console.warn('Neon DB insert warning (continuing with JSON response):', dbErr);
-    }
+    // Store record in Neon DB & persistent store
+    await DbStore.saveResume({
+      id: resumeId,
+      user_id: userId,
+      file_name: req.file.originalname,
+      raw_text: extractionResult.raw_text,
+      sections: extractionResult.sections,
+      skills: extractionResult.skills,
+      created_at: new Date().toISOString()
+    });
 
     return res.json({
       data: {

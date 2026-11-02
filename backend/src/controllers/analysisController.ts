@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { NLPService } from '../services/nlpService.js';
-import { sql } from '../db/neon.js';
+import { DbStore } from '../db/store.js';
 
 export async function matchResumeAndJob(req: Request, res: Response) {
   try {
@@ -17,26 +17,22 @@ export async function matchResumeAndJob(req: Request, res: Response) {
     const matchResult = await NLPService.matchResumeAndJob(resumeText, jobDescription);
 
     const analysisId = `ans_${Date.now()}`;
+    const userId = req.user?.id || 'guest';
 
-    // Store analysis result in Neon DB
-    try {
-      await sql`
-        INSERT INTO analyses (id, resume_id, job_id, overall_score, component_scores, matched_skills, missing_skills, related_skills, recommendations)
-        VALUES (
-          ${analysisId}, 
-          ${resumeId || 'manual'}, 
-          ${jobId || 'manual'}, 
-          ${matchResult.overall_score}, 
-          ${JSON.stringify(matchResult.component_scores)}, 
-          ${JSON.stringify(matchResult.matched_skills)}, 
-          ${JSON.stringify(matchResult.missing_skills)}, 
-          ${JSON.stringify(matchResult.related_skills)}, 
-          ${JSON.stringify(matchResult.recommendations)}
-        );
-      `;
-    } catch (dbErr) {
-      console.warn('Neon DB insert notice (returning live result):', dbErr);
-    }
+    // Store analysis result in Neon DB & persistent store
+    await DbStore.saveAnalysis({
+      id: analysisId,
+      user_id: userId,
+      resume_id: resumeId || 'manual',
+      job_id: jobId || 'manual',
+      overall_score: matchResult.overall_score,
+      component_scores: matchResult.component_scores,
+      matched_skills: matchResult.matched_skills,
+      missing_skills: matchResult.missing_skills,
+      related_skills: matchResult.related_skills,
+      recommendations: matchResult.recommendations,
+      created_at: new Date().toISOString()
+    });
 
     return res.json({
       data: {
@@ -58,15 +54,11 @@ export async function matchResumeAndJob(req: Request, res: Response) {
 export async function getRecentAnalyses(req: Request, res: Response) {
   try {
     const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 100);
-    const rows = await sql`
-      SELECT id, overall_score, component_scores, matched_skills, missing_skills, related_skills, recommendations, created_at 
-      FROM analyses 
-      ORDER BY created_at DESC 
-      LIMIT ${limit};
-    `;
+    const userId = req.user?.id; // Scoped to user if authenticated
+    const rows = await DbStore.getAnalyses(userId, limit);
     return res.json({ data: rows, error: null });
   } catch (error: any) {
-    console.warn('Neon DB select notice (returning empty array):', error);
+    console.warn('Analysis get notice (returning empty array):', error);
     return res.json({ data: [], error: null });
   }
 }
@@ -142,13 +134,11 @@ export async function deleteAnalysis(req: Request, res: Response) {
       });
     }
 
-    await sql`
-      DELETE FROM analyses 
-      WHERE id = ${id};
-    `;
+    const userId = req.user?.id;
+    const success = await DbStore.deleteAnalysis(id, userId);
 
     return res.json({
-      data: { success: true, id },
+      data: { success, id },
       error: null,
       meta: { timestamp: new Date().toISOString() },
     });

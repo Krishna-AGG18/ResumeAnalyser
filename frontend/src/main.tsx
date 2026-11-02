@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom/client';
 import Home from '../app/page';
 import Dashboard from '../components/dashboard/dashboard';
+import { AuthProvider } from '../context/authContext';
+import AuthModal from '../components/auth/authModal';
 import '../app/globals.css';
 
 function App() {
@@ -53,6 +55,9 @@ function App() {
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App />
+    <AuthProvider>
+      <App />
+      <AuthModal />
+    </AuthProvider>
   </React.StrictMode>
 );
