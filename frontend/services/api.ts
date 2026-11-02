@@ -99,6 +99,16 @@ export interface BatchMatchResponse {
   rankings: JobRankItem[];
 }
 
+export const KNOWN_SKILLS = [
+  'React', 'React.js', 'ReactJS', 'Node.js', 'NodeJS', 'Express.js', 'ExpressJS', 'FastAPI', 'Python', 'JavaScript', 'TypeScript',
+  'MongoDB', 'Neon DB', 'PostgreSQL', 'MySQL', 'Redis', 'GraphQL', 'Tailwind CSS',
+  'Bootstrap', 'Framer Motion', 'Git', 'GitHub', 'GitHub Actions', 'REST API', 'RESTful APIs', 'Docker', 'Kubernetes',
+  'AWS', 'GCP', 'Azure', 'CI/CD', 'Linux', 'Next.js', 'NextJS', 'Vue.js', 'VueJS', 'Angular', 'NumPy',
+  'Pandas', 'Scikit-learn', 'TensorFlow', 'PyTorch', 'SQL', 'NoSQL', 'Java', 'C++',
+  'C#', 'Go', 'Golang', 'Rust', 'HTML', 'HTML5', 'CSS', 'CSS3', 'Mongoose', 'Prisma',
+  'Postman', 'Jest', 'Vitest', 'Redux', 'Redux Toolkit', 'Microservices'
+];
+
 // Generic sample resume template (standard structure matching ATS requirements)
 export const SAMPLE_RESUME_TEXT = `ALEX MORGAN
 alex.morgan@example.com | +1 (555) 019-2834 | San Francisco, CA
@@ -469,13 +479,6 @@ export class ApiService {
   private static computeOfflineHeuristic(resumeText: string, jobDescription: string): AnalysisResponse {
     const rLower = resumeText.toLowerCase();
     const jLower = jobDescription.toLowerCase();
-
-    const KNOWN_SKILLS = [
-      'React', 'Node.js', 'Express.js', 'FastAPI', 'Python', 'JavaScript', 'TypeScript',
-      'MongoDB', 'Neon DB', 'PostgreSQL', 'MySQL', 'Tailwind CSS', 'Bootstrap',
-      'Framer Motion', 'Git', 'REST API', 'Docker', 'Kubernetes', 'AWS', 'NumPy',
-      'Pandas', 'Scikit-learn', 'SQL', 'Java', 'C', 'HTML', 'CSS', 'Mongoose'
-    ];
 
     const resumeSkills = KNOWN_SKILLS.filter(s => {
       const needle = s.toLowerCase();

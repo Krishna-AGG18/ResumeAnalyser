@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { 
   FileText, 
   Upload, 
@@ -42,7 +42,9 @@ import {
   TrendingUp,
   Download,
   BarChart2,
-  Award
+  Award,
+  Eye,
+  EyeOff
 } from "lucide-react";
 import { 
   ApiService, 
@@ -53,13 +55,15 @@ import {
   JobDescriptionItem,
   BulletOptimizationResponse,
   ExecutiveCritiqueResponse,
-  JobRankItem
+  JobRankItem,
+  KNOWN_SKILLS
 } from "@/services/api";
 import FiveSignalRadarChart from "./radarChart";
 import AuditReportModal from "./auditReportModal";
 import AbComparisonModal from "./abComparisonModal";
 import ResumeExportModal from "./resumeExportModal";
 import MultiJobRankerModal from "./multiJobRankerModal";
+import SkillHighlighterView from "./skillHighlighterView";
 
 interface DashboardProps {
   onBackToLanding?: () => void;
@@ -116,6 +120,48 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
   const [auditSearchQuery, setAuditSearchQuery] = useState("");
   const [auditFilterTier, setAuditFilterTier] = useState<"all" | "top" | "moderate" | "low">("all");
   const [deletingAuditId, setDeletingAuditId] = useState<string | null>(null);
+
+  // Visual Skill Lens State
+  const [isResumeLensActive, setIsResumeLensActive] = useState(false);
+  const [isJdLensActive, setIsJdLensActive] = useState(false);
+
+  // Compute active matched, missing, and candidate skills for Visual Skill Lens
+  const activeResumeSkills = useMemo(() => {
+    if (analysisResult?.matched_skills && analysisResult.matched_skills.length > 0) {
+      return analysisResult.matched_skills;
+    }
+    const rLower = resumeText.toLowerCase();
+    const jLower = jobDescription.toLowerCase();
+    const rSkills = KNOWN_SKILLS.filter((s) => rLower.includes(s.toLowerCase()));
+    if (!jLower.trim()) {
+      return rSkills;
+    }
+    const jSkills = KNOWN_SKILLS.filter((s) => jLower.includes(s.toLowerCase()));
+    const matched = jSkills.filter((s) => rSkills.includes(s));
+    return matched.length > 0 ? matched : rSkills;
+  }, [analysisResult, resumeText, jobDescription]);
+
+  const activeMatchedSkills = useMemo(() => {
+    if (analysisResult?.matched_skills && analysisResult.matched_skills.length > 0) {
+      return analysisResult.matched_skills;
+    }
+    const rLower = resumeText.toLowerCase();
+    const jLower = jobDescription.toLowerCase();
+    const rSkills = KNOWN_SKILLS.filter((s) => rLower.includes(s.toLowerCase()));
+    const jSkills = KNOWN_SKILLS.filter((s) => jLower.includes(s.toLowerCase()));
+    return jSkills.filter((s) => rSkills.includes(s));
+  }, [analysisResult, resumeText, jobDescription]);
+
+  const activeMissingSkills = useMemo(() => {
+    if (analysisResult?.missing_skills) {
+      return analysisResult.missing_skills;
+    }
+    const rLower = resumeText.toLowerCase();
+    const jLower = jobDescription.toLowerCase();
+    const rSkills = KNOWN_SKILLS.filter((s) => rLower.includes(s.toLowerCase()));
+    const jSkills = KNOWN_SKILLS.filter((s) => jLower.includes(s.toLowerCase()));
+    return jSkills.filter((s) => !rSkills.includes(s));
+  }, [analysisResult, resumeText, jobDescription]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -814,6 +860,22 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                       <span className="hidden sm:inline-block font-mono text-[10px] text-zinc-400 border border-zinc-800 px-2 py-0.5 rounded bg-black">
                         PDF · DOCX · TXT
                       </span>
+
+                      <button
+                        type="button"
+                        onClick={() => setIsResumeLensActive(!isResumeLensActive)}
+                        disabled={!resumeText.trim()}
+                        className={`px-2.5 py-1 text-xs font-mono rounded-lg transition-all flex items-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-40 ${
+                          isResumeLensActive
+                            ? "bg-white text-black font-bold ring-1 ring-white"
+                            : "bg-black border border-zinc-700 text-zinc-300 hover:text-white hover:border-zinc-500"
+                        }`}
+                        title="Toggle Visual Skill Lens to highlight verified skills"
+                      >
+                        {isResumeLensActive ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                        <span>{isResumeLensActive ? "Raw Text" : "Skill Lens"}</span>
+                      </button>
+
                       <button
                         onClick={() => fileInputRef.current?.click()}
                         className="px-3 py-1 text-xs font-mono rounded-lg bg-white text-black font-semibold hover:bg-zinc-200 transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
@@ -840,26 +902,38 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                   )}
 
                   <div className="p-3.5 flex-1 flex flex-col">
-                    <textarea
-                      value={resumeText}
-                      onChange={(e) => setResumeText(e.target.value)}
-                      placeholder="Paste candidate resume text or click 'Upload File' above (.pdf, .docx, .txt)... Or click 'Load Sample' to test with generic template."
-                      className="w-full flex-1 min-h-[300px] bg-black border border-zinc-800/90 rounded-xl p-3.5 text-xs sm:text-sm font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-white focus:ring-1 focus:ring-white resize-y leading-relaxed"
-                    />
-                    <div className="flex justify-between items-center mt-2.5 pt-2 border-t border-zinc-900 text-xs font-mono text-zinc-400">
-                      <span>{resumeText.split(/\s+/).filter(Boolean).length} Words · {resumeText.length} Chars</span>
-                      {resumeText && (
-                        <button
-                          type="button"
-                          onClick={() => setResumeText("")}
-                          className="text-xs text-zinc-400 hover:text-white flex items-center gap-1 cursor-pointer transition-colors"
-                          title="Clear candidate resume text"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                          Clear Text
-                        </button>
-                      )}
-                    </div>
+                    {isResumeLensActive ? (
+                      <SkillHighlighterView
+                        text={resumeText}
+                        matchedSkills={activeResumeSkills}
+                        role="resume"
+                        onSwitchToEdit={() => setIsResumeLensActive(false)}
+                        minHeight="300px"
+                      />
+                    ) : (
+                      <>
+                        <textarea
+                          value={resumeText}
+                          onChange={(e) => setResumeText(e.target.value)}
+                          placeholder="Paste candidate resume text or click 'Upload File' above (.pdf, .docx, .txt)... Or click 'Load Sample' to test with generic template."
+                          className="w-full flex-1 min-h-[300px] bg-black border border-zinc-800/90 rounded-xl p-3.5 text-xs sm:text-sm font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-white focus:ring-1 focus:ring-white resize-y leading-relaxed"
+                        />
+                        <div className="flex justify-between items-center mt-2.5 pt-2 border-t border-zinc-900 text-xs font-mono text-zinc-400">
+                          <span>{resumeText.split(/\s+/).filter(Boolean).length} Words · {resumeText.length} Chars</span>
+                          {resumeText && (
+                            <button
+                              type="button"
+                              onClick={() => setResumeText("")}
+                              className="text-xs text-zinc-400 hover:text-white flex items-center gap-1 cursor-pointer transition-colors"
+                              title="Clear candidate resume text"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                              Clear Text
+                            </button>
+                          )}
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
 
@@ -879,6 +953,22 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                             Saved in DB ({jobList.length})
                           </span>
                         )}
+
+                        {/* Skill Lens Toggle */}
+                        <button
+                          type="button"
+                          onClick={() => setIsJdLensActive(!isJdLensActive)}
+                          disabled={!jobDescription.trim()}
+                          className={`px-2.5 py-1 text-xs font-mono rounded-md transition-all flex items-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-40 ${
+                            isJdLensActive
+                              ? "bg-white text-black font-bold ring-1 ring-white"
+                              : "bg-zinc-900 border border-zinc-700 text-zinc-300 hover:text-white hover:border-zinc-500"
+                          }`}
+                          title="Toggle Visual Skill Lens to highlight matched skills & missing gaps"
+                        >
+                          {isJdLensActive ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                          <span>{isJdLensActive ? "Raw Text" : "Skill Lens"}</span>
+                        </button>
 
                         {/* Sample Benchmark Roles Menu */}
                         <div className="relative">
@@ -971,56 +1061,70 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                   </div>
 
                   <div className="p-3.5 flex-1 flex flex-col">
-                    <textarea
-                      value={jobDescription}
-                      onChange={(e) => {
-                        setJobDescription(e.target.value);
-                        setSelectedJobId("custom");
-                      }}
-                      placeholder="Enter or paste target job description requirements here...
+                    {isJdLensActive ? (
+                      <SkillHighlighterView
+                        text={jobDescription}
+                        matchedSkills={activeMatchedSkills}
+                        missingSkills={activeMissingSkills}
+                        role="job"
+                        onInjectSkill={handleInjectSkill}
+                        onSwitchToEdit={() => setIsJdLensActive(false)}
+                        minHeight="260px"
+                      />
+                    ) : (
+                      <>
+                        <textarea
+                          value={jobDescription}
+                          onChange={(e) => {
+                            setJobDescription(e.target.value);
+                            setSelectedJobId("custom");
+                          }}
+                          placeholder="Enter or paste target job description requirements here...
 
 • Enter any custom role requirements and click '+ Save JD' above to save it to your database.
 • Or click 'Sample Roles ▾' above to test against verified benchmark presets."
-                      className="w-full flex-1 min-h-[260px] bg-black border border-zinc-800/90 rounded-xl p-3.5 text-xs sm:text-sm font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-white focus:ring-1 focus:ring-white resize-y leading-relaxed"
-                    />
-                    <div className="flex justify-between items-center mt-2.5 pt-2 border-t border-zinc-900 text-xs font-mono text-zinc-400">
-                      <span>{jobDescription.split(/\s+/).filter(Boolean).length} Words · {jobDescription.length} Chars</span>
-                      <div className="flex items-center gap-3">
-                        {jobDescription && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setJobDescription("");
-                              setSelectedJobId("");
-                            }}
-                            className="text-xs text-zinc-400 hover:text-white flex items-center gap-1 cursor-pointer transition-colors"
-                            title="Clear target job text"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                            Clear Text
-                          </button>
-                        )}
-                        {selectedJobId && selectedJobId !== "custom" && jobList.some((j) => j.id === selectedJobId) && (
-                          <button
-                            onClick={(e) => handleDeleteCustomJob(e, selectedJobId)}
-                            className="text-xs text-zinc-400 hover:text-red-400 flex items-center gap-1 cursor-pointer transition-colors"
-                            title="Delete currently selected JD from Neon DB"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            Delete from DB
-                          </button>
-                        )}
-                        {jobDescription.trim().length > 10 && !jobList.some((j) => j.id === selectedJobId) && (
-                          <button
-                            onClick={() => setShowSaveModal(true)}
-                            className="text-xs text-white hover:underline flex items-center gap-1 cursor-pointer font-medium"
-                          >
-                            <Save className="w-3.5 h-3.5" />
-                            Save as New JD
-                          </button>
-                        )}
-                      </div>
-                    </div>
+                          className="w-full flex-1 min-h-[260px] bg-black border border-zinc-800/90 rounded-xl p-3.5 text-xs sm:text-sm font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-white focus:ring-1 focus:ring-white resize-y leading-relaxed"
+                        />
+                        <div className="flex justify-between items-center mt-2.5 pt-2 border-t border-zinc-900 text-xs font-mono text-zinc-400">
+                          <span>{jobDescription.split(/\s+/).filter(Boolean).length} Words · {jobDescription.length} Chars</span>
+                          <div className="flex items-center gap-3">
+                            {jobDescription && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setJobDescription("");
+                                  setSelectedJobId("");
+                                }}
+                                className="text-xs text-zinc-400 hover:text-white flex items-center gap-1 cursor-pointer transition-colors"
+                                title="Clear target job text"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                                Clear Text
+                              </button>
+                            )}
+                            {selectedJobId && selectedJobId !== "custom" && jobList.some((j) => j.id === selectedJobId) && (
+                              <button
+                                onClick={(e) => handleDeleteCustomJob(e, selectedJobId)}
+                                className="text-xs text-zinc-400 hover:text-red-400 flex items-center gap-1 cursor-pointer transition-colors"
+                                title="Delete currently selected JD from Neon DB"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                Delete from DB
+                              </button>
+                            )}
+                            {jobDescription.trim().length > 10 && !jobList.some((j) => j.id === selectedJobId) && (
+                              <button
+                                onClick={() => setShowSaveModal(true)}
+                                className="text-xs text-white hover:underline flex items-center gap-1 cursor-pointer font-medium"
+                              >
+                                <Save className="w-3.5 h-3.5" />
+                                Save as New JD
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
 
