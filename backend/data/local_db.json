@@ -72,6 +72,41 @@
   ],
   "analyses": [
     {
+      "id": "ans_1793605122532",
+      "user_id": "guest",
+      "resume_id": "manual",
+      "job_id": "manual",
+      "overall_score": 82.9,
+      "component_scores": {
+        "skill_match": 1,
+        "semantic_similarity": 0.74,
+        "experience_match": 1,
+        "keyword_coverage": 0.4,
+        "education_match": 0.85
+      },
+      "matched_skills": [
+        "CSS",
+        "Express.js",
+        "FastAPI",
+        "Git",
+        "JavaScript",
+        "MongoDB",
+        "Mongoose",
+        "Node.js",
+        "Python",
+        "REST API",
+        "React",
+        "Tailwind CSS",
+        "TypeScript"
+      ],
+      "missing_skills": [],
+      "related_skills": [],
+      "recommendations": [
+        "Align your resume bullet points with technical terminology used in the job description."
+      ],
+      "created_at": "2026-11-02T07:38:42.532Z"
+    },
+    {
       "id": "ans_1793604236819",
       "user_id": "usr_demo_candidate",
       "resume_id": "manual",

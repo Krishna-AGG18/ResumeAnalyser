@@ -2,11 +2,14 @@ import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom/client';
 import Home from '../app/page';
 import Dashboard from '../components/dashboard/dashboard';
-import { AuthProvider } from '../context/authContext';
+import { AuthProvider, useAuth } from '../context/authContext';
 import AuthModal from '../components/auth/authModal';
+import ProtectedGate from '../components/auth/protectedGate';
+import { Loader2 } from 'lucide-react';
 import '../app/globals.css';
 
 function App() {
+  const { isAuthenticated, isLoading, openSignInModal } = useAuth();
   const [route, setRoute] = useState<'landing' | 'dashboard'>(() => {
     if (typeof window !== 'undefined') {
       const path = window.location.pathname.toLowerCase();
@@ -37,6 +40,10 @@ function App() {
   }, []);
 
   const navigateToDashboard = () => {
+    if (!isAuthenticated) {
+      openSignInModal();
+      return;
+    }
     setRoute('dashboard');
     window.history.pushState({}, '', '/dashboard');
   };
@@ -47,6 +54,19 @@ function App() {
   };
 
   if (route === 'dashboard') {
+    if (isLoading) {
+      return (
+        <div className="w-full min-h-screen bg-black flex items-center justify-center font-mono text-xs text-zinc-400">
+          <Loader2 className="w-5 h-5 animate-spin text-white mr-2" />
+          <span>Verifying security session...</span>
+        </div>
+      );
+    }
+
+    if (!isAuthenticated) {
+      return <ProtectedGate onBackToLanding={navigateToLanding} />;
+    }
+
     return <Dashboard onBackToLanding={navigateToLanding} />;
   }
 

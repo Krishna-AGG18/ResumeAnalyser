@@ -212,20 +212,21 @@ export class DbStore {
         rows = await sql`
           SELECT id, user_id, title, role, raw_text, required_skills, created_at
           FROM job_descriptions
-          WHERE user_id = 'system' OR user_id = ${userId}
+          WHERE user_id = ${userId}
           ORDER BY created_at ASC
         `;
       } else {
         rows = await sql`
           SELECT id, user_id, title, role, raw_text, required_skills, created_at
           FROM job_descriptions
+          WHERE user_id = 'guest'
           ORDER BY created_at ASC
         `;
       }
       if (rows && rows.length > 0) {
         return rows.map((r: any) => ({
           id: r.id,
-          user_id: r.user_id || 'system',
+          user_id: r.user_id,
           title: r.title,
           role: r.role || 'Custom Role',
           raw_text: r.raw_text,
@@ -238,9 +239,9 @@ export class DbStore {
     }
     const data = getLocalData();
     if (!userId) {
-      return data.jobs;
+      return data.jobs.filter(j => j.user_id === 'guest');
     }
-    return data.jobs.filter(j => j.user_id === 'system' || j.user_id === userId);
+    return data.jobs.filter(j => j.user_id === userId);
   }
 
   static async createJob(job: JobRecord): Promise<JobRecord> {
