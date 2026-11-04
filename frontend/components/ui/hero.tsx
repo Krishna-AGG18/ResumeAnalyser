@@ -1,22 +1,51 @@
+import React, { useRef, useEffect } from "react";
+
 interface HeroProps {
   onOpenDashboard?: () => void;
 }
 
 export default function Hero({ onOpenDashboard }: HeroProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const video = videoRef.current;
+    if (!section || !video) return;
+
+    // Viewport-aware playback control: pause when off-screen to free CPU/GPU resources
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      },
+      { threshold: 0.05 }
+    );
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
   const handleScrollToPipeline = () => {
     document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
-    <section id="product" className="relative w-full min-h-screen flex items-center justify-center overflow-hidden -mt-24 pt-24">
+    <section ref={sectionRef} id="product" className="relative w-full min-h-screen flex items-center justify-center overflow-hidden -mt-24 pt-24">
       {/* Background Video */}
-      <div className="absolute inset-0 w-full h-full z-0">
+      <div className="absolute inset-0 w-full h-full z-0 overflow-hidden">
         <video
+          ref={videoRef}
           autoPlay
           loop
           muted
           playsInline
-          className="w-full h-full object-cover opacity-70 blur-[4px]"
+          preload="auto"
+          style={{ transform: "translate3d(0, 0, 0)", willChange: "transform" }}
+          className="w-full h-full object-cover opacity-70 blur-[4px] scale-[1.03]"
         >
           <source src="https://res.cloudinary.com/whupilj3/video/upload/v1788457569/hero-video.webm" type="video/webm" />
           Your browser does not support the video tag.

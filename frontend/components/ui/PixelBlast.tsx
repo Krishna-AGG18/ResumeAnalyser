@@ -1,7 +1,7 @@
 "use client";
 
 import { Effect, EffectComposer, EffectPass, RenderPass } from 'postprocessing';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 type PixelBlastVariant = 'square' | 'circle' | 'triangle' | 'diamond';
@@ -377,8 +377,42 @@ const PixelBlast: React.FC<PixelBlastProps> = ({
   noiseAmount = 0
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const visibilityRef = useRef({ visible: true });
+  const visibilityRef = useRef({ visible: false });
   const speedRef = useRef(speed);
+  const [hasEntered, setHasEntered] = useState(false);
+  const isRunningRef = useRef(false);
+  const animateLoopRef = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        const isVisible = entry.isIntersecting;
+        visibilityRef.current.visible = isVisible;
+        if (isVisible) {
+          setHasEntered(true);
+          if (threeRef.current && !isRunningRef.current) {
+            isRunningRef.current = true;
+            threeRef.current.raf = requestAnimationFrame(animateLoopRef.current);
+          }
+        } else {
+          if (threeRef.current && isRunningRef.current) {
+            isRunningRef.current = false;
+            if (threeRef.current.raf) {
+              cancelAnimationFrame(threeRef.current.raf);
+              threeRef.current.raf = 0;
+            }
+          }
+        }
+      },
+      { rootMargin: '300px' }
+    );
+
+    io.observe(container);
+    return () => io.disconnect();
+  }, []);
 
   const threeRef = useRef<{
     renderer: THREE.WebGLRenderer;
@@ -415,7 +449,7 @@ const PixelBlast: React.FC<PixelBlastProps> = ({
   const prevConfigRef = useRef<ReinitConfig | null>(null);
   useEffect(() => {
     const container = containerRef.current;
-    if (!container) return;
+    if (!container || !hasEntered) return;
     speedRef.current = speed;
     const needsReinitKeys: (keyof ReinitConfig)[] = ['antialias', 'liquid', 'noiseAmount'];
     const cfg: ReinitConfig = { antialias, liquid, noiseAmount };
@@ -450,7 +484,7 @@ const PixelBlast: React.FC<PixelBlastProps> = ({
       });
       renderer.domElement.style.width = '100%';
       renderer.domElement.style.height = '100%';
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       container.appendChild(renderer.domElement);
       if (transparent) renderer.setClearAlpha(0);
       else renderer.setClearColor(0x000000, 1);
@@ -586,7 +620,8 @@ const PixelBlast: React.FC<PixelBlastProps> = ({
       let raf = 0;
       const animate = () => {
         if (autoPauseOffscreen && !visibilityRef.current.visible) {
-          raf = requestAnimationFrame(animate);
+          isRunningRef.current = false;
+          if (threeRef.current) threeRef.current.raf = 0;
           return;
         }
         uniforms.uTime.value = timeOffset + clock.getElapsedTime() * speedRef.current;
@@ -609,8 +644,13 @@ const PixelBlast: React.FC<PixelBlastProps> = ({
           composer.render();
         } else renderer.render(scene, camera);
         raf = requestAnimationFrame(animate);
+        if (threeRef.current) threeRef.current.raf = raf;
       };
-      raf = requestAnimationFrame(animate);
+      animateLoopRef.current = animate;
+      if (visibilityRef.current.visible) {
+        isRunningRef.current = true;
+        raf = requestAnimationFrame(animate);
+      }
       threeRef.current = {
         renderer,
         scene,
@@ -665,8 +705,10 @@ const PixelBlast: React.FC<PixelBlastProps> = ({
       t.renderer.forceContextLoss();
       if (t.renderer.domElement.parentElement === container) container.removeChild(t.renderer.domElement);
       threeRef.current = null;
+      isRunningRef.current = false;
     };
   }, [
+    hasEntered,
     antialias,
     liquid,
     noiseAmount,

@@ -1,9 +1,34 @@
 "use client";
 
+import React, { useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import Silk from "./Silk";
 
 export default function IntelligenceTransition() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    const video = videoRef.current;
+    if (!container || !video) return;
+
+    // Viewport-aware playback: only decode & stream video when intersecting
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <section className="relative min-h-screen bg-black text-white w-full py-32 flex flex-col items-center justify-center overflow-hidden">
       {/* Silk WebGL Background */}
@@ -49,6 +74,7 @@ export default function IntelligenceTransition() {
 
         {/* Premium Video Container */}
         <motion.div 
+          ref={containerRef}
           initial={{ opacity: 0, y: 50, scale: 0.95 }}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={{ once: true, margin: "-50px" }}
@@ -65,10 +91,12 @@ export default function IntelligenceTransition() {
               <div className="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-white/5 to-transparent z-10 pointer-events-none"></div>
               
               <video
+                ref={videoRef}
                 autoPlay
                 loop
                 muted
                 playsInline
+                preload="metadata"
                 className="w-full h-full object-cover opacity-90 scale-[1.01]"
               >
                 <source src="https://res.cloudinary.com/whupilj3/video/upload/v1788544983/reusme-intelligence.webm" type="video/webm" />

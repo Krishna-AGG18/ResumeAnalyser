@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Renderer, Program, Mesh, Triangle } from 'ogl';
 
 export type MoltenMetalColorMode = 'molten' | 'ember' | 'frost';
@@ -175,17 +175,34 @@ const MoltenMetal: React.FC<MoltenMetalProps> = ({
   className = ''
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const [hasEntered, setHasEntered] = useState(false);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setHasEntered(true);
+        }
+      },
+      { rootMargin: '300px' }
+    );
+    io.observe(container);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || !hasEntered) return;
 
     const renderer = new Renderer({
       webgl: 2,
       alpha: true,
       premultipliedAlpha: true,
       antialias: false,
-      dpr: Math.min(window.devicePixelRatio || 1, 2)
+      dpr: Math.min(window.devicePixelRatio || 1, 1.5)
     });
 
     const gl = renderer.gl;
@@ -261,7 +278,7 @@ const MoltenMetal: React.FC<MoltenMetalProps> = ({
     canvas.addEventListener('mouseleave', handleMouseLeave);
 
     let raf = 0;
-    let isVisible = true;
+    let isVisible = false;
     let isPageVisible = !document.hidden;
     const t0 = performance.now();
 
@@ -291,7 +308,7 @@ const MoltenMetal: React.FC<MoltenMetalProps> = ({
         isVisible = entry.isIntersecting;
         isVisible ? tryStart() : tryStop();
       },
-      { threshold: 0 }
+      { rootMargin: '300px' }
     );
     io.observe(container);
 
@@ -300,8 +317,6 @@ const MoltenMetal: React.FC<MoltenMetalProps> = ({
       isPageVisible ? tryStart() : tryStop();
     };
     document.addEventListener('visibilitychange', onVisibility);
-
-    tryStart();
 
     return () => {
       tryStop();
@@ -314,7 +329,7 @@ const MoltenMetal: React.FC<MoltenMetalProps> = ({
       if (canvas.parentNode === container) container.removeChild(canvas);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
-  }, []);
+  }, [hasEntered]);
 
   useEffect(() => {
     const container = containerRef.current;

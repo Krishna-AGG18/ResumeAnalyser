@@ -1,4 +1,4 @@
-import React, { forwardRef, useMemo, useRef, useLayoutEffect, useEffect } from 'react';
+import React, { forwardRef, useMemo, useRef, useLayoutEffect, useEffect, useState } from 'react';
 import { Canvas, useFrame, useThree, type RootState } from '@react-three/fiber';
 import { Color, Mesh, ShaderMaterial } from 'three';
 import { type IUniform } from 'three';
@@ -148,7 +148,30 @@ const Silk: React.FC<SilkProps> = ({
   rotation = 0,
   lightMode = false
 }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
   const meshRef = useRef<Mesh>(null);
+  const [inView, setInView] = useState(false);
+  const [hasEntered, setHasEntered] = useState(false);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    // Viewport-aware observer with 300px preload margin
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const isIntersecting = entry.isIntersecting;
+        setInView(isIntersecting);
+        if (isIntersecting) {
+          setHasEntered(true);
+        }
+      },
+      { rootMargin: '300px' }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const uniforms = useMemo<SilkUniforms>(
     () => ({
@@ -176,9 +199,41 @@ const Silk: React.FC<SilkProps> = ({
   }, [speed, scale, noiseIntensity, color, rotation, lightMode, uniforms]);
 
   return (
-    <Canvas dpr={[1, 2]} frameloop="always" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
-      <SilkPlane ref={meshRef} uniforms={uniforms} />
-    </Canvas>
+    <div
+      ref={containerRef}
+      style={{
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        width: '100%',
+        height: '100%',
+        pointerEvents: 'none'
+      }}
+    >
+      {hasEntered && (
+        <Canvas
+          dpr={[1, 1.5]}
+          frameloop={inView ? "always" : "never"}
+          gl={{
+            powerPreference: 'high-performance',
+            antialias: false,
+            depth: false,
+            stencil: false,
+            alpha: true
+          }}
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+            pointerEvents: 'none'
+          }}
+        >
+          <SilkPlane ref={meshRef} uniforms={uniforms} />
+        </Canvas>
+      )}
+    </div>
   );
 };
 

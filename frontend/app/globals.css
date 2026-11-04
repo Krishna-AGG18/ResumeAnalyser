@@ -198,3 +198,10 @@ body {
     padding: 0.25rem 0.5rem !important;
   }
 }
+
+
+/* GPU hardware compositing layer isolation to prevent layout thrashing */
+video, canvas {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
