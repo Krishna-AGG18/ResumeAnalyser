@@ -49,7 +49,12 @@ import {
   LogOut,
   ChevronDown,
   UserCheck,
-  UserPlus
+  UserPlus,
+  GitCompare,
+  Columns,
+  CheckCheck,
+  ListFilter,
+  FileCheck
 } from "lucide-react";
 import { 
   ApiService, 
@@ -57,10 +62,18 @@ import {
   ParsedResumeData, 
   JobDescriptionItem,
   BulletOptimizationResponse,
+  FullResumeOptimizationResponse,
   ExecutiveCritiqueResponse,
   JobRankItem,
   KNOWN_SKILLS
 } from "@/services/api";
+import { 
+  replaceBulletInResume, 
+  extractBulletsFromResume, 
+  computeResumeDiff,
+  DiffLine,
+  ExtractedBullet 
+} from "../../utils/resumeOptimizerUtils";
 import { useAuth } from "../../context/authContext";
 import FiveSignalRadarChart from "./radarChart";
 import AuditReportModal from "./auditReportModal";
@@ -103,6 +116,17 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
   const [appliedBulletIdx, setAppliedBulletIdx] = useState<number | null>(null);
   const [isGeneratingCritique, setIsGeneratingCritique] = useState(false);
   const [executiveCritique, setExecutiveCritique] = useState<ExecutiveCritiqueResponse | null>(null);
+
+  // Full Resume AI Optimization & In-Place Replacement State
+  const [isOptimizingFullResume, setIsOptimizingFullResume] = useState(false);
+  const [fullOptimizationResult, setFullOptimizationResult] = useState<FullResumeOptimizationResponse | null>(null);
+  const [diffViewMode, setDiffViewMode] = useState<"split" | "unified" | "improvements">("split");
+  const [isBulletPickerOpen, setIsBulletPickerOpen] = useState(false);
+  const [appliedBulletFeedback, setAppliedBulletFeedback] = useState<{
+    lineIndex: number;
+    success: boolean;
+    isAppended: boolean;
+  } | null>(null);
 
   // ATS PDF Report & A/B Benchmark State
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
@@ -166,6 +190,17 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
     const jSkills = KNOWN_SKILLS.filter((s) => jLower.includes(s.toLowerCase()));
     return jSkills.filter((s) => !rSkills.includes(s));
   }, [analysisResult, resumeText, jobDescription]);
+
+  // Extract all bullets from current resume draft
+  const extractedBulletsFromDraft = useMemo(() => {
+    return extractBulletsFromResume(resumeText);
+  }, [resumeText]);
+
+  // Compute live diff lines between original draft and full optimization
+  const resumeDiffLines = useMemo(() => {
+    if (!fullOptimizationResult?.optimized_resume_text) return [];
+    return computeResumeDiff(resumeText, fullOptimizationResult.optimized_resume_text);
+  }, [resumeText, fullOptimizationResult]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -455,6 +490,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
   };
 
   const handleOptimizeBullet = async () => {
+    console.log("🎯 handleOptimizeBullet CALLED with bullet:", bulletInput);
     if (!bulletInput.trim()) {
       alert("Please enter a resume bullet point to optimize.");
       return;
@@ -465,8 +501,10 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
       const targetRole = activeJob?.title || "Senior Software Engineer";
       const missingSkills = analysisResult?.missing_skills || [];
       const res = await ApiService.optimizeBulletPoint(bulletInput.trim(), targetRole, missingSkills);
+      console.log("🎯 handleOptimizeBullet FULL RESULT:", JSON.stringify(res));
       setOptimizedBulletResult(res);
     } catch (err: any) {
+      console.error("🎯 handleOptimizeBullet ERROR:", err);
       alert(`Optimization notice: ${err?.message || "Could not optimize bullet point"}`);
     } finally {
       setIsOptimizingBullet(false);
@@ -474,15 +512,45 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
   };
 
   const handleApplyBulletToDraft = (rewrittenText: string, idx: number) => {
-    setResumeText((prev) => {
-      if (!prev.trim()) return `• ${rewrittenText}\n`;
-      if (bulletInput && prev.includes(bulletInput.trim())) {
-        return prev.replace(bulletInput.trim(), rewrittenText);
-      }
-      return `${prev}\n• ${rewrittenText}`;
-    });
+    const matchRes = replaceBulletInResume(resumeText, bulletInput, rewrittenText);
+    setResumeText(matchRes.updatedText);
     setAppliedBulletIdx(idx);
-    setTimeout(() => setAppliedBulletIdx(null), 3000);
+    setAppliedBulletFeedback({
+      lineIndex: matchRes.lineIndex,
+      success: matchRes.success,
+      isAppended: matchRes.isAppended,
+    });
+    setTimeout(() => {
+      setAppliedBulletIdx(null);
+      setAppliedBulletFeedback(null);
+    }, 4500);
+  };
+
+  const handleOptimizeFullResume = async () => {
+    console.log("🎯 handleOptimizeFullResume CALLED with length:", resumeText.length);
+    if (!resumeText.trim()) {
+      alert("Please ensure your candidate resume text is loaded before running complete optimization.");
+      return;
+    }
+    setIsOptimizingFullResume(true);
+    try {
+      const activeJob = jobList.find((j) => j.id === selectedJobId);
+      const targetRole = activeJob?.title || "Senior Software Engineer";
+      const missingSkills = analysisResult?.missing_skills || [];
+      const res = await ApiService.optimizeFullResume(resumeText.trim(), targetRole, missingSkills);
+      console.log("🎯 handleOptimizeFullResume RESULT received:", !!res);
+      setFullOptimizationResult(res);
+    } catch (err: any) {
+      console.error("🎯 handleOptimizeFullResume ERROR:", err);
+      alert(`Full optimization notice: ${err?.message || "Could not optimize resume"}`);
+    } finally {
+      setIsOptimizingFullResume(false);
+    }
+  };
+
+  const handleApplyFullOptimizationToDraft = () => {
+    if (!fullOptimizationResult?.optimized_resume_text) return;
+    setResumeText(fullOptimizationResult.optimized_resume_text);
   };
 
   const handleCopyBulletText = (text: string, idx: number) => {
@@ -2024,7 +2092,237 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                 </p>
               </div>
 
-              {/* Interactive NVIDIA Nemotron Bullet Optimizer */}
+              {/* 1. Complete Resume AI Optimization & ATS Alignment */}
+              <div className="p-6 rounded-2xl border border-zinc-800 bg-zinc-950 space-y-5 shadow-sm">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-800">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-lg bg-white text-black flex items-center justify-center font-bold">
+                      <Sparkles className="w-4 h-4 text-black" />
+                    </div>
+                    <div>
+                      <h3 className="font-mono text-sm uppercase tracking-wider text-white font-bold flex items-center gap-2">
+                        Complete Resume AI Optimization Engine
+                      </h3>
+                      <span className="text-[11px] font-mono text-zinc-400">
+                        End-to-End Google XYZ Transformation · Quantified Metrics · Target Skill Alignment
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      id="optimize-full-resume-btn"
+                      type="button"
+                      onClick={handleOptimizeFullResume}
+                      disabled={isOptimizingFullResume || !resumeText.trim()}
+                      className="px-5 py-2.5 rounded-xl bg-white text-black text-xs font-mono font-bold hover:bg-zinc-200 transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer shadow-md"
+                      title="Run end-to-end AI optimization across all sections of your resume"
+                    >
+                      {isOptimizingFullResume ? (
+                        <>
+                          <RefreshCw className="w-3.5 h-3.5 animate-spin text-black" />
+                          Transforming Entire Resume...
+                        </>
+                      ) : (
+                        <>
+                          <Zap className="w-3.5 h-3.5 fill-black text-black" />
+                          Optimize Complete Resume
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {/* If optimization result exists */}
+                {fullOptimizationResult && (
+                  <div className="space-y-4 pt-1">
+                    {/* Metrics Banner */}
+                    <div className="p-4 rounded-xl border border-zinc-800 bg-black flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-mono uppercase tracking-wider text-white font-bold">
+                            Optimization Analysis Ready
+                          </span>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-white text-black">
+                            +{fullOptimizationResult.estimated_score_boost}% Projected Match Gain
+                          </span>
+                        </div>
+                        <p className="text-xs text-zinc-400 font-mono">
+                          {fullOptimizationResult.summary_of_changes?.length || 0} major structural and keyword improvements identified.
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={handleApplyFullOptimizationToDraft}
+                          className="px-3.5 py-1.5 rounded-lg bg-white text-black text-xs font-mono font-bold hover:bg-zinc-200 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
+                          title="Replace live working draft with the AI optimized version"
+                        >
+                          <CheckCheck className="w-3.5 h-3.5 text-black" />
+                          Accept All & Replace Draft
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleRunBenchmark}
+                          className="px-3.5 py-1.5 rounded-lg border border-zinc-700 bg-zinc-900 text-white text-xs font-mono font-semibold hover:bg-zinc-800 transition-all flex items-center gap-1.5 cursor-pointer"
+                          title="Run A/B benchmark against target JD to measure actual score increase"
+                        >
+                          <TrendingUp className="w-3.5 h-3.5 text-white" />
+                          A/B Benchmark
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Summary of Changes List */}
+                    {fullOptimizationResult.summary_of_changes && fullOptimizationResult.summary_of_changes.length > 0 && (
+                      <div className="p-4 rounded-xl border border-zinc-800/80 bg-zinc-900/30 space-y-2">
+                        <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-300 font-semibold flex items-center gap-1.5">
+                          <FileCheck className="w-3.5 h-3.5 text-white" />
+                          Summary of Applied Enhancements:
+                        </span>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs font-mono text-zinc-300">
+                          {fullOptimizationResult.summary_of_changes.map((change, i) => (
+                            <div key={i} className="flex items-start gap-2">
+                              <span className="text-white shrink-0">•</span>
+                              <span>{change}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Diff Mode Navigation */}
+                    <div className="flex items-center justify-between border-b border-zinc-800 pb-2 pt-2">
+                      <span className="text-xs font-mono uppercase tracking-wider text-zinc-300 font-semibold flex items-center gap-1.5">
+                        <GitCompare className="w-3.5 h-3.5 text-white" />
+                        Comparison & Diff Analysis
+                      </span>
+
+                      <div className="inline-flex rounded-lg border border-zinc-800 bg-black p-0.5 text-xs font-mono">
+                        <button
+                          type="button"
+                          onClick={() => setDiffViewMode('split')}
+                          className={`px-3 py-1 rounded-md transition-colors cursor-pointer flex items-center gap-1 ${
+                            diffViewMode === 'split' ? 'bg-zinc-800 text-white font-bold' : 'text-zinc-400 hover:text-white'
+                          }`}
+                        >
+                          <Columns className="w-3 h-3" />
+                          Side-by-Side
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDiffViewMode('unified')}
+                          className={`px-3 py-1 rounded-md transition-colors cursor-pointer flex items-center gap-1 ${
+                            diffViewMode === 'unified' ? 'bg-zinc-800 text-white font-bold' : 'text-zinc-400 hover:text-white'
+                          }`}
+                        >
+                          <GitCompare className="w-3 h-3" />
+                          Unified Diff
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDiffViewMode('improvements')}
+                          className={`px-3 py-1 rounded-md transition-colors cursor-pointer flex items-center gap-1 ${
+                            diffViewMode === 'improvements' ? 'bg-zinc-800 text-white font-bold' : 'text-zinc-400 hover:text-white'
+                          }`}
+                        >
+                          <ListFilter className="w-3 h-3" />
+                          Key Improvements ({fullOptimizationResult.key_improvements?.length || 0})
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Diff Content View */}
+                    {diffViewMode === 'split' && (
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div className="p-4 rounded-xl border border-zinc-800 bg-black flex flex-col space-y-2">
+                          <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 font-semibold">
+                            Original Draft
+                          </span>
+                          <pre className="text-xs font-mono text-zinc-400 whitespace-pre-wrap overflow-y-auto max-h-[420px] dark-scrollbar leading-relaxed">
+                            {resumeText}
+                          </pre>
+                        </div>
+                        <div className="p-4 rounded-xl border border-zinc-700 bg-zinc-950 flex flex-col space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-mono uppercase tracking-wider text-white font-semibold flex items-center gap-1">
+                              <Sparkles className="w-3 h-3 text-white" />
+                              AI-Optimized Draft (Google XYZ)
+                            </span>
+                            <button
+                              type="button"
+                              onClick={handleApplyFullOptimizationToDraft}
+                              className="text-[10px] font-mono px-2 py-0.5 rounded bg-white text-black font-bold hover:bg-zinc-200 transition-colors cursor-pointer"
+                            >
+                              Apply to Live Draft
+                            </button>
+                          </div>
+                          <pre className="text-xs font-mono text-zinc-100 whitespace-pre-wrap overflow-y-auto max-h-[420px] dark-scrollbar leading-relaxed">
+                            {fullOptimizationResult.optimized_resume_text}
+                          </pre>
+                        </div>
+                      </div>
+                    )}
+
+                    {diffViewMode === 'unified' && (
+                      <div className="p-4 rounded-xl border border-zinc-800 bg-black max-h-[420px] overflow-y-auto dark-scrollbar space-y-1 font-mono text-xs">
+                        {resumeDiffLines.map((line, idx) => (
+                          <div
+                            key={idx}
+                            className={`flex items-start gap-2 px-2 py-0.5 rounded ${
+                              line.type === 'added'
+                                ? 'bg-zinc-800/80 text-white font-medium border-l-2 border-white'
+                                : line.type === 'removed'
+                                ? 'bg-zinc-900/40 text-zinc-500 line-through'
+                                : line.type === 'modified'
+                                ? 'bg-zinc-800/40 text-zinc-200'
+                                : 'text-zinc-400'
+                            }`}
+                          >
+                            <span className="w-7 text-[10px] text-zinc-500 text-right select-none shrink-0">
+                              {line.lineNumber.modified || line.lineNumber.original || ''}
+                            </span>
+                            <span className="w-3 text-center text-zinc-500 select-none shrink-0">
+                              {line.type === 'added' ? '+' : line.type === 'removed' ? '-' : ' '}
+                            </span>
+                            <span className="whitespace-pre-wrap break-all leading-relaxed">
+                              {line.modifiedText ?? line.originalText}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {diffViewMode === 'improvements' && (
+                      <div className="space-y-3 max-h-[420px] overflow-y-auto dark-scrollbar">
+                        {fullOptimizationResult.key_improvements?.map((imp, idx) => (
+                          <div key={idx} className="p-3.5 rounded-xl border border-zinc-800 bg-black space-y-2 text-xs font-mono">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-zinc-800 text-white">
+                                {imp.section}
+                              </span>
+                              <span className="text-[10px] text-zinc-400">{imp.reason}</span>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-1">
+                              <div className="p-2.5 rounded-lg border border-zinc-800/80 bg-zinc-950 text-zinc-400">
+                                <div className="text-[10px] uppercase text-zinc-500 mb-1">Before:</div>
+                                <div className="line-through">{imp.before}</div>
+                              </div>
+                              <div className="p-2.5 rounded-lg border border-zinc-700 bg-zinc-900/60 text-white">
+                                <div className="text-[10px] uppercase text-white font-bold mb-1">After (Google XYZ):</div>
+                                <div>{imp.after}</div>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* 2. Interactive NVIDIA Nemotron Bullet Optimizer */}
               <div className="p-6 rounded-2xl border border-zinc-800 bg-zinc-950 space-y-5 shadow-sm">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-800">
                   <div className="flex items-center gap-2.5">
@@ -2056,12 +2354,51 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                       <Wand2 className="w-3.5 h-3.5 text-white" />
                       Weak or Passive Bullet Point to Improvise
                     </label>
-                    {jobList.find((j) => j.id === selectedJobId) && (
-                      <span className="text-[11px] font-mono text-zinc-400">
-                        Target Role: <span className="text-white font-medium">{jobList.find((j) => j.id === selectedJobId)?.title}</span>
-                      </span>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {extractedBulletsFromDraft.length > 0 && (
+                        <button
+                          id="pick-bullet-from-draft-btn"
+                          type="button"
+                          onClick={() => setIsBulletPickerOpen(!isBulletPickerOpen)}
+                          className="text-[11px] font-mono px-2.5 py-1 rounded-lg border border-zinc-700 bg-zinc-900 text-zinc-200 hover:text-white hover:border-zinc-500 transition-colors cursor-pointer flex items-center gap-1"
+                        >
+                          <ListFilter className="w-3 h-3" />
+                          {isBulletPickerOpen ? "Hide Draft Bullets" : `Pick from Draft (${extractedBulletsFromDraft.length})`}
+                        </button>
+                      )}
+                      {jobList.find((j) => j.id === selectedJobId) && (
+                        <span className="text-[11px] font-mono text-zinc-400 hidden sm:inline-block">
+                          Target Role: <span className="text-white font-medium">{jobList.find((j) => j.id === selectedJobId)?.title}</span>
+                        </span>
+                      )}
+                    </div>
                   </div>
+
+                  {/* Collapsible Bullet Picker Drawer */}
+                  {isBulletPickerOpen && extractedBulletsFromDraft.length > 0 && (
+                    <div id="draft-bullet-drawer" className="p-3 rounded-xl border border-zinc-800 bg-zinc-900/80 space-y-2 max-h-56 overflow-y-auto dark-scrollbar">
+                      <div className="text-[11px] font-mono text-zinc-400 uppercase tracking-wider font-semibold">
+                        Select a bullet point from your draft to populate and target for in-place replacement:
+                      </div>
+                      <div className="space-y-1.5">
+                        {extractedBulletsFromDraft.map((b, i) => (
+                          <button
+                            key={i}
+                            data-bullet-drawer-btn={i}
+                            type="button"
+                            onClick={() => {
+                              setBulletInput(b.cleanedText);
+                              setIsBulletPickerOpen(false);
+                            }}
+                            className="w-full text-left p-2 rounded-lg border border-zinc-800 bg-black hover:border-zinc-600 hover:bg-zinc-950 transition-colors cursor-pointer flex items-start gap-2 text-xs font-mono text-zinc-300 hover:text-white"
+                          >
+                            <span className="text-[10px] font-mono text-zinc-500 shrink-0 mt-0.5">L{b.lineIndex} [{b.section}]</span>
+                            <span className="truncate flex-1">{b.cleanedText}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   <textarea
                     value={bulletInput}
@@ -2119,6 +2456,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                   {/* Primary Trigger Button */}
                   <div className="pt-2 flex justify-end">
                     <button
+                      id="transform-bullet-btn"
                       type="button"
                       onClick={handleOptimizeBullet}
                       disabled={isOptimizingBullet || !bulletInput.trim()}
@@ -2223,15 +2561,24 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                                 </button>
 
                                 <button
+                                  id={idx === 0 ? "apply-bullet-btn-0" : undefined}
                                   type="button"
                                   onClick={() => handleApplyBulletToDraft(v.rewritten, idx)}
                                   className="px-3.5 py-1.5 rounded-lg bg-white text-black text-xs font-mono font-bold hover:bg-zinc-200 transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
-                                  title="Replace or append this bullet point in your live working draft below"
+                                  title="Replace this bullet point in-place at its original position in your draft"
                                 >
                                   {appliedBulletIdx === idx ? (
                                     <>
                                       <Check className="w-3.5 h-3.5 text-black" />
-                                      Applied to Draft!
+                                      {appliedBulletFeedback ? (
+                                        appliedBulletFeedback.isAppended ? (
+                                          "Appended to End"
+                                        ) : (
+                                          `Replaced L${appliedBulletFeedback.lineIndex} In-Place!`
+                                        )
+                                      ) : (
+                                        "Applied to Draft!"
+                                      )}
                                     </>
                                   ) : (
                                     <>
@@ -2245,6 +2592,18 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                           </div>
                         ))}
                       </div>
+
+                      {/* In-Place Replacement Toast / Banner */}
+                      {appliedBulletFeedback && (
+                        <div className="p-3.5 rounded-xl border border-zinc-700 bg-zinc-900 text-xs font-mono text-white flex items-center gap-2.5">
+                          <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
+                          <span>
+                            {appliedBulletFeedback.isAppended
+                              ? "Bullet point appended cleanly to the end of your resume draft."
+                              : `Successfully replaced original bullet in-place at Line ${appliedBulletFeedback.lineIndex} with original bullet formatting preserved!`}
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
@@ -2283,6 +2642,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                     </button>
 
                     <button
+                      id="export-resume-btn"
                       type="button"
                       onClick={() => setIsExportResumeOpen(true)}
                       disabled={!resumeText.trim()}
@@ -2738,7 +3098,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
             jobList.find((j) => j.id === selectedJobId)?.title || 
             "Target Role Benchmark"
           }
-          candidateName={parsedData?.personal_info?.name || "Evaluated Candidate Profile"}
+          candidateName={(parsedData as any)?.personal_info?.name || resumeText.split(/\r?\n/).find((l) => l.trim().length > 0) || "Evaluated Candidate Profile"}
         />
       )}
 
@@ -2761,7 +3121,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
         isOpen={isExportResumeOpen}
         onClose={() => setIsExportResumeOpen(false)}
         resumeText={resumeText}
-        candidateName={parsedData?.personal_info?.name || "Evaluated Candidate Profile"}
+        candidateName={(parsedData as any)?.personal_info?.name || resumeText.split(/\r?\n/).find((l) => l.trim().length > 0) || "Evaluated Candidate Profile"}
         targetRole={
           jobList.find((j) => j.id === selectedJobId)?.title || 
           "Target Role Benchmark"

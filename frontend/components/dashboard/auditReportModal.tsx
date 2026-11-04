@@ -351,7 +351,7 @@ export default function AuditReportModal({
                     {critique.interview_questions.slice(0, 3).map((q, idx) => (
                       <div key={idx} className="text-xs font-mono text-zinc-300 print:text-zinc-800 bg-black p-2.5 rounded-lg border border-zinc-800 print:bg-zinc-50 print:border-zinc-300">
                         <div className="font-semibold text-white print:text-black">Q{idx + 1}: {q.question}</div>
-                        <div className="text-[11px] text-zinc-400 print:text-zinc-600 mt-1">Focus: {q.focus_area}</div>
+                        <div className="text-[11px] text-zinc-400 print:text-zinc-600 mt-1">Rationale: {q.rationale}</div>
                       </div>
                     ))}
                   </div>

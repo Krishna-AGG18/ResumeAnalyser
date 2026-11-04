@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { optimizeBulletPoint, generateExecutiveCritique } from '../services/aiService.js';
+import { optimizeBulletPoint, generateExecutiveCritique, optimizeFullResume } from '../services/aiService.js';
 
 export async function handleOptimizeBullet(req: Request, res: Response) {
   try {
@@ -63,6 +63,36 @@ export async function handleGenerateCritique(req: Request, res: Response) {
     return res.status(500).json({
       data: null,
       error: { code: 'AI_SERVICE_ERROR', message: error.message || 'Failed to generate AI executive critique' },
+    });
+  }
+}
+
+export async function handleOptimizeFullResume(req: Request, res: Response) {
+  try {
+    const { resumeText, targetRole, missingSkills } = req.body;
+
+    if (!resumeText || typeof resumeText !== 'string' || !resumeText.trim()) {
+      return res.status(400).json({
+        data: null,
+        error: { code: 'VALIDATION_ERROR', message: 'A non-empty resumeText string is required.' },
+      });
+    }
+
+    const result = await optimizeFullResume(resumeText.trim(), targetRole, missingSkills);
+
+    return res.json({
+      data: result,
+      error: null,
+      meta: {
+        model: process.env.OPENROUTER_MODEL || 'nvidia/nemotron-3.5-lightning',
+        timestamp: new Date().toISOString(),
+      },
+    });
+  } catch (error: any) {
+    console.error('Error optimizing full resume with Nemotron:', error);
+    return res.status(500).json({
+      data: null,
+      error: { code: 'AI_SERVICE_ERROR', message: error.message || 'Failed to optimize full resume' },
     });
   }
 }

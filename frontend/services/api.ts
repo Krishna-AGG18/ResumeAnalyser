@@ -105,6 +105,18 @@ export interface BulletOptimizationResponse {
   critique: string;
 }
 
+export interface FullResumeOptimizationResponse {
+  optimized_resume_text: string;
+  summary_of_changes: string[];
+  key_improvements: {
+    section: string;
+    before: string;
+    after: string;
+    reason: string;
+  }[];
+  estimated_score_boost: number;
+}
+
 export interface ExecutiveCritiqueResponse {
   verdict: string;
   verdict_summary: string;
@@ -437,6 +449,26 @@ export class ApiService {
     const json = await res.json();
     if (!res.ok || json.error) {
       throw new Error(json.error?.message || 'Failed to optimize bullet point with Nemotron');
+    }
+    return json.data;
+  }
+
+  /**
+   * Complete End-to-End Resume Optimization with NVIDIA Nemotron
+   */
+  static async optimizeFullResume(
+    resumeText: string,
+    targetRole?: string,
+    missingSkills?: string[]
+  ): Promise<FullResumeOptimizationResponse> {
+    const res = await fetch(`${API_BASE_URL}/ai/optimize-full-resume`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ resumeText, targetRole, missingSkills }),
+    });
+    const json = await res.json();
+    if (!res.ok || json.error) {
+      throw new Error(json.error?.message || 'Failed to optimize full resume with Nemotron');
     }
     return json.data;
   }
