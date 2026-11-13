@@ -17,7 +17,372 @@
       "created_at": "2026-11-02T06:20:29.498Z"
     }
   ],
-  "resumes": [],
+  "resumes": [
+    {
+      "id": "res_1794549417588",
+      "user_id": "usr_demo_recruiter",
+      "file_name": "Krishna_Resume.pdf",
+      "raw_text": "KRISHNA\nkraggr2909@gmail.com | +91 9315393723 | Delhi, India\nPortfolio: krishnaaggarwal.netlify.app | GitHub: github.com/Krishna-AGG18 | LinkedIn: linkedin.com/in/krishnawd | LeetCode: leetcode.com/Krishna_2909\nSUMMARY\nFull-Stack Developer with hands-on experience across React, Node.js/Express, MongoDB, and Python (FastAPI), building secure, end-to-end\nweb applications. Skilled in authentication and REST API design, with a solid front-end foundation in React and a growing interest in backend\nsystems and AI-driven tools.\nSKILLS\nLanguages: C, Java, JavaScript, Python, HTML, CSS\nDatabases: MongoDB, Mongoose, MySQL\nFrontend: React.js, Tailwind CSS, Bootstrap, Framer Motion\nTools & Testing: Git, GitHub, Postman, Appwrite, Firebase, Netlify\nBackend: Node.js, Express.js, FastAPI, REST APIs, JWT\nDSA: Arrays, Linked List, Stack, Recursion, Tree\nData/ ML: Numpy, Pandas, Matplotlib, Scikit-learn, Linear Regression\nEXPERIENCE\nFull-Stack Developer Intern — Lumzy, Noida\nJul 2026 – Aug 2026\n● Contributed to two internal FastAPI web applications - a survey tool and a project management tool - across UI development and backend\nsupport.\n● Built and refined frontend components for the organization's official website, focusing on responsiveness and usability.\n● Performed functional testing across live sites to identify and report bugs before release.\nPROJECTS\nWorkLoom – Full-Stack Project Management Tool\nLink : work-loom-liart.vercel.app\n● Built a full-stack, Jira-style project management platform solo, end-to-end, using the MERN stack (MongoDB, Express, React, Node.js).\n● Implemented secure JWT-based authentication and authorization with Express middleware, including rate limiting and sanitization against\nNoSQL injection and XSS.\n● Designed MongoDB schemas with Mongoose and built validation middleware for robust request handling across all API endpoints.\n● Crafted an interactive, animated UI with Tailwind CSS and Framer Motion, including drag-and-drop boards and smooth-scroll interactions.\nResumind – AI Resume Analyzer\nLink : ai-resume-navy.vercel.app\n● Built an AI-powered resume analyzer to speed up and improve the accuracy of resume evaluations.\n● Architected the frontend using React (Vite) and TypeScript with React Router v7, prioritizing clean design and smooth navigation.\n● Integrated authentication, AI-driven analysis, and cloud storage using Puter.js for reliable, scalable functionality.\nThoughtHaven – Full-Stack Blog Application\nLink : thoughthaven.netlify.app\n● Developed a full-stack blogging platform using React 19 and Tailwind CSS.\n● Connected Appwrite (BaaS) for secure JWT authentication, database operations, and media storage.\n● Built complete post management with the TinyMCE editor, supporting rich-text authoring, editing, and author-specific access control.\nASKIO & Echosait – AI & Voice-Enabled Web Apps\nLink : askio.netlify.app | echosait.netlify.app\n● Built ASKIO, an AI-powered chatbot supporting chat, content generation, code assistance, and translation using React and the Google\nGemini API.\n● Designed a clean, responsive UI with React, Tailwind CSS, and React Router.\n● Built Echosait, a text-to-speech app using the Web Speech Synthesis API for real-time voice output with a responsive, intuitive interface.\nNote Nostre – Full-Stack Notes App\nLink : fire-base-notes-app.vercel.app\n● Designed a full-stack notes application using React, Tailwind CSS, and Firebase with real-time data sync and user authentication.\n● Integrated the TinyMCE rich-text editor for note formatting, with automatic categorization by year and month.\n● Strengthened understanding of frontend-backend connectivity and responsive UI design.\nACHIEVEMENTS\nSAP AIDEVCON 2025 – Offline Conference & Hackathon\nNovember 2025\n● Selected to attend SAP AIDEVCON 2025 as one of the few student participants among industry professionals, gaining first-hand exposure\nto SAP BTP, AI-driven solutions, and enterprise application development.\n● Won the hackathon as part of a team that built EduPirate, an SAP-powered platform tackling EdTech content piracy.\nEDUCATION\nMaharaja Surajmal Institute – GGSIP University, BCA\nAug 2024 – Present\nCGPA: 9.79\nKendriya Vidyalaya No. 1, Delhi Cantt — Science with Computer Science\nAug 2022 – Mar 2024\nCERTIFICATIONS\nData Analyst – SAP Analytics Cloud, SAP (Mar 2026) | Introduction to Generative AI, Simplilearn (Jul 2025)\nLANGUAGES\nEnglish, Hindi\n",
+      "sections": {
+        "CONTACT": "KRISHNA\nkraggr2909@gmail.com | +91 9315393723 | Delhi, India\nPortfolio: krishnaaggarwal.netlify.app | GitHub: github.com/Krishna-AGG18 | LinkedIn: linkedin.com/in/krishnawd | LeetCode: leetcode.com/Krishna_2909",
+        "SUMMARY": "Full-Stack Developer with hands-on experience across React, Node.js/Express, MongoDB, and Python (FastAPI), building secure, end-to-end\nweb applications. Skilled in authentication and REST API design, with a solid front-end foundation in React and a growing interest in backend\nsystems and AI-driven tools.",
+        "SKILLS": "Languages: C, Java, JavaScript, Python, HTML, CSS\nDatabases: MongoDB, Mongoose, MySQL\nFrontend: React.js, Tailwind CSS, Bootstrap, Framer Motion\nTools & Testing: Git, GitHub, Postman, Appwrite, Firebase, Netlify\nBackend: Node.js, Express.js, FastAPI, REST APIs, JWT\nDSA: Arrays, Linked List, Stack, Recursion, Tree\nData/ ML: Numpy, Pandas, Matplotlib, Scikit-learn, Linear Regression",
+        "EXPERIENCE": "Full-Stack Developer Intern — Lumzy, Noida\nJul 2026 – Aug 2026\n● Contributed to two internal FastAPI web applications - a survey tool and a project management tool - across UI development and backend\nsupport.\n● Built and refined frontend components for the organization's official website, focusing on responsiveness and usability.\n● Performed functional testing across live sites to identify and report bugs before release.",
+        "PROJECTS": "WorkLoom – Full-Stack Project Management Tool\nLink : work-loom-liart.vercel.app\n● Built a full-stack, Jira-style project management platform solo, end-to-end, using the MERN stack (MongoDB, Express, React, Node.js).\n● Implemented secure JWT-based authentication and authorization with Express middleware, including rate limiting and sanitization against\nNoSQL injection and XSS.\n● Designed MongoDB schemas with Mongoose and built validation middleware for robust request handling across all API endpoints.\n● Crafted an interactive, animated UI with Tailwind CSS and Framer Motion, including drag-and-drop boards and smooth-scroll interactions.\nResumind – AI Resume Analyzer\nLink : ai-resume-navy.vercel.app\n● Built an AI-powered resume analyzer to speed up and improve the accuracy of resume evaluations.\n● Architected the frontend using React (Vite) and TypeScript with React Router v7, prioritizing clean design and smooth navigation.\n● Integrated authentication, AI-driven analysis, and cloud storage using Puter.js for reliable, scalable functionality.\nThoughtHaven – Full-Stack Blog Application\nLink : thoughthaven.netlify.app\n● Developed a full-stack blogging platform using React 19 and Tailwind CSS.\n● Connected Appwrite (BaaS) for secure JWT authentication, database operations, and media storage.\n● Built complete post management with the TinyMCE editor, supporting rich-text authoring, editing, and author-specific access control.\nASKIO & Echosait – AI & Voice-Enabled Web Apps\nLink : askio.netlify.app | echosait.netlify.app\n● Built ASKIO, an AI-powered chatbot supporting chat, content generation, code assistance, and translation using React and the Google\nGemini API.\n● Designed a clean, responsive UI with React, Tailwind CSS, and React Router.\n● Built Echosait, a text-to-speech app using the Web Speech Synthesis API for real-time voice output with a responsive, intuitive interface.\nNote Nostre – Full-Stack Notes App\nLink : fire-base-notes-app.vercel.app\n● Designed a full-stack notes application using React, Tailwind CSS, and Firebase with real-time data sync and user authentication.\n● Integrated the TinyMCE rich-text editor for note formatting, with automatic categorization by year and month.\n● Strengthened understanding of frontend-backend connectivity and responsive UI design.",
+        "ACHIEVEMENTS": "SAP AIDEVCON 2025 – Offline Conference & Hackathon\nNovember 2025\n● Selected to attend SAP AIDEVCON 2025 as one of the few student participants among industry professionals, gaining first-hand exposure\nto SAP BTP, AI-driven solutions, and enterprise application development.\n● Won the hackathon as part of a team that built EduPirate, an SAP-powered platform tackling EdTech content piracy.",
+        "EDUCATION": "Maharaja Surajmal Institute – GGSIP University, BCA\nAug 2024 – Present\nCGPA: 9.79\nKendriya Vidyalaya No. 1, Delhi Cantt — Science with Computer Science\nAug 2022 – Mar 2024",
+        "CERTIFICATIONS": "Data Analyst – SAP Analytics Cloud, SAP (Mar 2026) | Introduction to Generative AI, Simplilearn (Jul 2025)",
+        "LANGUAGES": "English, Hindi"
+      },
+      "skills": [
+        {
+          "canonical_name": "Framer Motion",
+          "category": "Frameworks & Libraries",
+          "raw_mention": "Framer Motion",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "Tailwind CSS",
+          "category": "Frameworks & Libraries",
+          "raw_mention": "Tailwind CSS",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "Scikit-learn",
+          "category": "Data & ML",
+          "raw_mention": "Scikit-learn",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "JavaScript",
+          "category": "Languages",
+          "raw_mention": "JavaScript",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "TypeScript",
+          "category": "Languages",
+          "raw_mention": "TypeScript",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "Express.js",
+          "category": "Frameworks & Libraries",
+          "raw_mention": "Express.js",
+          "match_type": "alias"
+        },
+        {
+          "canonical_name": "Matplotlib",
+          "category": "Data & ML",
+          "raw_mention": "Matplotlib",
+          "match_type": "alias"
+        },
+        {
+          "canonical_name": "Bootstrap",
+          "category": "Frameworks & Libraries",
+          "raw_mention": "Bootstrap",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "REST API",
+          "category": "Concepts & Architecture",
+          "raw_mention": "REST APIs",
+          "match_type": "alias"
+        },
+        {
+          "canonical_name": "React",
+          "category": "Frameworks & Libraries",
+          "raw_mention": "React.js",
+          "match_type": "alias"
+        },
+        {
+          "canonical_name": "Mongoose",
+          "category": "Databases",
+          "raw_mention": "Mongoose",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "Firebase",
+          "category": "Tools & Platforms",
+          "raw_mention": "Firebase",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "Appwrite",
+          "category": "Tools & Platforms",
+          "raw_mention": "Appwrite",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "Node.js",
+          "category": "Frameworks & Libraries",
+          "raw_mention": "Node.js",
+          "match_type": "alias"
+        },
+        {
+          "canonical_name": "FastAPI",
+          "category": "Frameworks & Libraries",
+          "raw_mention": "FastAPI",
+          "match_type": "alias"
+        },
+        {
+          "canonical_name": "MongoDB",
+          "category": "Databases",
+          "raw_mention": "MongoDB",
+          "match_type": "alias"
+        },
+        {
+          "canonical_name": "Postman",
+          "category": "Tools & Platforms",
+          "raw_mention": "Postman",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "Python",
+          "category": "Languages",
+          "raw_mention": "Python",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "Git",
+          "category": "Tools & Platforms",
+          "raw_mention": "GitHub",
+          "match_type": "alias"
+        },
+        {
+          "canonical_name": "Pandas",
+          "category": "Data & ML",
+          "raw_mention": "Pandas",
+          "match_type": "alias"
+        },
+        {
+          "canonical_name": "MySQL",
+          "category": "Databases",
+          "raw_mention": "MySQL",
+          "match_type": "alias"
+        },
+        {
+          "canonical_name": "NumPy",
+          "category": "Data & ML",
+          "raw_mention": "Numpy",
+          "match_type": "alias"
+        },
+        {
+          "canonical_name": "Java",
+          "category": "Languages",
+          "raw_mention": "Java",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "HTML",
+          "category": "Languages",
+          "raw_mention": "HTML",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "Vite",
+          "category": "Tools & Platforms",
+          "raw_mention": "Vite",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "CSS",
+          "category": "Languages",
+          "raw_mention": "CSS",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "C",
+          "category": "Languages",
+          "raw_mention": "C",
+          "match_type": "exact"
+        }
+      ],
+      "created_at": "2026-11-13T05:56:57.588Z"
+    },
+    {
+      "id": "res_1794550686711",
+      "user_id": "usr_demo_recruiter",
+      "file_name": "Krishna_Resume.pdf",
+      "raw_text": "KRISHNA\nkraggr2909@gmail.com | +91 9315393723 | Delhi, India\nPortfolio: krishnaaggarwal.netlify.app | GitHub: github.com/Krishna-AGG18 | LinkedIn: linkedin.com/in/krishnawd | LeetCode: leetcode.com/Krishna_2909\nSUMMARY\nFull-Stack Developer with hands-on experience across React, Node.js/Express, MongoDB, and Python (FastAPI), building secure, end-to-end\nweb applications. Skilled in authentication and REST API design, with a solid front-end foundation in React and a growing interest in backend\nsystems and AI-driven tools.\nSKILLS\nLanguages: C, Java, JavaScript, Python, HTML, CSS\nDatabases: MongoDB, Mongoose, MySQL\nFrontend: React.js, Tailwind CSS, Bootstrap, Framer Motion\nTools & Testing: Git, GitHub, Postman, Appwrite, Firebase, Netlify\nBackend: Node.js, Express.js, FastAPI, REST APIs, JWT\nDSA: Arrays, Linked List, Stack, Recursion, Tree\nData/ ML: Numpy, Pandas, Matplotlib, Scikit-learn, Linear Regression\nEXPERIENCE\nFull-Stack Developer Intern — Lumzy, Noida\nJul 2026 – Aug 2026\n● Contributed to two internal FastAPI web applications - a survey tool and a project management tool - across UI development and backend\nsupport.\n● Built and refined frontend components for the organization's official website, focusing on responsiveness and usability.\n● Performed functional testing across live sites to identify and report bugs before release.\nPROJECTS\nWorkLoom – Full-Stack Project Management Tool\nLink : work-loom-liart.vercel.app\n● Built a full-stack, Jira-style project management platform solo, end-to-end, using the MERN stack (MongoDB, Express, React, Node.js).\n● Implemented secure JWT-based authentication and authorization with Express middleware, including rate limiting and sanitization against\nNoSQL injection and XSS.\n● Designed MongoDB schemas with Mongoose and built validation middleware for robust request handling across all API endpoints.\n● Crafted an interactive, animated UI with Tailwind CSS and Framer Motion, including drag-and-drop boards and smooth-scroll interactions.\nResumind – AI Resume Analyzer\nLink : ai-resume-navy.vercel.app\n● Built an AI-powered resume analyzer to speed up and improve the accuracy of resume evaluations.\n● Architected the frontend using React (Vite) and TypeScript with React Router v7, prioritizing clean design and smooth navigation.\n● Integrated authentication, AI-driven analysis, and cloud storage using Puter.js for reliable, scalable functionality.\nThoughtHaven – Full-Stack Blog Application\nLink : thoughthaven.netlify.app\n● Developed a full-stack blogging platform using React 19 and Tailwind CSS.\n● Connected Appwrite (BaaS) for secure JWT authentication, database operations, and media storage.\n● Built complete post management with the TinyMCE editor, supporting rich-text authoring, editing, and author-specific access control.\nASKIO & Echosait – AI & Voice-Enabled Web Apps\nLink : askio.netlify.app | echosait.netlify.app\n● Built ASKIO, an AI-powered chatbot supporting chat, content generation, code assistance, and translation using React and the Google\nGemini API.\n● Designed a clean, responsive UI with React, Tailwind CSS, and React Router.\n● Built Echosait, a text-to-speech app using the Web Speech Synthesis API for real-time voice output with a responsive, intuitive interface.\nNote Nostre – Full-Stack Notes App\nLink : fire-base-notes-app.vercel.app\n● Designed a full-stack notes application using React, Tailwind CSS, and Firebase with real-time data sync and user authentication.\n● Integrated the TinyMCE rich-text editor for note formatting, with automatic categorization by year and month.\n● Strengthened understanding of frontend-backend connectivity and responsive UI design.\nACHIEVEMENTS\nSAP AIDEVCON 2025 – Offline Conference & Hackathon\nNovember 2025\n● Selected to attend SAP AIDEVCON 2025 as one of the few student participants among industry professionals, gaining first-hand exposure\nto SAP BTP, AI-driven solutions, and enterprise application development.\n● Won the hackathon as part of a team that built EduPirate, an SAP-powered platform tackling EdTech content piracy.\nEDUCATION\nMaharaja Surajmal Institute – GGSIP University, BCA\nAug 2024 – Present\nCGPA: 9.79\nKendriya Vidyalaya No. 1, Delhi Cantt — Science with Computer Science\nAug 2022 – Mar 2024\nCERTIFICATIONS\nData Analyst – SAP Analytics Cloud, SAP (Mar 2026) | Introduction to Generative AI, Simplilearn (Jul 2025)\nLANGUAGES\nEnglish, Hindi\n",
+      "sections": {
+        "CONTACT": "KRISHNA\nkraggr2909@gmail.com | +91 9315393723 | Delhi, India\nPortfolio: krishnaaggarwal.netlify.app | GitHub: github.com/Krishna-AGG18 | LinkedIn: linkedin.com/in/krishnawd | LeetCode: leetcode.com/Krishna_2909",
+        "SUMMARY": "Full-Stack Developer with hands-on experience across React, Node.js/Express, MongoDB, and Python (FastAPI), building secure, end-to-end\nweb applications. Skilled in authentication and REST API design, with a solid front-end foundation in React and a growing interest in backend\nsystems and AI-driven tools.",
+        "SKILLS": "Languages: C, Java, JavaScript, Python, HTML, CSS\nDatabases: MongoDB, Mongoose, MySQL\nFrontend: React.js, Tailwind CSS, Bootstrap, Framer Motion\nTools & Testing: Git, GitHub, Postman, Appwrite, Firebase, Netlify\nBackend: Node.js, Express.js, FastAPI, REST APIs, JWT\nDSA: Arrays, Linked List, Stack, Recursion, Tree\nData/ ML: Numpy, Pandas, Matplotlib, Scikit-learn, Linear Regression",
+        "EXPERIENCE": "Full-Stack Developer Intern — Lumzy, Noida\nJul 2026 – Aug 2026\n● Contributed to two internal FastAPI web applications - a survey tool and a project management tool - across UI development and backend\nsupport.\n● Built and refined frontend components for the organization's official website, focusing on responsiveness and usability.\n● Performed functional testing across live sites to identify and report bugs before release.",
+        "PROJECTS": "WorkLoom – Full-Stack Project Management Tool\nLink : work-loom-liart.vercel.app\n● Built a full-stack, Jira-style project management platform solo, end-to-end, using the MERN stack (MongoDB, Express, React, Node.js).\n● Implemented secure JWT-based authentication and authorization with Express middleware, including rate limiting and sanitization against\nNoSQL injection and XSS.\n● Designed MongoDB schemas with Mongoose and built validation middleware for robust request handling across all API endpoints.\n● Crafted an interactive, animated UI with Tailwind CSS and Framer Motion, including drag-and-drop boards and smooth-scroll interactions.\nResumind – AI Resume Analyzer\nLink : ai-resume-navy.vercel.app\n● Built an AI-powered resume analyzer to speed up and improve the accuracy of resume evaluations.\n● Architected the frontend using React (Vite) and TypeScript with React Router v7, prioritizing clean design and smooth navigation.\n● Integrated authentication, AI-driven analysis, and cloud storage using Puter.js for reliable, scalable functionality.\nThoughtHaven – Full-Stack Blog Application\nLink : thoughthaven.netlify.app\n● Developed a full-stack blogging platform using React 19 and Tailwind CSS.\n● Connected Appwrite (BaaS) for secure JWT authentication, database operations, and media storage.\n● Built complete post management with the TinyMCE editor, supporting rich-text authoring, editing, and author-specific access control.\nASKIO & Echosait – AI & Voice-Enabled Web Apps\nLink : askio.netlify.app | echosait.netlify.app\n● Built ASKIO, an AI-powered chatbot supporting chat, content generation, code assistance, and translation using React and the Google\nGemini API.\n● Designed a clean, responsive UI with React, Tailwind CSS, and React Router.\n● Built Echosait, a text-to-speech app using the Web Speech Synthesis API for real-time voice output with a responsive, intuitive interface.\nNote Nostre – Full-Stack Notes App\nLink : fire-base-notes-app.vercel.app\n● Designed a full-stack notes application using React, Tailwind CSS, and Firebase with real-time data sync and user authentication.\n● Integrated the TinyMCE rich-text editor for note formatting, with automatic categorization by year and month.\n● Strengthened understanding of frontend-backend connectivity and responsive UI design.",
+        "ACHIEVEMENTS": "SAP AIDEVCON 2025 – Offline Conference & Hackathon\nNovember 2025\n● Selected to attend SAP AIDEVCON 2025 as one of the few student participants among industry professionals, gaining first-hand exposure\nto SAP BTP, AI-driven solutions, and enterprise application development.\n● Won the hackathon as part of a team that built EduPirate, an SAP-powered platform tackling EdTech content piracy.",
+        "EDUCATION": "Maharaja Surajmal Institute – GGSIP University, BCA\nAug 2024 – Present\nCGPA: 9.79\nKendriya Vidyalaya No. 1, Delhi Cantt — Science with Computer Science\nAug 2022 – Mar 2024",
+        "CERTIFICATIONS": "Data Analyst – SAP Analytics Cloud, SAP (Mar 2026) | Introduction to Generative AI, Simplilearn (Jul 2025)",
+        "LANGUAGES": "English, Hindi"
+      },
+      "skills": [
+        {
+          "canonical_name": "Framer Motion",
+          "category": "Frameworks & Libraries",
+          "raw_mention": "Framer Motion",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "Tailwind CSS",
+          "category": "Frameworks & Libraries",
+          "raw_mention": "Tailwind CSS",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "Scikit-learn",
+          "category": "Data & ML",
+          "raw_mention": "Scikit-learn",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "JavaScript",
+          "category": "Languages",
+          "raw_mention": "JavaScript",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "TypeScript",
+          "category": "Languages",
+          "raw_mention": "TypeScript",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "Express.js",
+          "category": "Frameworks & Libraries",
+          "raw_mention": "Express.js",
+          "match_type": "alias"
+        },
+        {
+          "canonical_name": "Matplotlib",
+          "category": "Data & ML",
+          "raw_mention": "Matplotlib",
+          "match_type": "alias"
+        },
+        {
+          "canonical_name": "Bootstrap",
+          "category": "Frameworks & Libraries",
+          "raw_mention": "Bootstrap",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "REST API",
+          "category": "Concepts & Architecture",
+          "raw_mention": "REST APIs",
+          "match_type": "alias"
+        },
+        {
+          "canonical_name": "React",
+          "category": "Frameworks & Libraries",
+          "raw_mention": "React.js",
+          "match_type": "alias"
+        },
+        {
+          "canonical_name": "Mongoose",
+          "category": "Databases",
+          "raw_mention": "Mongoose",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "Firebase",
+          "category": "Tools & Platforms",
+          "raw_mention": "Firebase",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "Appwrite",
+          "category": "Tools & Platforms",
+          "raw_mention": "Appwrite",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "Node.js",
+          "category": "Frameworks & Libraries",
+          "raw_mention": "Node.js",
+          "match_type": "alias"
+        },
+        {
+          "canonical_name": "FastAPI",
+          "category": "Frameworks & Libraries",
+          "raw_mention": "FastAPI",
+          "match_type": "alias"
+        },
+        {
+          "canonical_name": "MongoDB",
+          "category": "Databases",
+          "raw_mention": "MongoDB",
+          "match_type": "alias"
+        },
+        {
+          "canonical_name": "Postman",
+          "category": "Tools & Platforms",
+          "raw_mention": "Postman",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "Python",
+          "category": "Languages",
+          "raw_mention": "Python",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "Git",
+          "category": "Tools & Platforms",
+          "raw_mention": "GitHub",
+          "match_type": "alias"
+        },
+        {
+          "canonical_name": "Pandas",
+          "category": "Data & ML",
+          "raw_mention": "Pandas",
+          "match_type": "alias"
+        },
+        {
+          "canonical_name": "MySQL",
+          "category": "Databases",
+          "raw_mention": "MySQL",
+          "match_type": "alias"
+        },
+        {
+          "canonical_name": "NumPy",
+          "category": "Data & ML",
+          "raw_mention": "Numpy",
+          "match_type": "alias"
+        },
+        {
+          "canonical_name": "Java",
+          "category": "Languages",
+          "raw_mention": "Java",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "HTML",
+          "category": "Languages",
+          "raw_mention": "HTML",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "Vite",
+          "category": "Tools & Platforms",
+          "raw_mention": "Vite",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "CSS",
+          "category": "Languages",
+          "raw_mention": "CSS",
+          "match_type": "exact"
+        },
+        {
+          "canonical_name": "C",
+          "category": "Languages",
+          "raw_mention": "C",
+          "match_type": "exact"
+        }
+      ],
+      "created_at": "2026-11-13T06:18:06.711Z"
+    }
+  ],
   "jobs": [
     {
       "id": "job_fullstack_benchmark",
@@ -71,6 +436,64 @@
     }
   ],
   "analyses": [
+    {
+      "id": "ans_1794549619750",
+      "user_id": "usr_demo_recruiter",
+      "resume_id": "manual",
+      "job_id": "manual",
+      "overall_score": 44.6,
+      "component_scores": {
+        "skill_match": 0.4,
+        "semantic_similarity": 0.39,
+        "experience_match": 0.82,
+        "keyword_coverage": 0,
+        "education_match": 0.85
+      },
+      "matched_skills": [
+        "Git",
+        "Python"
+      ],
+      "missing_skills": [
+        "AWS",
+        "Docker",
+        "Kubernetes"
+      ],
+      "related_skills": [],
+      "recommendations": [
+        "Consider highlighting experience with key missing role requirements: AWS, Docker, Kubernetes.",
+        "Align your resume bullet points with technical terminology used in the job description."
+      ],
+      "created_at": "2026-11-13T06:00:19.750Z"
+    },
+    {
+      "id": "ans_1794549577591",
+      "user_id": "usr_demo_recruiter",
+      "resume_id": "manual",
+      "job_id": "manual",
+      "overall_score": 44.6,
+      "component_scores": {
+        "skill_match": 0.4,
+        "semantic_similarity": 0.39,
+        "experience_match": 0.82,
+        "keyword_coverage": 0,
+        "education_match": 0.85
+      },
+      "matched_skills": [
+        "Git",
+        "Python"
+      ],
+      "missing_skills": [
+        "AWS",
+        "Docker",
+        "Kubernetes"
+      ],
+      "related_skills": [],
+      "recommendations": [
+        "Consider highlighting experience with key missing role requirements: AWS, Docker, Kubernetes.",
+        "Align your resume bullet points with technical terminology used in the job description."
+      ],
+      "created_at": "2026-11-13T05:59:37.591Z"
+    },
     {
       "id": "ans_1793605122532",
       "user_id": "guest",

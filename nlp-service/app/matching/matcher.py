@@ -1,4 +1,5 @@
 import math
+import os
 from typing import List, Dict, Tuple
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
@@ -8,19 +9,50 @@ from app.models.schemas import (
 from app.extraction.skill_extractor import SkillExtractor
 from app.preprocessing.text_cleaner import TextCleaner
 
-# Optional SBERT Transformer Integration
-try:
-    from sentence_transformers import SentenceTransformer
-    sbert_model = SentenceTransformer('all-MiniLM-L6-v2')
-except Exception:
-    sbert_model = None
+# Optional SBERT Transformer Integration (Lazy-loaded to keep boot RAM < 50MB)
+_sbert_model = None
+_sbert_attempted = False
+
+def get_sbert_model():
+    """Lazy load SBERT model with constrained thread count to avoid OOM on 512MB RAM instances."""
+    global _sbert_model, _sbert_attempted
+    if _sbert_attempted:
+        return _sbert_model
+
+    _sbert_attempted = True
+
+    # Check if SBERT is disabled via environment variable
+    if os.getenv("DISABLE_SBERT", "false").lower() in ("true", "1", "yes"):
+        print("SBERT disabled via DISABLE_SBERT. Using TF-IDF semantic vectorizer.")
+        _sbert_model = None
+        return None
+
+    try:
+        # Constrain thread count to reduce memory footprint on containers
+        os.environ["OMP_NUM_THREADS"] = "1"
+        os.environ["MKL_NUM_THREADS"] = "1"
+        import torch
+        torch.set_num_threads(1)
+
+        from sentence_transformers import SentenceTransformer
+        print("Loading lightweight SBERT model (all-MiniLM-L6-v2)...")
+        _sbert_model = SentenceTransformer('all-MiniLM-L6-v2')
+        print("SBERT model loaded successfully.")
+    except Exception as e:
+        print(f"Notice: SBERT could not be initialized ({e}). Using robust TF-IDF fallback.")
+        _sbert_model = None
+
+    return _sbert_model
 
 class MatchingEngine:
     """Matching engine combining lexical skill extraction, SBERT / TF-IDF semantic similarity, and gap analysis."""
     
     def __init__(self):
         self.skill_extractor = SkillExtractor()
-        self.sbert = sbert_model
+
+    @property
+    def sbert(self):
+        return get_sbert_model()
 
     def calculate_semantic_similarity(self, text1: str, text2: str) -> float:
         """Compute deep neural SBERT vector cosine similarity with TF-IDF fallback."""
