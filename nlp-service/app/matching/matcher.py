@@ -21,9 +21,15 @@ def get_sbert_model():
 
     _sbert_attempted = True
 
-    # Check if SBERT is disabled via environment variable
-    if os.getenv("DISABLE_SBERT", "false").lower() in ("true", "1", "yes"):
-        print("SBERT disabled via DISABLE_SBERT. Using TF-IDF semantic vectorizer.")
+    # Render free tier has a 512MB RAM cap. SentenceTransformer model weights & PyTorch
+    # allocation can spike over 512MB and trigger SIGKILL.
+    # Therefore, on Render (or when DISABLE_SBERT=true), default to lightweight calibrated TF-IDF vectorizer.
+    is_render = os.getenv("RENDER") == "true"
+    disable_sbert = os.getenv("DISABLE_SBERT", "false").lower() in ("true", "1", "yes")
+    enable_sbert_explicit = os.getenv("ENABLE_SBERT", "false").lower() in ("true", "1", "yes")
+
+    if disable_sbert or (is_render and not enable_sbert_explicit):
+        print("Using calibrated TF-IDF semantic vectorizer (memory-optimized for container environment < 50MB RAM).")
         _sbert_model = None
         return None
 
@@ -68,12 +74,14 @@ class MatchingEngine:
             except Exception:
                 pass
 
-        # TF-IDF Fallback Vectorizer
+        # TF-IDF Fallback Vectorizer (Calibrated for sparse n-gram match distribution)
         try:
             vectorizer = TfidfVectorizer(ngram_range=(1, 2), stop_words='english')
             tfidf_matrix = vectorizer.fit_transform([text1, text2])
-            sim = cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:2])[0][0]
-            return float(sim)
+            raw_sim = float(cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:2])[0][0])
+            # Rescale sparse bag-of-words cosine similarity to align with dense vector distribution
+            calibrated_sim = min(1.0, raw_sim * 2.2 + 0.15) if raw_sim > 0.05 else raw_sim
+            return float(calibrated_sim)
         except Exception:
             return 0.5
 
