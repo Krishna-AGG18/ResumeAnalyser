@@ -132,6 +132,20 @@ export interface ExecutiveCritiqueResponse {
   }[];
 }
 
+export interface CoverLetterResponse {
+  candidate_name: string;
+  recipient_title: string;
+  company_name: string;
+  salutation: string;
+  hook_paragraph: string;
+  alignment_paragraph: string;
+  gap_bridge_paragraph: string;
+  closing_paragraph: string;
+  full_letter_text: string;
+  key_hooks_used: string[];
+  tone: 'executive' | 'technical' | 'passionate';
+}
+
 export interface JobRankItem {
   jobId: string;
   title: string;
@@ -500,6 +514,38 @@ export class ApiService {
     const json = await res.json();
     if (!res.ok || json.error) {
       throw new Error(json.error?.message || 'Failed to generate AI executive critique');
+    }
+    return json.data;
+  }
+
+  /**
+   * Generate Bespoke 1-Page Cover Letter tailored to role and gaps
+   */
+  static async generateCoverLetter(
+    resumeText: string,
+    jobDescription: string,
+    targetRole?: string,
+    matchedSkills?: string[],
+    missingSkills?: string[],
+    candidateName?: string,
+    tone: 'executive' | 'technical' | 'passionate' = 'executive'
+  ): Promise<CoverLetterResponse> {
+    const res = await fetch(`${API_BASE_URL}/ai/cover-letter`, {
+      method: 'POST',
+      headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({
+        resumeText,
+        jobDescription,
+        targetRole,
+        matchedSkills,
+        missingSkills,
+        candidateName,
+        tone,
+      }),
+    });
+    const json = await res.json();
+    if (!res.ok || json.error) {
+      throw new Error(json.error?.message || 'Failed to generate tailored cover letter with Nemotron');
     }
     return json.data;
   }

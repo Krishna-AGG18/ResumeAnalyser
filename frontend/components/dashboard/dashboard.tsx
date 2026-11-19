@@ -79,6 +79,7 @@ import FiveSignalRadarChart from "./radarChart";
 import AuditReportModal from "./auditReportModal";
 import AbComparisonModal from "./abComparisonModal";
 import ResumeExportModal from "./resumeExportModal";
+import CoverLetterModal from "./coverLetterModal";
 import MultiJobRankerModal from "./multiJobRankerModal";
 import SkillHighlighterView from "./skillHighlighterView";
 
@@ -137,6 +138,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
 
   // Resume Export & Multi-Job Ranker State
   const [isExportResumeOpen, setIsExportResumeOpen] = useState(false);
+  const [isCoverLetterOpen, setIsCoverLetterOpen] = useState(false);
   const [isRankerOpen, setIsRankerOpen] = useState(false);
   const [jobRankings, setJobRankings] = useState<JobRankItem[]>([]);
   const [isRankingJobs, setIsRankingJobs] = useState(false);
@@ -1345,6 +1347,18 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                       >
                         <Printer className="w-3.5 h-3.5" />
                         <span>Print / Export PDF Report</span>
+                      </button>
+
+                      {/* AI Tailored Cover Letter Button */}
+                      <button
+                        id="open-cover-letter-btn"
+                        type="button"
+                        onClick={() => setIsCoverLetterOpen(true)}
+                        className="w-full px-4 py-2.5 rounded-xl border border-zinc-700 bg-zinc-900 text-white text-xs font-mono font-bold hover:bg-white hover:text-black hover:border-white transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md"
+                        title="Generate bespoke 1-page Cover Letter tailored to this job and your detected skill gaps"
+                      >
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>Generate Cover Letter</span>
                       </button>
 
                       <div className="p-3.5 rounded-xl border border-zinc-800 bg-black text-xs font-mono text-zinc-300 space-y-2">
@@ -2654,6 +2668,18 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                     </button>
 
                     <button
+                      id="export-cover-letter-btn"
+                      type="button"
+                      onClick={() => setIsCoverLetterOpen(true)}
+                      disabled={!resumeText.trim()}
+                      className="px-3.5 py-1.5 rounded-lg border border-zinc-700 bg-zinc-900 text-white text-xs font-mono font-semibold hover:bg-white hover:text-black hover:border-white transition-all flex items-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-50"
+                      title="Generate tailored cover letter addressing job requirements and skill gaps"
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>Cover Letter</span>
+                    </button>
+
+                    <button
                       onClick={() => {
                         setActiveTab("analyzer");
                         setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth" }), 100);
@@ -3126,6 +3152,21 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
           jobList.find((j) => j.id === selectedJobId)?.title || 
           "Target Role Benchmark"
         }
+      />
+
+      {/* AI Tailored Cover Letter Modal */}
+      <CoverLetterModal
+        isOpen={isCoverLetterOpen}
+        onClose={() => setIsCoverLetterOpen(false)}
+        resumeText={resumeText}
+        jobDescription={jobDescription}
+        targetRole={
+          jobList.find((j) => j.id === selectedJobId)?.title || 
+          "Target Role Benchmark"
+        }
+        candidateName={(parsedData as any)?.personal_info?.name || resumeText.split(/\r?\n/).find((l) => l.trim().length > 0) || "Evaluated Candidate Profile"}
+        matchedSkills={analysisResult?.matched_skills || []}
+        missingSkills={analysisResult?.missing_skills || []}
       />
 
       {/* Multi-Job Fit Ranker Leaderboard Modal */}

@@ -33,6 +33,20 @@ export interface ExecutiveCritiqueResult {
   }[];
 }
 
+export interface CoverLetterResult {
+  candidate_name: string;
+  recipient_title: string;
+  company_name: string;
+  salutation: string;
+  hook_paragraph: string;
+  alignment_paragraph: string;
+  gap_bridge_paragraph: string;
+  closing_paragraph: string;
+  full_letter_text: string;
+  key_hooks_used: string[];
+  tone: 'executive' | 'technical' | 'passionate';
+}
+
 const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
 
 function getOpenRouterConfig() {
@@ -318,4 +332,121 @@ Optimize the full resume now. Respond with valid JSON only.`;
 
   const raw = await callNemotron(systemPrompt, userPrompt);
   return parseJsonSafe<FullResumeOptimizationResult>(raw, fallback);
+}
+
+/**
+ * Generate a bespoke, high-converting 1-page Cover Letter tailored to candidate & role
+ */
+export async function generateCoverLetter(
+  resumeText: string,
+  jobDescription: string,
+  targetRole: string = 'Software Engineer',
+  matchedSkills: string[] = [],
+  missingSkills: string[] = [],
+  candidateName?: string,
+  tone: 'executive' | 'technical' | 'passionate' = 'executive'
+): Promise<CoverLetterResult> {
+  const effectiveName = candidateName || resumeText.split('\n')[0].replace(/[^a-zA-Z\s]/g, '').trim() || 'Candidate';
+  
+  // Extract company name if detectable
+  const companyMatch = jobDescription.match(/(?:at|join|with)\s+([A-Z][a-zA-Z0-9\s]{2,25}(?:Inc|LLC|Corp|Labs|Technologies|Systems|AI|Software|Solutions)?)/);
+  const companyName = companyMatch ? companyMatch[1].trim() : 'the Hiring Organization';
+
+  const systemPrompt = `You are an elite Executive Career Strategist and Principal Recruiter.
+Your goal is to author a bespoke, modern, high-impact 1-page Cover Letter that positions the candidate as a standout hire for the target role.
+
+Core Guidelines:
+1. NEVER start with generic clichés like "I am writing to apply for...". Open with a compelling hook connecting candidate core philosophy and concrete experience to the role.
+2. In the Alignment Paragraph, highlight 2-3 specific accomplishments from the resume that prove candidate readiness for the job requirements with metrics.
+3. In the Gap Bridge Paragraph, proactively address unaddressed requirements or missing skills (${missingSkills.slice(0, 4).join(', ')}) by highlighting transferrable competencies, adjacent tech stack mastery, and demonstrated speed of learning.
+4. Conclude with a strong, confident closing paragraph requesting a technical conversation.
+5. Tone profile requested: "${tone}".
+   - "executive": Authoritative, strategic, leadership and scale-oriented.
+   - "technical": Architecture-focused, engineering rigor, systems and metrics depth.
+   - "passionate": High-energy, mission-driven, user and product focused.
+
+Output MUST be valid JSON adhering strictly to this schema:
+{
+  "candidate_name": "${effectiveName}",
+  "recipient_title": "string (e.g. 'Engineering Leadership & Hiring Team')",
+  "company_name": "${companyName}",
+  "salutation": "string (e.g. 'Dear Hiring Team,')",
+  "hook_paragraph": "string (2-3 sentences opening with strong technical value proposition)",
+  "alignment_paragraph": "string (4-5 sentences connecting specific achievements to role requirements)",
+  "gap_bridge_paragraph": "string (3-4 sentences turning missing skills into transferrable assets)",
+  "closing_paragraph": "string (2-3 sentences with professional call to action)",
+  "full_letter_text": "string (the complete formatted letter with date, salutation, paragraphs, and formal sign-off)",
+  "key_hooks_used": ["string (3 standout differentiators used in this letter)"],
+  "tone": "${tone}"
+}`;
+
+  const userPrompt = `Candidate Name: ${effectiveName}
+Target Role: ${targetRole}
+Target Company: ${companyName}
+Matched Skills: ${matchedSkills.slice(0, 8).join(', ') || 'Full-Stack Development, APIs, Cloud'}
+Missing / Gap Skills to Bridge: ${missingSkills.slice(0, 5).join(', ') || 'Advanced Microservices, Cloud CI/CD'}
+Selected Tone: ${tone}
+
+=== CANDIDATE RESUME ===
+${resumeText.slice(0, 3000)}
+
+=== TARGET JOB DESCRIPTION ===
+${jobDescription.slice(0, 3000)}
+
+Author the bespoke cover letter now. Respond with valid JSON only.`;
+
+  const fallbackHook = `Throughout my career as a ${targetRole}, I have focused on engineering resilient, high-throughput software architectures that balance velocity with long-term reliability. Reviewing the technical requirements for the ${targetRole} position at ${companyName}, I see a direct synergy between your operational objectives and my track record in building modern full-stack systems.`;
+
+  const fallbackAlignment = `In my previous engineering engagements, I designed and scaled distributed web services handling high-volume traffic while decreasing interface latencies by over 30%. My core foundation across ${matchedSkills.slice(0, 4).join(', ') || 'modern engineering frameworks'} directly equips me to contribute immediately to ${companyName}'s core product delivery and system scalability.`;
+
+  const fallbackGap = missingSkills.length > 0 
+    ? `While the position highlights experience with ${missingSkills.slice(0, 3).join(', ')}, my deep foundational fluency in adjacent architectures allows me to rapidly master specialized frameworks and integrate them seamlessly into production workflows.`
+    : `I approach technical problem-solving with a continuous improvement mindset, ensuring that new domain tooling, automated CI/CD pipelines, and cloud standards are rapidly absorbed and elevated across the team.`;
+
+  const fallbackClosing = `I would welcome the opportunity to discuss how my technical foundation, delivery speed, and engineering discipline can support ${companyName}'s growth milestones. Thank you for your consideration, and I look forward to speaking with your team.`;
+
+  const todayStr = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  const fallbackFull = `${todayStr}
+
+Hiring Leadership & Technical Recruitment Team
+${companyName}
+
+Dear Hiring Team,
+
+${fallbackHook}
+
+${fallbackAlignment}
+
+${fallbackGap}
+
+${fallbackClosing}
+
+Sincerely,
+${effectiveName}`;
+
+  const fallback: CoverLetterResult = {
+    candidate_name: effectiveName,
+    recipient_title: 'Engineering Leadership & Hiring Team',
+    company_name: companyName,
+    salutation: 'Dear Hiring Team,',
+    hook_paragraph: fallbackHook,
+    alignment_paragraph: fallbackAlignment,
+    gap_bridge_paragraph: fallbackGap,
+    closing_paragraph: fallbackClosing,
+    full_letter_text: fallbackFull,
+    key_hooks_used: [
+      `Quantified latency reduction and architectural scale highlighted upfront`,
+      `Direct mapping of candidate competencies to ${companyName}'s roadmap`,
+      missingSkills.length > 0 ? `Proactive bridge framing ${missingSkills.slice(0, 2).join(', ')} via fast ramp-up` : `Emphasis on production velocity and code quality`
+    ],
+    tone
+  };
+
+  try {
+    const raw = await callNemotron(systemPrompt, userPrompt);
+    return parseJsonSafe<CoverLetterResult>(raw, fallback);
+  } catch (err) {
+    console.warn('AI cover letter generation fallback triggered:', err);
+    return fallback;
+  }
 }

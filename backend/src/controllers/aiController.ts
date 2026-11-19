@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { optimizeBulletPoint, generateExecutiveCritique, optimizeFullResume } from '../services/aiService.js';
+import { optimizeBulletPoint, generateExecutiveCritique, optimizeFullResume, generateCoverLetter } from '../services/aiService.js';
 
 export async function handleOptimizeBullet(req: Request, res: Response) {
   try {
@@ -93,6 +93,51 @@ export async function handleOptimizeFullResume(req: Request, res: Response) {
     return res.status(500).json({
       data: null,
       error: { code: 'AI_SERVICE_ERROR', message: error.message || 'Failed to optimize full resume' },
+    });
+  }
+}
+
+export async function handleGenerateCoverLetter(req: Request, res: Response) {
+  try {
+    const { resumeText, jobDescription, targetRole, matchedSkills, missingSkills, candidateName, tone } = req.body;
+
+    if (!resumeText || typeof resumeText !== 'string' || !resumeText.trim()) {
+      return res.status(400).json({
+        data: null,
+        error: { code: 'VALIDATION_ERROR', message: 'Candidate resume text is required.' },
+      });
+    }
+
+    if (!jobDescription || typeof jobDescription !== 'string' || !jobDescription.trim()) {
+      return res.status(400).json({
+        data: null,
+        error: { code: 'VALIDATION_ERROR', message: 'Target job description is required.' },
+      });
+    }
+
+    const result = await generateCoverLetter(
+      resumeText.trim(),
+      jobDescription.trim(),
+      targetRole || 'Software Engineer',
+      matchedSkills || [],
+      missingSkills || [],
+      candidateName,
+      tone || 'executive'
+    );
+
+    return res.json({
+      data: result,
+      error: null,
+      meta: {
+        model: process.env.OPENROUTER_MODEL || 'nvidia/nemotron-3.5-lightning',
+        timestamp: new Date().toISOString(),
+      },
+    });
+  } catch (error: any) {
+    console.error('Error generating cover letter with Nemotron:', error);
+    return res.status(500).json({
+      data: null,
+      error: { code: 'AI_SERVICE_ERROR', message: error.message || 'Failed to generate tailored cover letter' },
     });
   }
 }

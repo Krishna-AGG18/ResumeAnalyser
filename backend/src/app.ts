@@ -4,7 +4,7 @@ import multer from 'multer';
 import { uploadAndExtractResume } from './controllers/resumeController.js';
 import { matchResumeAndJob, getRecentAnalyses, batchMatchResumeAndJobs, deleteAnalysis } from './controllers/analysisController.js';
 import { getJobDescriptions, createJobDescription, deleteJobDescription, restoreDefaultJobs } from './controllers/jobController.js';
-import { handleOptimizeBullet, handleGenerateCritique, handleOptimizeFullResume } from './controllers/aiController.js';
+import { handleOptimizeBullet, handleGenerateCritique, handleOptimizeFullResume, handleGenerateCoverLetter } from './controllers/aiController.js';
 import { register, login, getMe } from './controllers/authController.js';
 import { requireAuth, optionalAuth } from './middleware/authMiddleware.js';
 
@@ -40,6 +40,7 @@ app.delete('/api/analyses/:id', optionalAuth, deleteAnalysis);
 app.post('/api/ai/optimize-bullet', optionalAuth, handleOptimizeBullet);
 app.post('/api/ai/optimize-full-resume', optionalAuth, handleOptimizeFullResume);
 app.post('/api/ai/critique', optionalAuth, handleGenerateCritique);
+app.post('/api/ai/cover-letter', optionalAuth, handleGenerateCoverLetter);
 
 // Job Descriptions API (Neon DB Library)
 app.get('/api/jobs', optionalAuth, getJobDescriptions);
