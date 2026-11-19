@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useRef } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import { 
   X, 
   Printer, 
@@ -40,6 +40,8 @@ export default function ResumeExportModal({
   const [activeView, setActiveView] = useState<'preview' | 'latex' | 'raw'>('preview');
   const [copiedLatex, setCopiedLatex] = useState(false);
   const [isPrinting, setIsPrinting] = useState(false);
+  const [iframeHeight, setIframeHeight] = useState<number>(850);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
 
   // Parse resume structure whenever resumeText changes
   const parsedDoc: ResumeDocument = useMemo(() => {
@@ -55,6 +57,33 @@ export default function ResumeExportModal({
   const standaloneHtml = useMemo(() => {
     return renderTemplateHtml(parsedDoc, template);
   }, [parsedDoc, template]);
+
+  // Automatically resize iframe to fit typeset content with zero internal scrollbars
+  const updateIframeHeight = () => {
+    if (iframeRef.current && iframeRef.current.contentWindow) {
+      try {
+        const doc = iframeRef.current.contentWindow.document;
+        if (doc && doc.body) {
+          const scrollH = Math.max(
+            doc.body.scrollHeight,
+            doc.documentElement.scrollHeight,
+            doc.body.offsetHeight
+          );
+          if (scrollH > 100) {
+            setIframeHeight(scrollH + 16);
+          }
+        }
+      } catch {
+        // Fallback for sandboxed context
+      }
+    }
+  };
+
+  useEffect(() => {
+    updateIframeHeight();
+    const timer = setTimeout(updateIframeHeight, 150);
+    return () => clearTimeout(timer);
+  }, [standaloneHtml, template, activeView]);
 
   if (!isOpen) return null;
 
@@ -108,12 +137,12 @@ export default function ResumeExportModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-sm overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/85 backdrop-blur-sm overflow-hidden">
       {/* Modal Card */}
-      <div className="relative w-full max-w-5xl max-h-[94vh] flex flex-col bg-zinc-950 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden my-auto">
+      <div className="relative w-full max-w-5xl h-[92vh] max-h-[920px] flex flex-col bg-zinc-950 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden my-auto">
         
         {/* Top Control Bar */}
-        <div className="p-4 sm:px-6 bg-zinc-900 border-b border-zinc-800 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div className="p-3.5 sm:px-6 bg-zinc-900 border-b border-zinc-800 flex flex-wrap items-center justify-between gap-3 shrink-0 z-10">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-black border border-zinc-800 flex items-center justify-center">
               <FileText className="w-4 h-4 text-white" />
@@ -184,7 +213,7 @@ export default function ResumeExportModal({
         </div>
 
         {/* Secondary Bar: Template Picker + View Switcher */}
-        <div className="px-4 sm:px-6 py-2.5 bg-zinc-950 border-b border-zinc-800/80 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+        <div className="px-4 sm:px-6 py-2.5 bg-zinc-950 border-b border-zinc-800/80 flex flex-wrap items-center justify-between gap-3 text-xs font-mono shrink-0 z-10">
           {/* Template Selectors */}
           <div className="flex items-center gap-2">
             <span className="text-zinc-400 text-[11px] uppercase tracking-wider flex items-center gap-1">
@@ -273,16 +302,19 @@ export default function ResumeExportModal({
         </div>
 
         {/* Content Area */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-8 dark-scrollbar bg-zinc-900/60 flex justify-center">
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-8 dark-scrollbar bg-zinc-900/60 flex justify-center items-start">
           
           {/* View 1: Document Preview (Typeset ATS Paper Sheet) */}
           {activeView === 'preview' && (
-            <div className="w-full max-w-3xl bg-white text-zinc-900 p-8 sm:p-12 rounded-lg shadow-2xl border border-zinc-300 my-2">
+            <div className="w-full max-w-3xl bg-white text-zinc-900 rounded-xl shadow-2xl border border-zinc-300/80 overflow-hidden my-2 sm:my-4 shrink-0 transition-all">
               <iframe
+                ref={iframeRef}
                 title="Resume Typeset Sheet"
                 srcDoc={standaloneHtml}
-                className="w-full min-h-[850px] border-none bg-white"
-                style={{ width: '100%', minHeight: '850px' }}
+                onLoad={updateIframeHeight}
+                className="w-full border-none block"
+                style={{ width: '100%', height: `${iframeHeight}px`, overflow: 'hidden' }}
+                scrolling="no"
               />
             </div>
           )}
@@ -341,7 +373,7 @@ export default function ResumeExportModal({
         </div>
 
         {/* Bottom Status Bar */}
-        <div className="px-6 py-2.5 bg-zinc-900 border-t border-zinc-800 flex flex-wrap items-center justify-between text-[11px] font-mono text-zinc-400">
+        <div className="px-6 py-2.5 bg-zinc-900 border-t border-zinc-800 flex flex-wrap items-center justify-between text-[11px] font-mono text-zinc-400 shrink-0 relative z-10">
           <div className="flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-white" />
             <span>Candidate: <strong className="text-white">{parsedDoc.name}</strong></span>

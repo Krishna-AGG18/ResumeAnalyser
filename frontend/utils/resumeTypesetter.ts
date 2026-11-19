@@ -598,7 +598,8 @@ export function renderTemplateHtml(
       font-family: ${fontFamily};
       font-size: 10.5pt;
       line-height: 1.38;
-      padding: 20px 24px;
+      padding: 36px 44px;
+      overflow: hidden;
       -webkit-font-smoothing: antialiased;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
@@ -688,6 +689,7 @@ export function renderTemplateHtml(
     @media print {
       body {
         padding: 0 !important;
+        overflow: visible !important;
       }
     }
   </style>
