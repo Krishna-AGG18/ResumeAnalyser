@@ -210,106 +210,170 @@ function parseSkillsSection(lines: string[]): ResumeSkillGroup[] {
   return groups;
 }
 
+const RESUME_DATE_REGEX = /\b(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|January|February|March|April|May|June|July|August|September|October|November|December)\.?\s*\d{4}|\d{4})\s*(?:–|-|to)\s*(?:Present|Current|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|January|February|March|April|May|June|July|August|September|October|November|December)\.?\s*\d{4}|\d{4})\b/i;
+
 function parseExperienceSection(lines: string[]): ResumeExperience[] {
   const experiences: ResumeExperience[] = [];
   let currentExp: ResumeExperience | null = null;
 
-  for (const line of lines) {
-    const trimmed = line.trim();
+  const isBulletLine = (line: string): boolean => {
+    return /^[\s•●\-\*▪▫–\u2022\u25CF\u25E6\u2219]/.test(line) || /^\d+[\.\)]\s/.test(line);
+  };
+
+  const cleanBullet = (line: string): string => {
+    return line.replace(/^[\s•●\-\*▪▫–\u2022\u25CF\u25E6\u2219\d\.\)]+/, '').trim();
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
+    const trimmed = raw.trim();
     if (!trimmed) continue;
 
-    const isBullet = /^[\s•●\-\*▪▫–\u2022\u25CF\u25E6\u2219]/.test(line) || /^\d+[\.\)]\s/.test(line);
-
-    if (isBullet) {
-      const cleanBullet = line.replace(/^[\s•●\-\*▪▫–\u2022\u25CF\u25E6\u2219\d\.\)]+/, '').trim();
-      if (currentExp) {
-        currentExp.bullets.push(cleanBullet);
-      } else {
+    if (isBulletLine(raw)) {
+      const bulletText = cleanBullet(raw);
+      if (!currentExp) {
         currentExp = {
           role: 'Professional Experience',
           company: '',
           dates: '',
-          bullets: [cleanBullet],
+          bullets: [bulletText],
         };
         experiences.push(currentExp);
+      } else {
+        currentExp.bullets.push(bulletText);
       }
-    } else {
-      // Line is title / company / dates line
-      const dateMatch = trimmed.match(
-        /(\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|January|February|March|April|May|June|July|August|September|October|November|December)?\s*\d{4}\s*(?:–|-|to)\s*(?:Present|Current|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|January|February|March|April|May|June|July|August|September|October|November|December)?\s*\d{4})\b)/i
-      );
-
-      let dates = dateMatch ? dateMatch[0] : '';
-      let textWithoutDates = dateMatch ? trimmed.replace(dateMatch[0], '').replace(/[\(\)]/g, '').trim() : trimmed;
-
-      // Extract title and company (e.g. "Full-Stack Engineer — Nexus Cloud Labs" or "Google | Software Engineer")
-      let role = textWithoutDates;
-      let company = '';
-
-      if (textWithoutDates.includes('—')) {
-        const parts = textWithoutDates.split('—');
-        role = parts[0].trim();
-        company = parts[1].trim();
-      } else if (textWithoutDates.includes('|')) {
-        const parts = textWithoutDates.split('|');
-        role = parts[0].trim();
-        company = parts[1].trim();
-      } else if (textWithoutDates.includes(' at ')) {
-        const parts = textWithoutDates.split(' at ');
-        role = parts[0].trim();
-        company = parts[1].trim();
-      } else if (textWithoutDates.includes(',')) {
-        const parts = textWithoutDates.split(',');
-        role = parts[0].trim();
-        company = parts.slice(1).join(',').trim();
-      }
-
-      currentExp = {
-        role: role || 'Software Engineer',
-        company,
-        dates,
-        bullets: [],
-      };
-      experiences.push(currentExp);
+      continue;
     }
+
+    const dateMatch = trimmed.match(RESUME_DATE_REGEX);
+    const hasJobSeparator = /[—–|]|\bat\b/i.test(trimmed) && trimmed.length > 5;
+    const looksLikeNewJob = !!dateMatch || hasJobSeparator || /^(Senior|Junior|Staff|Principal|Lead|Full-?Stack|Frontend|Backend|Software|Cloud|DevOps|Data|AI|ML|Product|QA|Test|Intern|Developer|Engineer|Architect|Consultant|Manager|Director|Founder)\b/i.test(trimmed);
+
+    // 1. Bullet continuation check: If current experience has bullets and this line is not a new job header,
+    // it belongs to the previous bullet (e.g. wrapped sentence ending in "support.")
+    if (currentExp && currentExp.bullets.length > 0 && !looksLikeNewJob) {
+      const lastIdx = currentExp.bullets.length - 1;
+      currentExp.bullets[lastIdx] = `${currentExp.bullets[lastIdx]} ${trimmed}`;
+      continue;
+    }
+
+    // 2. Header enrichment check: If currentExp was just created with NO bullets yet, merge dates/company info
+    // instead of creating duplicate/phantom job entries
+    if (currentExp && currentExp.bullets.length === 0) {
+      if (dateMatch && !currentExp.dates) {
+        currentExp.dates = dateMatch[0];
+        const withoutDate = trimmed.replace(dateMatch[0], '').replace(/[\(\)]/g, '').trim();
+        if (withoutDate && !currentExp.company) {
+          currentExp.company = withoutDate;
+        }
+        continue;
+      }
+      if (!currentExp.company && !dateMatch && trimmed.length < 50) {
+        currentExp.company = trimmed;
+        continue;
+      }
+    }
+
+    // 3. New experience entry
+    let dates = dateMatch ? dateMatch[0] : '';
+    let textWithoutDates = dateMatch ? trimmed.replace(dateMatch[0], '').replace(/[\(\)]/g, '').trim() : trimmed;
+
+    let role = textWithoutDates;
+    let company = '';
+
+    if (/[—–]/.test(textWithoutDates)) {
+      const parts = textWithoutDates.split(/[—–]/);
+      role = parts[0].trim();
+      company = parts.slice(1).join(' - ').trim();
+    } else if (textWithoutDates.includes('|')) {
+      const parts = textWithoutDates.split('|');
+      role = parts[0].trim();
+      company = parts[1].trim();
+    } else if (textWithoutDates.includes(' at ')) {
+      const parts = textWithoutDates.split(' at ');
+      role = parts[0].trim();
+      company = parts[1].trim();
+    } else if (textWithoutDates.includes(',')) {
+      const parts = textWithoutDates.split(',');
+      role = parts[0].trim();
+      company = parts.slice(1).join(',').trim();
+    }
+
+    currentExp = {
+      role: role || 'Professional Experience',
+      company,
+      dates,
+      bullets: [],
+    };
+    experiences.push(currentExp);
   }
 
-  return experiences;
+  return experiences.filter(
+    (e) => e.bullets.length > 0 || e.company || (e.role && e.role !== 'Software Engineer' && e.role !== 'Professional Experience')
+  );
 }
 
 function parseProjectsSection(lines: string[]): ResumeProject[] {
   const projects: ResumeProject[] = [];
   let currentProj: ResumeProject | null = null;
 
-  for (const line of lines) {
-    const trimmed = line.trim();
+  const isBulletLine = (line: string): boolean => {
+    return /^[\s•●\-\*▪▫–\u2022\u25CF\u25E6\u2219]/.test(line) || /^\d+[\.\)]\s/.test(line);
+  };
+
+  const cleanBullet = (line: string): string => {
+    return line.replace(/^[\s•●\-\*▪▫–\u2022\u25CF\u25E6\u2219\d\.\)]+/, '').trim();
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
+    const trimmed = raw.trim();
     if (!trimmed) continue;
 
-    const isBullet = /^[\s•●\-\*▪▫–\u2022\u25CF\u25E6\u2219]/.test(line);
-
-    if (isBullet) {
-      const cleanBullet = line.replace(/^[\s•●\-\*▪▫–\u2022\u25CF\u25E6\u2219]+/, '').trim();
+    if (isBulletLine(raw)) {
+      const bulletText = cleanBullet(raw);
       if (currentProj) {
-        currentProj.bullets.push(cleanBullet);
+        currentProj.bullets.push(bulletText);
       } else {
-        currentProj = { title: 'Project', bullets: [cleanBullet] };
+        currentProj = { title: 'Project', bullets: [bulletText] };
         projects.push(currentProj);
       }
-    } else {
-      let title = trimmed;
-      let tools = '';
-      if (trimmed.includes('—')) {
-        const parts = trimmed.split('—');
-        title = parts[0].trim();
-        tools = parts[1].trim();
-      } else if (trimmed.includes('|')) {
-        const parts = trimmed.split('|');
-        title = parts[0].trim();
-        tools = parts[1].trim();
-      }
-      currentProj = { title, tools, bullets: [] };
-      projects.push(currentProj);
+      continue;
     }
+
+    // Check for link / demo / tech stack line right under project title (e.g. "Link : work-loom-liart.vercel.app")
+    if (currentProj && currentProj.bullets.length === 0) {
+      if (/^(Link|URL|Demo|GitHub|Code|Live|Stack|Tech Stack|Tools)\s*[:|-]/i.test(trimmed)) {
+        currentProj.tools = currentProj.tools ? `${currentProj.tools} | ${trimmed}` : trimmed;
+        continue;
+      }
+    }
+
+    // Check if line is a continuation of previous project bullet (e.g. wrapped lines like "NoSQL injection and XSS.")
+    const hasProjectDelim = /[—–|]/.test(trimmed) && trimmed.length > 5;
+    const looksLikeNewProj = hasProjectDelim || (/^[A-Z0-9][a-zA-Z0-9\s\-_&]{2,35}$/.test(trimmed) && !trimmed.endsWith('.'));
+
+    if (currentProj && currentProj.bullets.length > 0 && !looksLikeNewProj) {
+      const lastIdx = currentProj.bullets.length - 1;
+      currentProj.bullets[lastIdx] = `${currentProj.bullets[lastIdx]} ${trimmed}`;
+      continue;
+    }
+
+    // New project entry
+    let title = trimmed;
+    let tools = '';
+    if (/[—–]/.test(trimmed)) {
+      const parts = trimmed.split(/[—–]/);
+      title = parts[0].trim();
+      tools = parts.slice(1).join(' - ').trim();
+    } else if (trimmed.includes('|')) {
+      const parts = trimmed.split('|');
+      title = parts[0].trim();
+      tools = parts[1].trim();
+    }
+
+    currentProj = { title, tools, bullets: [] };
+    projects.push(currentProj);
   }
 
   return projects;
@@ -323,19 +387,36 @@ function parseEducationSection(lines: string[]): ResumeEducation[] {
     const trimmed = line.trim();
     if (!trimmed) continue;
 
-    const dateMatch = trimmed.match(/\b(?:\d{4}\s*(?:–|-|to)\s*\d{4}|\d{4})\b/);
+    const dateMatch = trimmed.match(/\b(?:\d{4}\s*(?:–|-|to)\s*(?:\d{4}|Present|Current)|\d{4})\b/i);
     const dates = dateMatch ? dateMatch[0] : '';
 
-    if (
-      /Bachelor|Master|Ph\.?D|B\.?S|M\.?S|Associate|Diploma|High School/i.test(trimmed) ||
-      /University|College|Institute|School/i.test(trimmed)
-    ) {
+    const isDegree = /Bachelor|Master|Ph\.?D|B\.?S|M\.?S|B\.?Tech|M\.?Tech|Associate|Diploma|High School/i.test(trimmed);
+    const isInstitution = /University|College|Institute|School|Academy/i.test(trimmed);
+
+    // If current education entry is pending institution or dates, merge instead of splitting
+    if (currentEdu && currentEdu.details.length === 0) {
+      if (dates && !currentEdu.dates) {
+        currentEdu.dates = dates;
+        const remaining = trimmed.replace(dates, '').replace(/[\(\)]/g, '').trim();
+        if (remaining && !currentEdu.institution) {
+          currentEdu.institution = remaining;
+        }
+        continue;
+      }
+      if (isInstitution && !currentEdu.institution) {
+        currentEdu.institution = trimmed.replace(dates, '').replace(/[\(\)]/g, '').trim();
+        if (dates && !currentEdu.dates) currentEdu.dates = dates;
+        continue;
+      }
+    }
+
+    if (isDegree || isInstitution) {
       let degree = trimmed;
       let institution = '';
-      if (trimmed.includes('—')) {
-        const parts = trimmed.split('—');
+      if (/[—–]/.test(trimmed)) {
+        const parts = trimmed.split(/[—–]/);
         degree = parts[0].trim();
-        institution = parts[1].replace(dates, '').replace(/[\(\)]/g, '').trim();
+        institution = parts.slice(1).join(' - ').replace(dates, '').replace(/[\(\)]/g, '').trim();
       } else if (trimmed.includes(',')) {
         const parts = trimmed.split(',');
         degree = parts[0].trim();

@@ -213,10 +213,34 @@ export function extractBulletsFromResume(resumeText: string): ExtractedBullet[] 
     const cleaned = cleanBulletPrefix(lines[i]);
 
     if (isBullet && cleaned.length > 10) {
+      let combinedRaw = lines[i];
+      let combinedCleaned = cleaned;
+
+      // Look ahead for wrapped continuation lines (e.g. sentence ending with "support." on next line)
+      while (i + 1 < lines.length) {
+        const nextRaw = lines[i + 1];
+        const nextTrimmed = nextRaw.trim();
+        if (!nextTrimmed) break;
+
+        const nextUpper = nextTrimmed.toUpperCase().replace(/[^A-Z\s]/g, '').trim();
+        if (sectionKeywords.includes(nextUpper)) break;
+
+        const nextIsBullet = /^[\s•●\-\*▪▫–\u2022\u25CF\u25E6\u2219]/.test(nextRaw) || /^\d+[\.\)]\s/.test(nextRaw);
+        if (nextIsBullet) break;
+
+        const nextLooksLikeHeader = /[—–|]|\bat\b/i.test(nextTrimmed) || /\b\d{4}\b/.test(nextTrimmed);
+        if (nextLooksLikeHeader) break;
+
+        // Valid continuation line
+        combinedRaw += '\n' + nextRaw;
+        combinedCleaned += ' ' + nextTrimmed;
+        i++;
+      }
+
       bullets.push({
         lineIndex: i + 1,
-        rawLine: lines[i],
-        cleanedText: cleaned,
+        rawLine: combinedRaw,
+        cleanedText: combinedCleaned,
         section: currentSection,
       });
     }

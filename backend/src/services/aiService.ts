@@ -337,6 +337,63 @@ Optimize the full resume now. Respond with valid JSON only.`;
 /**
  * Generate a bespoke, high-converting 1-page Cover Letter tailored to candidate & role
  */
+function sanitizeFirstPerson(text: string, candidateName: string): string {
+  if (!text) return text;
+  let s = text;
+
+  const nameTokens = (candidateName || '')
+    .trim()
+    .split(/\s+/)
+    .map((t) => t.replace(/[^a-zA-Z]/g, ''))
+    .filter((t) => t.length > 2);
+
+  const rawNames = [candidateName.trim(), ...nameTokens].filter(Boolean);
+  const uniqueNames = Array.from(new Set(rawNames));
+  const namesPattern = uniqueNames
+    .map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('|');
+
+  if (namesPattern) {
+    s = s.replace(new RegExp(`\\b(${namesPattern})'s\\b`, 'gi'), 'my');
+    s = s.replace(new RegExp(`\\b(${namesPattern})\\s+has\\b`, 'gi'), 'I have');
+    s = s.replace(new RegExp(`\\b(${namesPattern})\\s+is\\b`, 'gi'), 'I am');
+    s = s.replace(new RegExp(`\\b(${namesPattern})\\s+was\\b`, 'gi'), 'I was');
+    s = s.replace(new RegExp(`\\b(${namesPattern})\\s+demonstrates?\\b`, 'gi'), 'I demonstrate');
+    s = s.replace(new RegExp(`\\b(${namesPattern})\\s+demonstrated\\b`, 'gi'), 'I demonstrated');
+    s = s.replace(new RegExp(`\\b(${namesPattern})\\s+architected\\b`, 'gi'), 'I architected');
+    s = s.replace(new RegExp(`\\b(${namesPattern})\\s+developed\\b`, 'gi'), 'I developed');
+    s = s.replace(new RegExp(`\\b(${namesPattern})\\s+built\\b`, 'gi'), 'I built');
+    s = s.replace(new RegExp(`\\b(${namesPattern})\\s+contributed\\b`, 'gi'), 'I contributed');
+    s = s.replace(new RegExp(`\\b(${namesPattern})\\s+designed\\b`, 'gi'), 'I designed');
+    s = s.replace(new RegExp(`\\b(${namesPattern})\\s+implemented\\b`, 'gi'), 'I implemented');
+    s = s.replace(new RegExp(`\\b(${namesPattern})\\s+brings?\\b`, 'gi'), 'I bring');
+    s = s.replace(new RegExp(`\\b(${namesPattern})\\s+leads?\\b`, 'gi'), 'I lead');
+    s = s.replace(new RegExp(`\\b(${namesPattern})\\s+spearheaded\\b`, 'gi'), 'I spearheaded');
+    s = s.replace(new RegExp(`\\b(${namesPattern})\\b`, 'gi'), 'I');
+  }
+
+  // Third person generic phrases
+  s = s.replace(/\bthe candidate's\b/gi, 'my');
+  s = s.replace(/\bthe candidate has\b/gi, 'I have');
+  s = s.replace(/\bthe candidate is\b/gi, 'I am');
+  s = s.replace(/\bthe candidate\b/gi, 'I');
+  s = s.replace(/\b(he|she) has\b/gi, 'I have');
+  s = s.replace(/\b(he|she) is\b/gi, 'I am');
+  s = s.replace(/\b(he|she) was\b/gi, 'I was');
+  s = s.replace(
+    /\b(his|her)\s+(experience|background|skills|projects|foundation|proficiency|work|technical|career|education|ability)\b/gi,
+    'my $2'
+  );
+
+  // Fix grammar double-words
+  s = s.replace(/\bI\s+I\b/g, 'I');
+  s = s.replace(/\bfor\s+I\b/gi, 'for me');
+  s = s.replace(/\bwith\s+I\b/gi, 'with me');
+  s = s.replace(/\bto\s+I\b/gi, 'to me');
+
+  return s;
+}
+
 export async function generateCoverLetter(
   resumeText: string,
   jobDescription: string,
@@ -352,13 +409,17 @@ export async function generateCoverLetter(
   const companyMatch = jobDescription.match(/(?:at|join|with)\s+([A-Z][a-zA-Z0-9\s]{2,25}(?:Inc|LLC|Corp|Labs|Technologies|Systems|AI|Software|Solutions)?)/);
   const companyName = companyMatch ? companyMatch[1].trim() : 'the Hiring Organization';
 
-  const systemPrompt = `You are an elite Executive Career Strategist and Principal Recruiter.
-Your goal is to author a bespoke, modern, high-impact 1-page Cover Letter that positions the candidate as a standout hire for the target role.
+  const systemPrompt = `You are an elite Executive Career Strategist and Expert Cover Letter Author.
+Your goal is to author a bespoke, modern, high-impact 1-page Cover Letter written DIRECTLY by the candidate.
+
+CRITICAL PERSPECTIVE & VOICE REQUIREMENT:
+Generate the cover letter strictly in first-person perspective, as if the candidate is writing it themselves. Use "I", "my", and "me" instead of referring to the candidate by name or using "he/she/they". Maintain a professional, confident, and natural tone, and address the hiring team directly. Never write about the candidate in third person.
+Do NOT write "${effectiveName} has...", "${effectiveName} built...", "His/Her experience...", or "The candidate is...". The candidate is "${effectiveName}", and they are the author signing the letter with "I".
 
 Core Guidelines:
-1. NEVER start with generic clichés like "I am writing to apply for...". Open with a compelling hook connecting candidate core philosophy and concrete experience to the role.
-2. In the Alignment Paragraph, highlight 2-3 specific accomplishments from the resume that prove candidate readiness for the job requirements with metrics.
-3. In the Gap Bridge Paragraph, proactively address unaddressed requirements or missing skills (${missingSkills.slice(0, 4).join(', ')}) by highlighting transferrable competencies, adjacent tech stack mastery, and demonstrated speed of learning.
+1. NEVER start with generic clichés like "I am writing to apply for...". Open with a compelling first-person hook connecting my core engineering philosophy, architectural impact, and concrete experience to the role at ${companyName}.
+2. In the Alignment Paragraph, highlight 2-3 specific accomplishments from my resume in first person ("I architected...", "I led the development of...", "My work on...") that prove readiness for the job requirements with metrics.
+3. In the Gap Bridge Paragraph, proactively address unaddressed requirements or missing skills (${missingSkills.slice(0, 4).join(', ')}) in first person by highlighting my transferrable competencies, adjacent tech stack mastery, and demonstrated speed of learning.
 4. Conclude with a strong, confident closing paragraph requesting a technical conversation.
 5. Tone profile requested: "${tone}".
    - "executive": Authoritative, strategic, leadership and scale-oriented.
@@ -371,16 +432,16 @@ Output MUST be valid JSON adhering strictly to this schema:
   "recipient_title": "string (e.g. 'Engineering Leadership & Hiring Team')",
   "company_name": "${companyName}",
   "salutation": "string (e.g. 'Dear Hiring Team,')",
-  "hook_paragraph": "string (2-3 sentences opening with strong technical value proposition)",
-  "alignment_paragraph": "string (4-5 sentences connecting specific achievements to role requirements)",
-  "gap_bridge_paragraph": "string (3-4 sentences turning missing skills into transferrable assets)",
-  "closing_paragraph": "string (2-3 sentences with professional call to action)",
-  "full_letter_text": "string (the complete formatted letter with date, salutation, paragraphs, and formal sign-off)",
+  "hook_paragraph": "string (2-3 sentences written strictly in first person with 'I' and 'my')",
+  "alignment_paragraph": "string (4-5 sentences written strictly in first person with 'I' and 'my')",
+  "gap_bridge_paragraph": "string (3-4 sentences written strictly in first person with 'I' and 'my')",
+  "closing_paragraph": "string (2-3 sentences written strictly in first person with 'I' and 'my')",
+  "full_letter_text": "string (the complete formatted letter with date, salutation, paragraphs in first person, and formal sign-off)",
   "key_hooks_used": ["string (3 standout differentiators used in this letter)"],
   "tone": "${tone}"
 }`;
 
-  const userPrompt = `Candidate Name: ${effectiveName}
+  const userPrompt = `Candidate Name (Author signing the letter): ${effectiveName}
 Target Role: ${targetRole}
 Target Company: ${companyName}
 Matched Skills: ${matchedSkills.slice(0, 8).join(', ') || 'Full-Stack Development, APIs, Cloud'}
@@ -393,7 +454,7 @@ ${resumeText.slice(0, 3000)}
 === TARGET JOB DESCRIPTION ===
 ${jobDescription.slice(0, 3000)}
 
-Author the bespoke cover letter now. Respond with valid JSON only.`;
+REMINDER: Write strictly in the FIRST PERSON ('I', 'my', 'me'). You are ${effectiveName} addressing the hiring team directly. Author the bespoke first-person cover letter now. Respond with valid JSON only.`;
 
   const fallbackHook = `Throughout my career as a ${targetRole}, I have focused on engineering resilient, high-throughput software architectures that balance velocity with long-term reliability. Reviewing the technical requirements for the ${targetRole} position at ${companyName}, I see a direct synergy between your operational objectives and my track record in building modern full-stack systems.`;
 
@@ -444,7 +505,22 @@ ${effectiveName}`;
 
   try {
     const raw = await callNemotron(systemPrompt, userPrompt);
-    return parseJsonSafe<CoverLetterResult>(raw, fallback);
+    const parsed = parseJsonSafe<CoverLetterResult>(raw, fallback);
+
+    // Enforce 100% first-person perspective across all paragraphs
+    return {
+      ...parsed,
+      candidate_name: effectiveName,
+      company_name: parsed.company_name || companyName,
+      salutation: parsed.salutation || 'Dear Hiring Team,',
+      hook_paragraph: sanitizeFirstPerson(parsed.hook_paragraph, effectiveName),
+      alignment_paragraph: sanitizeFirstPerson(parsed.alignment_paragraph, effectiveName),
+      gap_bridge_paragraph: sanitizeFirstPerson(parsed.gap_bridge_paragraph, effectiveName),
+      closing_paragraph: sanitizeFirstPerson(parsed.closing_paragraph, effectiveName),
+      full_letter_text: sanitizeFirstPerson(parsed.full_letter_text, effectiveName),
+      key_hooks_used: (parsed.key_hooks_used || fallback.key_hooks_used).map(k => sanitizeFirstPerson(k, effectiveName)),
+      tone: parsed.tone || tone,
+    };
   } catch (err) {
     console.warn('AI cover letter generation fallback triggered:', err);
     return fallback;
