@@ -5,8 +5,6 @@ import {
   Lock, 
   LogIn, 
   UserPlus, 
-  Sparkles, 
-  ArrowRight, 
   Home, 
   Database, 
   ShieldCheck, 
@@ -24,8 +22,6 @@ export default function ProtectedGate({ onBackToLanding }: ProtectedGateProps) {
   const { 
     openSignInModal, 
     openRegisterModal, 
-    loginAsDemoCandidate, 
-    loginAsDemoRecruiter,
     isLoading 
   } = useAuth();
 
@@ -116,45 +112,6 @@ export default function ProtectedGate({ onBackToLanding }: ProtectedGateProps) {
               <UserPlus className="w-4 h-4 text-zinc-300" />
               <span>Create Account</span>
             </button>
-          </div>
-
-          {/* 1-Click Instant Demo Credentials Strip */}
-          <div className="p-4 bg-black border border-zinc-800/80 rounded-2xl space-y-3">
-            <div className="flex items-center justify-between text-xs">
-              <span className="flex items-center gap-1.5 text-zinc-300 font-semibold">
-                <Sparkles className="w-3.5 h-3.5 text-white" />
-                1-Click Instant Demo Access
-              </span>
-              <span className="text-[10px] text-zinc-500">No typing needed</span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <button
-                type="button"
-                disabled={isLoading}
-                onClick={loginAsDemoCandidate}
-                className="px-3.5 py-2.5 rounded-xl border border-zinc-800 bg-zinc-950 hover:border-zinc-500 text-zinc-200 hover:text-white transition-all text-left flex items-center justify-between cursor-pointer disabled:opacity-50 group"
-              >
-                <div>
-                  <div className="font-semibold text-white">Alex Morgan</div>
-                  <div className="text-[10px] text-zinc-500">Candidate Role</div>
-                </div>
-                <ArrowRight className="w-3.5 h-3.5 text-zinc-500 group-hover:text-white transition-transform group-hover:translate-x-0.5" />
-              </button>
-
-              <button
-                type="button"
-                disabled={isLoading}
-                onClick={loginAsDemoRecruiter}
-                className="px-3.5 py-2.5 rounded-xl border border-zinc-800 bg-zinc-950 hover:border-zinc-500 text-zinc-200 hover:text-white transition-all text-left flex items-center justify-between cursor-pointer disabled:opacity-50 group"
-              >
-                <div>
-                  <div className="font-semibold text-white">Sarah Connor</div>
-                  <div className="text-[10px] text-zinc-500">Recruiter Role</div>
-                </div>
-                <ArrowRight className="w-3.5 h-3.5 text-zinc-500 group-hover:text-white transition-transform group-hover:translate-x-0.5" />
-              </button>
-            </div>
           </div>
 
           {/* Feature Highlights Strip */}
