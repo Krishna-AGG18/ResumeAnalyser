@@ -18,12 +18,12 @@ export async function handleOptimizeBullet(req: Request, res: Response) {
       data: result,
       error: null,
       meta: {
-        model: process.env.OPENROUTER_MODEL || 'nvidia/nemotron-3.5-lightning',
+        model: 'enterprise-ai-engine',
         timestamp: new Date().toISOString(),
       },
     });
   } catch (error: any) {
-    console.error('Error optimizing bullet point with Nemotron:', error);
+    console.error('Error optimizing bullet point:', error);
     return res.status(500).json({
       data: null,
       error: { code: 'AI_SERVICE_ERROR', message: error.message || 'Failed to optimize bullet point' },
@@ -54,12 +54,12 @@ export async function handleGenerateCritique(req: Request, res: Response) {
       data: result,
       error: null,
       meta: {
-        model: process.env.OPENROUTER_MODEL || 'nvidia/nemotron-3.5-lightning',
+        model: 'enterprise-ai-engine',
         timestamp: new Date().toISOString(),
       },
     });
   } catch (error: any) {
-    console.error('Error generating executive critique with Nemotron:', error);
+    console.error('Error generating executive critique:', error);
     return res.status(500).json({
       data: null,
       error: { code: 'AI_SERVICE_ERROR', message: error.message || 'Failed to generate AI executive critique' },
@@ -84,12 +84,12 @@ export async function handleOptimizeFullResume(req: Request, res: Response) {
       data: result,
       error: null,
       meta: {
-        model: process.env.OPENROUTER_MODEL || 'nvidia/nemotron-3.5-lightning',
+        model: 'enterprise-ai-engine',
         timestamp: new Date().toISOString(),
       },
     });
   } catch (error: any) {
-    console.error('Error optimizing full resume with Nemotron:', error);
+    console.error('Error optimizing full resume:', error);
     return res.status(500).json({
       data: null,
       error: { code: 'AI_SERVICE_ERROR', message: error.message || 'Failed to optimize full resume' },
@@ -129,12 +129,12 @@ export async function handleGenerateCoverLetter(req: Request, res: Response) {
       data: result,
       error: null,
       meta: {
-        model: process.env.OPENROUTER_MODEL || 'nvidia/nemotron-3.5-lightning',
+        model: 'enterprise-ai-engine',
         timestamp: new Date().toISOString(),
       },
     });
   } catch (error: any) {
-    console.error('Error generating cover letter with Nemotron:', error);
+    console.error('Error generating cover letter:', error);
     return res.status(500).json({
       data: null,
       error: { code: 'AI_SERVICE_ERROR', message: error.message || 'Failed to generate tailored cover letter' },

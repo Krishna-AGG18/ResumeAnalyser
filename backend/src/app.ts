@@ -19,7 +19,7 @@ app.get('/api/health', (req, res) => {
   res.json({ 
     status: 'ok', 
     service: 'express-backend', 
-    ai_model: process.env.OPENROUTER_MODEL || 'nvidia/nemotron-3.5-lightning',
+    ai_model: 'enterprise-ai-engine',
     timestamp: new Date().toISOString() 
   });
 });
