@@ -128,7 +128,7 @@ export async function optimizeBulletPoint(
   targetRole?: string,
   missingSkills?: string[]
 ): Promise<BulletOptimizationResult> {
-  const systemPrompt = `You are an elite ATS resume optimizer and executive career architect powered by NVIDIA Nemotron.
+  const systemPrompt = `You are an elite ATS resume optimizer and executive career architect.
 Your task is to transform weak, passive, or unquantified resume bullet points into high-impact, ATS-optimized achievements using Google's XYZ formula:
 "Accomplished [X] as measured by [Y], by doing [Z]"
 
@@ -185,7 +185,7 @@ export async function generateExecutiveCritique(
   matchedSkills?: string[],
   missingSkills?: string[]
 ): Promise<ExecutiveCritiqueResult> {
-  const systemPrompt = `You are an executive hiring partner and technical recruiter powered by NVIDIA Nemotron.
+  const systemPrompt = `You are an executive hiring partner and technical recruiter.
 Analyze the candidate's profile against the target job description. Provide actionable, candid evaluation.
 
 Output MUST be valid JSON matching this schema:
@@ -249,7 +249,7 @@ export async function optimizeFullResume(
   targetRole?: string,
   missingSkills?: string[]
 ): Promise<FullResumeOptimizationResult> {
-  const systemPrompt = `You are an elite ATS resume architect and principal talent executive powered by NVIDIA Nemotron.
+  const systemPrompt = `You are an elite ATS resume architect and principal talent executive.
 Your task is to comprehensively optimize an entire candidate resume for maximum ATS compatibility, executive impact, and role alignment.
 
 Core Instructions:

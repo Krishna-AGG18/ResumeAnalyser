@@ -109,7 +109,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
   const [parsedData, setParsedData] = useState<ParsedResumeData | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  // NVIDIA Nemotron AI State
+  // Executive AI State
   const [bulletInput, setBulletInput] = useState("Developed backend APIs using Node.js and Express.");
   const [isOptimizingBullet, setIsOptimizingBullet] = useState(false);
   const [optimizedBulletResult, setOptimizedBulletResult] = useState<BulletOptimizationResponse | null>(null);
@@ -1618,7 +1618,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                     </div>
                   </div>
 
-                  {/* NVIDIA Nemotron AI Executive Verdict & Technical Interview Prep */}
+                  {/* Executive AI Verdict & Technical Interview Prep */}
                   <div className="p-6 sm:p-7 rounded-2xl border border-zinc-800 bg-zinc-950 shadow-sm space-y-6">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800">
                       <div>
@@ -1627,18 +1627,18 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                             Autonomous Recruiter Verdict
                           </span>
                           <span className="w-1 h-1 rounded-full bg-zinc-600" />
-                          <span className="text-[10px] font-mono text-zinc-300">OpenRouter AI Gateway</span>
+                          <span className="text-[10px] font-mono text-zinc-300">Enterprise AI Engine</span>
                         </div>
                         <h4 className="text-base sm:text-lg font-mono uppercase tracking-wider text-white font-bold flex items-center gap-2.5">
                           <Zap className="w-5 h-5 fill-white text-white" />
-                          NVIDIA Nemotron Executive Verdict & Interview Prep
+                          Executive AI Verdict & Interview Prep
                         </h4>
                       </div>
 
                       <div className="flex items-center gap-2">
                         <span className="text-[10px] font-mono border border-zinc-700 px-2.5 py-1 rounded-full bg-black text-zinc-300 flex items-center gap-1.5">
                           <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                          nvidia/nemotron-3.5-lightning
+                          Neural Reasoning Engine
                         </span>
                       </div>
                     </div>
@@ -1647,7 +1647,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                       <div className="p-6 rounded-xl border border-dashed border-zinc-800 bg-black text-center space-y-4">
                         <div className="max-w-xl mx-auto space-y-2">
                           <p className="text-xs sm:text-sm text-zinc-300 font-normal leading-relaxed">
-                            Run deep qualitative reasoning with NVIDIA Nemotron to generate an executive hiring verdict, analyze candidate vulnerabilities against this specific JD, and generate targeted interview questions.
+                            Run deep qualitative reasoning with the Executive AI Engine to generate a hiring verdict, analyze candidate vulnerabilities against this specific JD, and generate targeted interview questions.
                           </p>
                         </div>
                         <button
@@ -1659,12 +1659,12 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                           {isGeneratingCritique ? (
                             <>
                               <RefreshCw className="w-3.5 h-3.5 animate-spin text-black" />
-                              Evaluating Profile with Nemotron 3.5...
+                              Evaluating Profile with AI Engine...
                             </>
                           ) : (
                             <>
                               <Zap className="w-3.5 h-3.5 fill-black text-black" />
-                              Generate Nemotron Executive Verdict & Interview Prep
+                              Generate Executive Verdict & Interview Prep
                             </>
                           )}
                         </button>
@@ -2336,7 +2336,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                 )}
               </div>
 
-              {/* 2. Interactive NVIDIA Nemotron Bullet Optimizer */}
+              {/* 2. Interactive AI Bullet Optimizer */}
               <div className="p-6 rounded-2xl border border-zinc-800 bg-zinc-950 space-y-5 shadow-sm">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-800">
                   <div className="flex items-center gap-2.5">
@@ -2345,7 +2345,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                     </div>
                     <div>
                       <h3 className="font-mono text-sm uppercase tracking-wider text-white font-bold flex items-center gap-2">
-                        NVIDIA Nemotron Bullet Improviser
+                        AI Bullet Improviser
                       </h3>
                       <span className="text-[11px] font-mono text-zinc-400">
                         Google XYZ Standard: Accomplished [X] as measured by [Y], by doing [Z]
@@ -2356,7 +2356,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] font-mono border border-zinc-700 px-2.5 py-1 rounded-full bg-black text-zinc-300 flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                      nvidia/nemotron-3.5-lightning
+                      Neural Rewriter
                     </span>
                   </div>
                 </div>
@@ -2479,19 +2479,19 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                       {isOptimizingBullet ? (
                         <>
                           <RefreshCw className="w-3.5 h-3.5 animate-spin text-black" />
-                          Transforming with Nemotron 3.5...
+                          Transforming with AI Engine...
                         </>
                       ) : (
                         <>
                           <Zap className="w-3.5 h-3.5 fill-black text-black" />
-                          Transform with Nemotron (Google XYZ)
+                          Transform with AI (Google XYZ)
                         </>
                       )}
                     </button>
                   </div>
                 </div>
 
-                {/* Nemotron Results */}
+                {/* AI Results */}
                 {optimizedBulletResult && (
                   <div className="pt-4 border-t border-zinc-800/80 space-y-4">
                     {/* Critique banner */}
@@ -2500,7 +2500,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                         <Lightbulb className="w-4 h-4 text-white shrink-0 mt-0.5" />
                         <div className="space-y-1">
                           <span className="text-[11px] font-mono uppercase tracking-wider text-white font-semibold">
-                            Nemotron AI Critique
+                            Executive AI Critique
                           </span>
                           <p className="text-xs text-zinc-300 font-mono leading-relaxed">
                             {optimizedBulletResult.critique}
@@ -2693,7 +2693,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                 <textarea
                   value={resumeText}
                   onChange={(e) => setResumeText(e.target.value)}
-                  placeholder="Your live working draft appears here once loaded or pasted in the Live Analyzer... Edit bullet points directly or run Nemotron AI optimizations."
+                  placeholder="Your live working draft appears here once loaded or pasted in the Live Analyzer... Edit bullet points directly or run AI optimizations."
                   className="w-full min-h-[350px] bg-black border border-zinc-800/90 rounded-xl p-4 text-xs font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-white focus:ring-1 focus:ring-white leading-relaxed resize-y"
                 />
               </div>
@@ -2776,23 +2776,23 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                   </div>
                 </div>
 
-                {/* NVIDIA Nemotron LLM Node */}
+                {/* Executive AI LLM Node */}
                 <div className="p-5 rounded-2xl border border-zinc-800 bg-zinc-950 space-y-3.5 font-mono text-xs shadow-sm col-span-1 md:col-span-2">
                   <div className="text-white font-semibold pb-2.5 border-b border-zinc-800 flex items-center justify-between">
                     <span className="flex items-center gap-2">
                       <Zap className="w-4 h-4 fill-white text-white" />
-                      NVIDIA Nemotron LLM Engine
+                      Executive AI LLM Engine
                     </span>
                     <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
                     <div className="flex justify-between">
                       <span className="text-zinc-400">Model:</span>
-                      <span className="text-white font-medium">nvidia/nemotron-3.5-lightning</span>
+                      <span className="text-white font-medium">Enterprise Reasoning LLM</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-zinc-400">Gateway:</span>
-                      <span className="text-white font-medium">OpenRouter API</span>
+                      <span className="text-white font-medium">Cloud Inference Gateway</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-zinc-400">Context Window:</span>
@@ -2804,7 +2804,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                     </div>
                     <div className="flex justify-between sm:col-span-2 pt-1 border-t border-zinc-900">
                       <span className="text-zinc-400">Authentication:</span>
-                      <span className="text-white font-bold">Verified & Active via OPENROUTER_API_KEY</span>
+                      <span className="text-white font-bold">Verified & Active via Cloud API</span>
                     </div>
                   </div>
                 </div>
@@ -2831,7 +2831,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                   System Guide & Architecture FAQ
                 </h2>
                 <p className="mt-1 text-sm text-zinc-300 font-normal">
-                  Everything you need to know about the 5-signal pipeline, real NVIDIA Nemotron LLM reasoning, and ATS resume refinement.
+                  Everything you need to know about the 5-signal pipeline, advanced AI reasoning, and ATS resume refinement.
                 </p>
               </div>
 
@@ -2897,18 +2897,18 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                       2. Does the Autonomous Verdict Analyze Both Resume & JD?
                     </h3>
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white text-black font-bold">
-                      Real LLM · NVIDIA Nemotron 3.5
+                      Enterprise Generative AI
                     </span>
                   </div>
 
                   <div className="space-y-3 text-xs sm:text-sm font-mono text-zinc-300 leading-relaxed">
                     <p>
-                      <strong className="text-white">YES, 100%!</strong> The <strong className="text-white">NVIDIA Nemotron Executive Verdict</strong> is an actual Generative AI LLM (<code className="text-zinc-200">nvidia/nemotron-3.5-lightning</code> via OpenRouter) that receives <strong className="text-white">BOTH</strong> the candidate&apos;s full resume text AND the target job description simultaneously.
+                      <strong className="text-white">YES, 100%!</strong> The <strong className="text-white">Executive Verdict</strong> is an actual Generative AI LLM that receives <strong className="text-white">BOTH</strong> the candidate&apos;s full resume text AND the target job description simultaneously.
                     </p>
 
                     <div className="p-4 rounded-xl border border-zinc-800 bg-black space-y-2">
                       <span className="text-white font-bold text-xs uppercase tracking-wider block">
-                        What NVIDIA Nemotron Analyzes:
+                        What the AI Engine Analyzes:
                       </span>
                       <ul className="list-disc pl-5 space-y-1.5 text-xs text-zinc-300">
                         <li>
@@ -2942,7 +2942,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
 
                   <div className="space-y-3 text-xs sm:text-sm font-mono text-zinc-300 leading-relaxed">
                     <p>
-                      In <strong className="text-white">Tab 3 (Resume Optimizer)</strong>, we provide a live sandbox powered by NVIDIA Nemotron to rewrite weak resume bullet points using Google&apos;s celebrated standard:
+                      In <strong className="text-white">Tab 3 (Resume Optimizer)</strong>, we provide a live sandbox powered by advanced AI to rewrite weak resume bullet points using Google&apos;s celebrated standard:
                     </p>
 
                     <div className="p-4 rounded-xl border border-zinc-800 bg-black text-center font-mono text-xs sm:text-sm text-white">
@@ -2960,7 +2960,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                       </div>
                       <div className="flex items-start gap-2">
                         <span className="w-5 h-5 rounded-full bg-zinc-900 border border-zinc-700 text-white flex items-center justify-center shrink-0 font-bold">3</span>
-                        <span><strong>Transform:</strong> Nemotron generates 3 distinct production variations (Performance & Latency, Scale & Architecture, Full Delivery) with metrics and critique.</span>
+                        <span><strong>Transform:</strong> The AI Engine generates 3 distinct production variations (Performance & Latency, Scale & Architecture, Full Delivery) with metrics and critique.</span>
                       </div>
                       <div className="flex items-start gap-2">
                         <span className="w-5 h-5 rounded-full bg-zinc-900 border border-zinc-700 text-white flex items-center justify-center shrink-0 font-bold">4</span>
@@ -3002,7 +3002,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                           B. Profile Vulnerabilities
                         </span>
                         <p className="text-[11px] text-zinc-400 leading-relaxed">
-                          NVIDIA Nemotron identifies qualitative weaknesses (e.g. passive phrasing, absence of scale benchmarks, or lack of cloud deployment proof).
+                          The Executive AI Engine identifies qualitative weaknesses (e.g. passive phrasing, absence of scale benchmarks, or lack of cloud deployment proof).
                         </p>
                       </div>
 

@@ -237,7 +237,7 @@ export default function CoverLetterModal({
                 AI Tailored Cover Letter
               </h3>
               <p className="text-[11px] font-mono text-zinc-400">
-                Bespoke 1-Page Narrative · Proactive Gap Bridging · NVIDIA Nemotron 3.5
+                Bespoke 1-Page Narrative · Proactive Gap Bridging · Executive AI Engine
               </p>
             </div>
           </div>
@@ -424,7 +424,7 @@ export default function CoverLetterModal({
                 <Sparkles className="w-8 h-8 text-white animate-spin" />
               </div>
               <h4 className="text-base font-mono font-bold text-white uppercase tracking-wider">
-                Crafting Bespoke Cover Letter with Nemotron 3.5...
+                Crafting Bespoke Cover Letter with AI Engine...
               </h4>
               <p className="text-xs font-mono text-zinc-400 max-w-md mx-auto leading-relaxed">
                 Analyzing candidate achievements against target job requirements, bridging {missingSkills.length} unaddressed gap areas, and structuring a tailored executive narrative.
@@ -587,7 +587,7 @@ export default function CoverLetterModal({
             <span>Tone: <strong className="text-white capitalize">{tone}</strong></span>
           </div>
           <div className="text-zinc-400 hidden sm:inline-block">
-            NVIDIA Nemotron 3.5 AI Engine · Zero Template Cliché
+            Executive AI Reasoning Engine · Zero Template Cliché
           </div>
         </div>
 

@@ -122,7 +122,7 @@ export default function ProtectedGate({ onBackToLanding }: ProtectedGateProps) {
             </div>
             <div className="p-2">
               <Cpu className="w-3.5 h-3.5 text-zinc-400 mx-auto mb-1" />
-              <div className="text-[10px] text-zinc-400">NVIDIA Nemotron</div>
+              <div className="text-[10px] text-zinc-400">Executive AI Engine</div>
             </div>
             <div className="p-2">
               <Award className="w-3.5 h-3.5 text-zinc-400 mx-auto mb-1" />

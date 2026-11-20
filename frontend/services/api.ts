@@ -451,7 +451,7 @@ export class ApiService {
   }
 
   /**
-   * Transform and optimize a weak resume bullet point with NVIDIA Nemotron
+   * Transform and optimize a weak resume bullet point with Executive AI
    */
   static async optimizeBulletPoint(
     bullet: string,
@@ -465,13 +465,13 @@ export class ApiService {
     });
     const json = await res.json();
     if (!res.ok || json.error) {
-      throw new Error(json.error?.message || 'Failed to optimize bullet point with Nemotron');
+      throw new Error(json.error?.message || 'Failed to optimize bullet point with AI');
     }
     return json.data;
   }
 
   /**
-   * Complete End-to-End Resume Optimization with NVIDIA Nemotron
+   * Complete End-to-End Resume Optimization with Executive AI
    */
   static async optimizeFullResume(
     resumeText: string,
@@ -485,13 +485,13 @@ export class ApiService {
     });
     const json = await res.json();
     if (!res.ok || json.error) {
-      throw new Error(json.error?.message || 'Failed to optimize full resume with Nemotron');
+      throw new Error(json.error?.message || 'Failed to optimize full resume with AI');
     }
     return json.data;
   }
 
   /**
-   * Generate AI Executive Critique & Interview Prep with NVIDIA Nemotron
+   * Generate AI Executive Critique & Interview Prep
    */
   static async generateExecutiveCritique(
     resumeText: string,
@@ -545,7 +545,7 @@ export class ApiService {
     });
     const json = await res.json();
     if (!res.ok || json.error) {
-      throw new Error(json.error?.message || 'Failed to generate tailored cover letter with Nemotron');
+      throw new Error(json.error?.message || 'Failed to generate tailored cover letter');
     }
     return json.data;
   }

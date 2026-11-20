@@ -157,7 +157,7 @@ export default function AuditReportModal({
               <div className="text-right font-mono text-xs text-zinc-400 print:text-zinc-700 space-y-0.5">
                 <div><span className="font-semibold text-zinc-300 print:text-black">Audit ID:</span> {analysis.analysisId}</div>
                 <div><span className="font-semibold text-zinc-300 print:text-black">Date:</span> {reportDate}</div>
-                <div><span className="font-semibold text-zinc-300 print:text-black">Model:</span> 384-dim SBERT + Nemotron 3.5</div>
+                <div><span className="font-semibold text-zinc-300 print:text-black">Model:</span> 384-dim SBERT + Executive AI</div>
               </div>
             </div>
 
@@ -306,7 +306,7 @@ export default function AuditReportModal({
                 <div className="flex items-center justify-between pb-2 border-b border-zinc-800 print:border-zinc-200">
                   <div className="text-xs font-mono uppercase tracking-wider text-white print:text-black font-semibold flex items-center gap-2">
                     <Zap className="w-4 h-4 fill-white text-white print:fill-black print:text-black" />
-                    NVIDIA Nemotron Recruiter Verdict
+                    Executive AI Recruiter Verdict
                   </div>
                   <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-white text-black print:border print:border-black">
                     {critique.verdict}
