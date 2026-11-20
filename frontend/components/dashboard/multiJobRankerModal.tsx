@@ -79,7 +79,7 @@ export default function MultiJobRankerModal({
                 Computing 5-Signal vector alignment across all benchmark roles...
               </div>
               <div className="text-xs font-mono text-zinc-500">
-                Matching embeddings against Neon DB and benchmark catalog
+                Matching embeddings against cloud database and benchmark catalog
               </div>
             </div>
           ) : rankings.length > 0 ? (

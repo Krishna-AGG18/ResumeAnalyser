@@ -48,7 +48,7 @@ export default function ProtectedGate({ onBackToLanding }: ProtectedGateProps) {
           <div className="flex items-center gap-2 text-xs">
             <span className="px-3 py-1.5 rounded-full border border-zinc-800 bg-zinc-900/90 text-zinc-200 flex items-center gap-2 shadow-inner">
               <Database className="w-3.5 h-3.5 text-white" />
-              <span className="hidden sm:inline">Neon DB:</span>
+              <span className="hidden sm:inline">Database:</span>
               <span className="font-semibold text-white">Online</span>
             </span>
           </div>
@@ -133,7 +133,7 @@ export default function ProtectedGate({ onBackToLanding }: ProtectedGateProps) {
           {/* Security Footer */}
           <div className="flex items-center justify-center gap-2 text-[11px] text-zinc-500 text-center">
             <ShieldCheck className="w-3.5 h-3.5 text-zinc-400" />
-            <span>Secured via Neon Auth & JWT Row-Level Isolation</span>
+            <span>Secured with End-to-End Encryption & Tenant Isolation</span>
           </div>
         </div>
       </main>

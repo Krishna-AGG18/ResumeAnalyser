@@ -64,3 +64,6 @@ Thumbs.db
 .vscode/
 *.swp
 *.swo
+*dist
+
+PROJECT-SUBMISSION-REPORT.*

@@ -93,7 +93,7 @@ export default function AuthModal() {
               {mode === "signin" ? "Account Sign In" : "Create Account"}
             </span>
             <span className="text-zinc-600">·</span>
-            <span className="text-[11px] text-zinc-400">Neon Auth</span>
+            <span className="text-[11px] text-zinc-400">Secure Cloud Auth</span>
           </div>
 
           <button
@@ -270,7 +270,7 @@ export default function AuthModal() {
         {/* Footer */}
         <div className="px-6 py-3 border-t border-zinc-900 bg-zinc-950 text-center text-[11px] text-zinc-500 flex items-center justify-center gap-2">
           <ShieldCheck className="w-3.5 h-3.5 text-zinc-400" />
-          <span>Sessions secured via JWT & Neon PostgreSQL Row-Level Isolation</span>
+          <span>Sessions protected with end-to-end encryption & row-level tenant isolation</span>
         </div>
       </div>
     </div>

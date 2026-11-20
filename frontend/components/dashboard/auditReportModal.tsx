@@ -157,7 +157,7 @@ export default function AuditReportModal({
               <div className="text-right font-mono text-xs text-zinc-400 print:text-zinc-700 space-y-0.5">
                 <div><span className="font-semibold text-zinc-300 print:text-black">Audit ID:</span> {analysis.analysisId}</div>
                 <div><span className="font-semibold text-zinc-300 print:text-black">Date:</span> {reportDate}</div>
-                <div><span className="font-semibold text-zinc-300 print:text-black">Model:</span> 384-dim SBERT + Executive AI</div>
+                <div><span className="font-semibold text-zinc-300 print:text-black">Model:</span> Semantic Vector Engine + Executive AI</div>
               </div>
             </div>
 

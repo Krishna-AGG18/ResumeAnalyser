@@ -16,14 +16,15 @@ export interface AuthResponse {
   token: string;
 }
 
-let currentAuthToken: string | null = typeof window !== 'undefined' ? localStorage.getItem('neon_auth_token') : null;
+let currentAuthToken: string | null = typeof window !== 'undefined' ? (localStorage.getItem('auth_token') || localStorage.getItem('neon_auth_token')) : null;
 
 export function setAuthToken(token: string | null) {
   currentAuthToken = token;
   if (typeof window !== 'undefined') {
     if (token) {
-      localStorage.setItem('neon_auth_token', token);
+      localStorage.setItem('auth_token', token);
     } else {
+      localStorage.removeItem('auth_token');
       localStorage.removeItem('neon_auth_token');
     }
   }
@@ -31,7 +32,7 @@ export function setAuthToken(token: string | null) {
 
 export function getAuthToken(): string | null {
   if (!currentAuthToken && typeof window !== 'undefined') {
-    currentAuthToken = localStorage.getItem('neon_auth_token');
+    currentAuthToken = localStorage.getItem('auth_token') || localStorage.getItem('neon_auth_token');
   }
   return currentAuthToken;
 }
@@ -172,7 +173,7 @@ export interface BatchMatchResponse {
 
 export const KNOWN_SKILLS = [
   'React', 'React.js', 'ReactJS', 'Node.js', 'NodeJS', 'Express.js', 'ExpressJS', 'FastAPI', 'Python', 'JavaScript', 'TypeScript',
-  'MongoDB', 'Neon DB', 'PostgreSQL', 'MySQL', 'Redis', 'GraphQL', 'Tailwind CSS',
+  'MongoDB', 'PostgreSQL', 'MySQL', 'Redis', 'GraphQL', 'Tailwind CSS',
   'Bootstrap', 'Framer Motion', 'Git', 'GitHub', 'GitHub Actions', 'REST API', 'RESTful APIs', 'Docker', 'Kubernetes',
   'AWS', 'GCP', 'Azure', 'CI/CD', 'Linux', 'Next.js', 'NextJS', 'Vue.js', 'VueJS', 'Angular', 'NumPy',
   'Pandas', 'Scikit-learn', 'TensorFlow', 'PyTorch', 'SQL', 'NoSQL', 'Java', 'C++',
@@ -186,13 +187,13 @@ alex.morgan@example.com | +1 (555) 019-2834 | San Francisco, CA
 Portfolio: alexmorgan.dev | GitHub: github.com/alexmorgan-dev | LinkedIn: linkedin.com/in/alexmorgan
 
 SUMMARY
-Full-Stack Software Engineer with 3+ years of experience across React, TypeScript, Node.js/Express, MongoDB, and Python (FastAPI). Proven track record of designing scalable REST APIs, building responsive web applications, and implementing secure JWT-based microservices.
+Full-Stack Software Engineer with 3+ years of experience across React, TypeScript, Node.js/Express, MongoDB, and Python (FastAPI). Proven track record of designing scalable REST APIs, building responsive web applications, and implementing secure token-based microservices.
 
 SKILLS
 Languages: JavaScript, TypeScript, Python, Java, SQL, HTML5, CSS3
 Frontend: React.js, Next.js, Tailwind CSS, Redux Toolkit, Framer Motion
 Backend: Node.js, Express.js, FastAPI, RESTful APIs, GraphQL, Microservices
-Databases: PostgreSQL, Neon DB, MongoDB, Redis, Mongoose
+Databases: PostgreSQL, MongoDB, Redis, Mongoose, MySQL
 DevOps & Cloud: Docker, AWS (S3, EC2), Git, GitHub Actions, CI/CD, Linux
 Testing & Tools: Jest, Postman, Vitest, Webpack, Vite
 
@@ -214,7 +215,7 @@ CloudPulse — Distributed System Monitoring Platform
 
 DevSphere — Collaborative Code Workspace
 ● Created collaborative code editor with real-time cursor sync using WebSocket and Monaco Editor.
-● Built secure authentication system with JWT tokens, OAuth2, and encrypted session management.
+● Built secure authentication system with session management, OAuth2, and encrypted access control.
 
 EDUCATION
 Bachelor of Science in Computer Science — State University (2020 – 2024)
@@ -226,7 +227,7 @@ export const SAMPLE_JOBS = [
     id: 'fullstack-mern',
     title: 'Full-Stack Developer (MERN + FastAPI)',
     role: 'Target Role · High Alignment (Expected ~85%)',
-    text: `We are hiring a Full-Stack Web Developer proficient in React, Node.js, Express.js, MongoDB, Python, and FastAPI. The candidate must have experience designing REST APIs with JWT authentication, building responsive UIs using Tailwind CSS, and writing clean JavaScript/TypeScript using Git for version control. Experience with Mongoose and modern component architecture is required.`
+    text: `We are hiring a Full-Stack Web Developer proficient in React, Node.js, Express.js, MongoDB, Python, and FastAPI. The candidate must have experience designing REST APIs with secure authentication, building responsive UIs using Tailwind CSS, and writing clean JavaScript/TypeScript using Git for version control. Experience with Mongoose and modern component architecture is required.`
   },
   {
     id: 'frontend-react',
@@ -238,7 +239,7 @@ export const SAMPLE_JOBS = [
     id: 'ai-data-engineer',
     title: 'AI & Data Application Developer (Python + ML)',
     role: 'AI Backend · Specialized Alignment (Expected ~77%)',
-    text: `Hiring an AI Application Developer. Requirements: Strong Python programming skills, experience with NumPy, Pandas, Scikit-learn, integration of REST APIs and FastAPI microservices. Knowledge of data extraction, model pipelines, and cloud databases like Neon DB or PostgreSQL is a major plus.`
+    text: `Hiring an AI Application Developer. Requirements: Strong Python programming skills, experience with NumPy, Pandas, Scikit-learn, integration of REST APIs and FastAPI microservices. Knowledge of data extraction, model pipelines, and cloud databases like PostgreSQL or MySQL is a major plus.`
   },
   {
     id: 'cloud-devops',
@@ -250,7 +251,7 @@ export const SAMPLE_JOBS = [
 
 export class ApiService {
   /**
-   * Register a new user account with Neon Auth
+   * Register a new user account with Cloud Auth
    */
   static async register(name: string, email: string, password: string, role = 'candidate'): Promise<AuthResponse> {
     const res = await fetch(`${API_BASE_URL}/auth/register`, {
@@ -326,7 +327,7 @@ export class ApiService {
   }
 
   /**
-   * Fetch recent audits saved in Neon DB
+   * Fetch recent audits saved in database
    */
   static async getRecentAnalyses(): Promise<AnalysisResponse[]> {
     try {
@@ -357,7 +358,7 @@ export class ApiService {
   }
 
   /**
-   * Delete an analysis record from Neon DB
+   * Delete an analysis record from database
    */
   static async deleteAnalysis(id: string): Promise<boolean> {
     try {
@@ -372,7 +373,7 @@ export class ApiService {
   }
 
   /**
-   * Fetch all job descriptions persisted in Neon DB
+   * Fetch all job descriptions persisted in database
    */
   static async getJobDescriptions(): Promise<JobDescriptionItem[]> {
     try {
@@ -401,7 +402,7 @@ export class ApiService {
   }
 
   /**
-   * Create & persist a new custom job description in Neon DB
+   * Create & persist a new custom job description in database
    */
   static async createJobDescription(job: { title: string; role?: string; raw_text: string; required_skills?: string[] }): Promise<JobDescriptionItem> {
     const res = await fetch(`${API_BASE_URL}/jobs`, {
@@ -417,7 +418,7 @@ export class ApiService {
   }
 
   /**
-   * Delete a custom job description from Neon DB
+   * Delete a custom job description from database
    */
   static async deleteJobDescription(id: string): Promise<boolean> {
     try {
@@ -432,7 +433,7 @@ export class ApiService {
   }
 
   /**
-   * Restore the default benchmark job descriptions in Neon DB
+   * Restore the default benchmark job descriptions in database
    */
   static async restoreDefaultJobs(): Promise<JobDescriptionItem[]> {
     try {
@@ -705,8 +706,8 @@ export class ApiService {
     ).toFixed(1));
 
     const related = [];
-    if (missing.includes('PostgreSQL') && resumeSkills.includes('Neon DB')) {
-      related.push({ required_skill: 'PostgreSQL', evidence_found: 'Neon DB', similarity_score: 0.95 });
+    if (missing.includes('PostgreSQL') && resumeSkills.includes('MySQL')) {
+      related.push({ required_skill: 'PostgreSQL', evidence_found: 'MySQL', similarity_score: 0.88 });
     }
     if (missing.includes('AWS') && resumeSkills.includes('Azure')) {
       related.push({ required_skill: 'AWS', evidence_found: 'Azure', similarity_score: 0.82 });

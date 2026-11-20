@@ -143,7 +143,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
   const [jobRankings, setJobRankings] = useState<JobRankItem[]>([]);
   const [isRankingJobs, setIsRankingJobs] = useState(false);
 
-  // Neon DB state
+  // Cloud Database state
   const [backendOnline, setBackendOnline] = useState<boolean | null>(null);
   const [recentAudits, setRecentAudits] = useState<AnalysisResponse[]>([]);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
@@ -207,7 +207,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
-  // Neon Auth Integration
+  // Auth Integration
   const { 
     user, 
     isAuthenticated, 
@@ -217,7 +217,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
   } = useAuth();
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
-  // Check health, load audits & jobs from Neon DB on mount
+  // Check health, load audits & jobs from database on mount
   useEffect(() => {
     let isMounted = true;
     ApiService.checkHealth().then((status) => {
@@ -300,7 +300,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `neon_db_ats_audits_${Date.now()}.csv`;
+    link.download = `ats_audits_${Date.now()}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -309,7 +309,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
 
   const handleDeleteAudit = async (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    if (!confirm(`Are you sure you want to delete audit record ${id} from Neon DB?`)) {
+    if (!confirm(`Are you sure you want to delete audit record ${id}?`)) {
       return;
     }
     setDeletingAuditId(id);
@@ -347,7 +347,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
     try {
       const created = await ApiService.createJobDescription({
         title: customJobTitle.trim(),
-        role: customJobRole.trim() || "Custom Role · Neon DB",
+        role: customJobRole.trim() || "Custom Role · Saved JD",
         raw_text: jobDescription.trim(),
       });
       setJobList((prev) => [...prev, created]);
@@ -356,7 +356,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
       setCustomJobTitle("");
       setCustomJobRole("");
     } catch (err: any) {
-      alert(`Could not save job to Neon DB: ${err?.message || "Error"}`);
+      alert(`Could not save job to database: ${err?.message || "Error"}`);
     } finally {
       setIsSavingCustomJob(false);
     }
@@ -406,7 +406,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
       if (!baselineAnalysis) {
         setBaselineAnalysis(result);
       }
-      // Reload recent audits to reflect the new Neon DB record
+      // Reload recent audits to reflect the new record
       loadRecentAudits();
       setTimeout(() => {
         resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -625,12 +625,12 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
           </div>
         </div>
 
-        {/* Cloud Status Badges, Neon Auth & Back Button */}
+        {/* Cloud Status Badges & Back Button */}
         <div className="flex items-center gap-2 sm:gap-2.5">
           <div className="flex items-center gap-2 text-xs font-mono">
             <span className="px-3 py-1.5 rounded-full border border-zinc-800 bg-zinc-900/90 text-zinc-200 flex items-center gap-2 shadow-inner">
               <Database className="w-3.5 h-3.5 text-white shrink-0" />
-              <span className="hidden lg:inline">Neon DB:</span>
+              <span className="hidden lg:inline">Database:</span>
               <span className="inline-flex items-center gap-1 font-semibold text-white">
                 <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
                 {backendOnline === true ? "Online" : backendOnline === false ? "Local Fallback" : "Syncing"}
@@ -638,7 +638,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
             </span>
           </div>
 
-          {/* Neon Auth Profile / Sign In Pill */}
+          {/* User Profile / Sign In Pill */}
           {isAuthenticated && user ? (
             <div className="relative">
               <button
@@ -670,7 +670,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                         <ShieldCheck className="w-3 h-3 text-white" />
                         <span className="capitalize">{user.role} Role</span>
                         <span className="text-zinc-600">·</span>
-                        <span className="text-zinc-400">Isolated Neon DB</span>
+                        <span className="text-zinc-400">Isolated DB</span>
                       </div>
                     </div>
 
@@ -765,7 +765,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
             >
               <span className="flex items-center gap-2.5">
                 <History className="w-4 h-4" />
-                Neon DB Audits
+                Audit History
               </span>
               <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${
                 activeTab === "history" ? "bg-black text-white" : "bg-zinc-800 text-zinc-300 font-semibold"
@@ -1135,7 +1135,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                               <div className="absolute right-0 mt-1.5 w-72 bg-zinc-950 border border-zinc-800 rounded-xl shadow-2xl z-40 p-2 space-y-1 max-h-64 overflow-y-auto">
                                 <div className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-zinc-400 font-semibold border-b border-zinc-800/80 pb-1 flex items-center justify-between">
                                   <span>Saved Roles ({jobList.length})</span>
-                                  <span className="text-zinc-500">Neon DB</span>
+                                  <span className="text-zinc-500">Database</span>
                                 </div>
                                 {jobList.map((job) => (
                                   <div
@@ -1188,7 +1188,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                           setShowSaveModal(true);
                         }}
                         className="px-3 py-1 rounded-lg text-xs font-mono bg-white text-black font-semibold hover:bg-zinc-200 transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
-                        title="Save current text as new JD in Neon DB"
+                        title="Save current text as new JD in database"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         Save JD
@@ -1242,7 +1242,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                               <button
                                 onClick={(e) => handleDeleteCustomJob(e, selectedJobId)}
                                 className="text-xs text-zinc-400 hover:text-red-400 flex items-center gap-1 cursor-pointer transition-colors"
-                                title="Delete currently selected JD from Neon DB"
+                                title="Delete currently selected JD from database"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                                 Delete from DB
@@ -1273,8 +1273,8 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                     <Sparkles className="w-4 h-4 text-white" />
                   </div>
                   <div>
-                    <div className="text-white font-semibold">SBERT Vector Pipeline</div>
-                    <div className="text-zinc-400 text-[11px]">Computes 384-d cosine similarity and stores report in Neon DB.</div>
+                    <div className="text-white font-semibold">Semantic Vector Pipeline</div>
+                    <div className="text-zinc-400 text-[11px]">Computes dense vector similarity and stores report in database.</div>
                   </div>
                 </div>
 
@@ -1379,12 +1379,12 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                           <span className="text-zinc-400">Database:</span>
                           <span className="text-white font-medium flex items-center gap-1">
                             <Database className="w-3 h-3 text-white" />
-                            Neon Cloud
+                            Cloud Database
                           </span>
                         </div>
                         <div className="flex justify-between">
                           <span className="text-zinc-400">Vector Model:</span>
-                          <span className="text-white font-medium">384-dim SBERT</span>
+                          <span className="text-white font-medium">Dense Semantic Vectors</span>
                         </div>
                       </div>
                     </div>
@@ -1783,7 +1783,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
             </div>
           )}
 
-          {/* TAB 2: NEON DB AUDIT HISTORY */}
+          {/* TAB 2: AUDIT HISTORY */}
           {activeTab === "history" && (() => {
             const topCount = recentAudits.filter((a) => a.overall_score >= 80).length;
             const moderateCount = recentAudits.filter((a) => a.overall_score >= 60 && a.overall_score < 80).length;
@@ -1817,14 +1817,14 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                         Cloud Persistence
                       </span>
                       <span className="w-1 h-1 rounded-full bg-zinc-600" />
-                      <span className="text-xs font-mono text-zinc-300">Neon PostgreSQL</span>
+                      <span className="text-xs font-mono text-zinc-300">Cloud Relational DB</span>
                     </div>
                     <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white flex items-center gap-2.5">
                       <Database className="w-7 h-7 text-white" />
-                      Neon DB Audit Logs ({recentAudits.length})
+                      Audit History Logs ({recentAudits.length})
                     </h2>
                     <p className="mt-1 text-sm text-zinc-300 font-normal">
-                      Complete historical candidate match logs persisted directly in cloud PostgreSQL database.
+                      Complete historical candidate match logs persisted directly in cloud database.
                     </p>
                   </div>
 
@@ -1844,7 +1844,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                       onClick={loadRecentAudits}
                       disabled={isLoadingHistory}
                       className="px-3.5 py-2 rounded-xl border border-zinc-700 bg-zinc-900 text-xs font-mono uppercase tracking-wider text-white hover:bg-zinc-800 hover:border-zinc-500 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
-                      title="Reload audits from Neon DB"
+                      title="Reload audits from database"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${isLoadingHistory ? "animate-spin" : ""}`} />
                       <span>Refresh</span>
@@ -1868,7 +1868,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                             </span>
                           </div>
                           <div className="text-zinc-500 text-[11px] mt-0.5">
-                            Authenticated as {user.email} · Multi-tenant records securely isolated in Neon DB.
+                            Authenticated as {user.email} · Multi-tenant records securely isolated in database.
                           </div>
                         </>
                       ) : (
@@ -1880,7 +1880,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                             </span>
                           </div>
                           <div className="text-zinc-400 text-[11px] mt-0.5">
-                            Evaluations in this session are temporary. Sign in with Neon Auth to isolate and save your evaluation records to your personal account.
+                            Evaluations in this session are temporary. Sign in to isolate and save your evaluation records to your personal account.
                           </div>
                         </>
                       )}
@@ -2049,7 +2049,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                             onClick={(e) => handleDeleteAudit(e, audit.analysisId)}
                             disabled={deletingAuditId === audit.analysisId}
                             className="p-2 rounded-xl border border-zinc-800 bg-black text-zinc-400 hover:text-red-400 hover:border-red-900/50 transition-colors cursor-pointer"
-                            title="Delete this audit record permanently from Neon DB"
+                            title="Delete this audit record permanently"
                           >
                             {deletingAuditId === audit.analysisId ? (
                               <RefreshCw className="w-3.5 h-3.5 animate-spin text-red-400" />
@@ -2716,7 +2716,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                   System Metrics & Pipeline Details
                 </h2>
                 <p className="mt-1 text-sm text-zinc-300 font-normal">
-                  Active infrastructure nodes, database connection, and SBERT model specifications.
+                  Active infrastructure nodes, database connection, and semantic model specifications.
                 </p>
               </div>
 
@@ -2727,7 +2727,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                   <div className="text-white font-semibold pb-2.5 border-b border-zinc-800 flex items-center justify-between">
                     <span className="flex items-center gap-2">
                       <Database className="w-4 h-4 text-white" />
-                      Neon Cloud PostgreSQL
+                      Cloud Relational Database
                     </span>
                     <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
                   </div>
@@ -2737,7 +2737,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-zinc-400">Driver:</span>
-                    <span className="text-white font-medium">@neondatabase/serverless</span>
+                    <span className="text-white font-medium">Serverless Connection Pool</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-zinc-400">Tables:</span>
@@ -2764,7 +2764,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-zinc-400">Embeddings:</span>
-                    <span className="text-white font-medium">SBERT (all-MiniLM-L6-v2)</span>
+                    <span className="text-white font-medium">Transformer Semantic Engine</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-zinc-400">Dimensions:</span>
@@ -2863,7 +2863,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                       </div>
                       <div className="p-3 rounded-xl border border-zinc-800 bg-black">
                         <span className="text-white font-bold block text-sm mb-1">25%</span>
-                        <span className="text-zinc-400 text-[11px] block font-semibold">SBERT Semantic</span>
+                        <span className="text-zinc-400 text-[11px] block font-semibold">Semantic Match</span>
                         <span className="text-zinc-500 text-[10px]">384D neural sentence vectors</span>
                       </div>
                       <div className="p-3 rounded-xl border border-zinc-800 bg-black">
@@ -3034,7 +3034,7 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
               <div className="flex items-center gap-2">
                 <Database className="w-4 h-4 text-white" />
                 <h3 className="text-sm font-mono uppercase tracking-wider font-semibold text-white">
-                  Save JD to Neon Database
+                  Save Custom Job Description
                 </h3>
               </div>
               <button
@@ -3098,12 +3098,12 @@ export default function Dashboard({ onBackToLanding }: DashboardProps) {
                   {isSavingCustomJob ? (
                     <>
                       <RefreshCw className="w-3.5 h-3.5 animate-spin text-black" />
-                      Saving to Neon DB...
+                      Saving to Database...
                     </>
                   ) : (
                     <>
                       <Save className="w-3.5 h-3.5 text-black" />
-                      Save to Neon DB
+                      Save to Database
                     </>
                   )}
                 </button>
