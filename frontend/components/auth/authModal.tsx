@@ -7,10 +7,8 @@ import {
   Mail, 
   User, 
   ShieldCheck, 
-  Sparkles, 
   Eye, 
   EyeOff, 
-  ArrowRight,
   Briefcase,
   AlertCircle,
   Loader2
@@ -23,9 +21,7 @@ export default function AuthModal() {
     authModalMode, 
     closeAuthModal, 
     login, 
-    register, 
-    loginAsDemoCandidate, 
-    loginAsDemoRecruiter 
+    register
   } = useAuth();
 
   const [mode, setMode] = useState<"signin" | "register">("signin");
@@ -73,19 +69,6 @@ export default function AuthModal() {
       closeAuthModal();
     } catch (err: any) {
       setErrorMessage(err?.message || "Authentication failed. Please check credentials.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleDemoClick = async (demoFn: () => Promise<void>) => {
-    setErrorMessage(null);
-    setIsSubmitting(true);
-    try {
-      await demoFn();
-      closeAuthModal();
-    } catch (err: any) {
-      setErrorMessage(err?.message || "Failed to log in with demo account.");
     } finally {
       setIsSubmitting(false);
     }
@@ -157,44 +140,7 @@ export default function AuthModal() {
 
         {/* Content Body */}
         <div className="p-6 space-y-4">
-          {/* Quick Demo Logins Strip */}
-          <div className="p-3 bg-zinc-950 border border-zinc-800/80 rounded-xl space-y-2">
-            <div className="flex items-center justify-between text-[11px] text-zinc-400">
-              <span className="flex items-center gap-1.5 text-zinc-300 font-medium">
-                <Sparkles className="w-3.5 h-3.5 text-white" />
-                1-Click Instant Demo Login
-              </span>
-              <span className="text-[10px] text-zinc-500">No typing needed</span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <button
-                type="button"
-                disabled={isSubmitting}
-                onClick={() => handleDemoClick(loginAsDemoCandidate)}
-                className="px-3 py-2 rounded-lg border border-zinc-800 bg-black hover:border-zinc-500 text-zinc-200 hover:text-white transition-all text-left flex items-center justify-between cursor-pointer disabled:opacity-50"
-              >
-                <div>
-                  <div className="font-semibold text-white">Alex Morgan</div>
-                  <div className="text-[10px] text-zinc-500">Candidate Role</div>
-                </div>
-                <ArrowRight className="w-3.5 h-3.5 text-zinc-400" />
-              </button>
-
-              <button
-                type="button"
-                disabled={isSubmitting}
-                onClick={() => handleDemoClick(loginAsDemoRecruiter)}
-                className="px-3 py-2 rounded-lg border border-zinc-800 bg-black hover:border-zinc-500 text-zinc-200 hover:text-white transition-all text-left flex items-center justify-between cursor-pointer disabled:opacity-50"
-              >
-                <div>
-                  <div className="font-semibold text-white">Sarah Connor</div>
-                  <div className="text-[10px] text-zinc-500">Recruiter Role</div>
-                </div>
-                <ArrowRight className="w-3.5 h-3.5 text-zinc-400" />
-              </button>
-            </div>
-          </div>
+          {/* Error Message */}
 
           {/* Error Message */}
           {errorMessage && (
